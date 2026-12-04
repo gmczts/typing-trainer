@@ -20,6 +20,7 @@ import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 import { Card } from './ui/card'
 import { cn } from '../lib/utils'
+import { pluginFontClass } from '../lib/scriptFont'
 
 export interface KeymapLabViewProps {
   plugin: LanguagePlugin
@@ -335,10 +336,21 @@ export function KeymapLabView({ plugin }: KeymapLabViewProps) {
               <div className={cn('flip-card h-56 sm:h-60', flipped && 'flipped')}>
                 {/* Front Face */}
                 <div className="flip-face flex flex-col items-center justify-center rounded-2xl border border-border bg-surface-raised/70 p-6 text-center">
-                  <span className="inline-flex min-w-14 items-center justify-center rounded-xl bg-brand-soft px-4 py-2 font-mono text-2xl font-bold text-brand">
+                  <span
+                    lang={plugin.inputProps.lang}
+                    className={cn(
+                      'inline-flex min-w-14 items-center justify-center rounded-xl bg-brand-soft px-4 py-2 text-2xl font-bold text-brand',
+                      pluginFontClass(plugin.inputProps.lang),
+                    )}
+                  >
                     {currentCard.key}
                   </span>
-                  <div className="mt-4 font-display text-xl font-bold">{currentCard.title}</div>
+                  <div
+                    lang={plugin.inputProps.lang}
+                    className={cn('mt-4 text-xl font-bold', pluginFontClass(plugin.inputProps.lang))}
+                  >
+                    {currentCard.title}
+                  </div>
                   <p className="mt-3 text-xs text-muted-foreground">點擊卡片翻面查看規則與例詞</p>
                 </div>
 
@@ -346,12 +358,30 @@ export function KeymapLabView({ plugin }: KeymapLabViewProps) {
                 <div className="flip-face back flex flex-col justify-between rounded-2xl border border-brand/30 bg-surface p-5 sm:p-6">
                   <div>
                     <div className="flex items-center gap-2">
-                      <Badge variant="brand" className="font-mono">
+                      <Badge
+                        variant="brand"
+                        lang={plugin.inputProps.lang}
+                        className={pluginFontClass(plugin.inputProps.lang)}
+                      >
                         {currentCard.key}
                       </Badge>
-                      <span className="font-display text-base font-bold">{currentCard.title}</span>
+                      <span
+                        lang={plugin.inputProps.lang}
+                        className={cn(
+                          'text-base font-bold',
+                          pluginFontClass(plugin.inputProps.lang),
+                        )}
+                      >
+                        {currentCard.title}
+                      </span>
                     </div>
-                    <p className="mt-2.5 text-sm leading-relaxed text-foreground">
+                    <p
+                      lang={plugin.inputProps.lang}
+                      className={cn(
+                        'mt-2.5 text-sm leading-relaxed text-foreground',
+                        pluginFontClass(plugin.inputProps.lang),
+                      )}
+                    >
                       {currentCard.body}
                     </p>
                   </div>
@@ -363,7 +393,15 @@ export function KeymapLabView({ plugin }: KeymapLabViewProps) {
                           key={`${ex.word}-${i}`}
                           className="inline-flex items-center gap-1.5 rounded-lg bg-surface-raised px-2.5 py-1 text-xs"
                         >
-                          <span className="font-semibold text-foreground">{ex.word}</span>
+                          <span
+                            lang={plugin.inputProps.lang}
+                            className={cn(
+                              'font-semibold text-foreground',
+                              pluginFontClass(plugin.inputProps.lang),
+                            )}
+                          >
+                            {ex.word}
+                          </span>
                           <span className="font-mono text-brand">{ex.code}</span>
                         </span>
                       ))}
@@ -449,7 +487,13 @@ export function KeymapLabView({ plugin }: KeymapLabViewProps) {
                       <span className="inline-flex min-w-7 items-center justify-center rounded-md border border-border bg-surface px-1.5 py-0.5 font-mono text-xs font-bold text-brand">
                         {item.key}
                       </span>
-                      <span className="truncate text-xs font-semibold text-foreground">
+                      <span
+                        lang={plugin.inputProps.lang}
+                        className={cn(
+                          'truncate text-xs font-semibold text-foreground',
+                          pluginFontClass(plugin.inputProps.lang),
+                        )}
+                      >
                         {item.label}
                       </span>
                     </div>

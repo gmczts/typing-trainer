@@ -5,13 +5,20 @@
  * UI components consume only these domain interfaces — zero language-id hardcoding.
  */
 
-export type LanguageId = 'cantonese' | 'korean' | 'spanish' | 'japanese' | 'chinese'
+export type LanguageId =
+  | 'cantonese'
+  | 'korean'
+  | 'spanish'
+  | 'japanese'
+  | 'japanese-vocab'
+  | 'chinese'
 
 export const ALL_LANGUAGE_IDS: readonly LanguageId[] = [
   'cantonese',
   'korean',
   'spanish',
   'japanese',
+  'japanese-vocab',
   'chinese',
 ] as const
 
@@ -364,6 +371,7 @@ export function emptyStorageV2(theme: Theme = 'light'): StorageSchemaV2 {
       korean: emptyProgress(),
       spanish: emptyProgress(),
       japanese: emptyProgress(),
+      'japanese-vocab': emptyProgress(),
       chinese: emptyProgress(),
     },
     activity: [],

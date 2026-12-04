@@ -34,6 +34,7 @@ import {
 import { usePractice } from '../hooks/usePractice'
 import { useVisualViewportHeight } from '../hooks/useVisualViewport'
 import { cn } from '../lib/utils'
+import { scriptFontClass } from '../lib/scriptFont'
 import { useAppStore } from '../state/appStore'
 import { InteractiveKeyboard } from './InteractiveKeyboard'
 import { PhonemeRibbon } from './PhonemeRibbon'
@@ -64,13 +65,6 @@ export interface PracticeScreenProps {
   onRandomChange: (random: boolean) => void
   onExit: () => void
   onGoLevel?: (level: number) => void
-}
-
-function scriptFontClass(lang: string): string {
-  const lower = lang.toLowerCase()
-  if (lower.startsWith('ko')) return 'font-ko'
-  if (lower.startsWith('ja')) return 'font-ja'
-  return 'font-display'
 }
 
 function neutralPlaceholder(kind: LanguagePlugin['keyboardProfile']['kind']): string {

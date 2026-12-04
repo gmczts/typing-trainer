@@ -237,7 +237,7 @@ export default function App() {
             <span className="hidden text-xs font-medium tracking-wider text-muted-foreground sm:inline">
               {activeMeta
                 ? `${activeMeta.name} · ${activeMeta.englishName}`
-                : 'LEXICON TYPING TRAINER · 五語音系輸入訓練'}
+                : 'LEXICON TYPING TRAINER · 六語音系輸入訓練'}
             </span>
           </button>
 

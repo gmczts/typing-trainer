@@ -15,6 +15,7 @@ const EMBLEM_FALLBACK: Record<LanguageId, string> = {
   korean: '한',
   spanish: 'Ñ',
   japanese: 'あ',
+  'japanese-vocab': '語',
   chinese: '拼',
 }
 
@@ -25,7 +26,7 @@ function getEmblem(meta: LanguageMeta): string {
 
 function emblemFontClass(id: LanguageId): string {
   if (id === 'korean') return 'font-ko'
-  if (id === 'japanese') return 'font-ja'
+  if (id === 'japanese' || id === 'japanese-vocab') return 'font-ja'
   return 'font-display'
 }
 
@@ -44,7 +45,7 @@ export function HomeScreen({ onSelect, onQuickReview }: HomeScreenProps) {
       {/* Left: Daily Rhythm & Cross-Language SRS Dashboard */}
       <Dashboard onQuickReview={onQuickReview} />
 
-      {/* Right: Five Language Lexicons */}
+      {/* Right: Six Language Lexicons */}
       <section aria-label="選擇語言詞庫">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-xs font-semibold tracking-wider text-muted-foreground">

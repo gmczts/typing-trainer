@@ -14,6 +14,8 @@ const loaders: Record<LanguageId, () => Promise<LanguagePlugin>> = {
   korean: async () => (await import('./korean/adapter')).koreanAdapter,
   spanish: async () => (await import('./spanish/adapter')).spanishAdapter,
   japanese: async () => (await import('./japanese/adapter')).japaneseAdapter,
+  'japanese-vocab': async () =>
+    (await import('./japanese-vocab/adapter')).japaneseVocabAdapter,
   chinese: async () => (await import('./chinese/adapter')).chineseAdapter,
 }
 

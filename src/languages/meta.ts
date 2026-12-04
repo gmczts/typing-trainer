@@ -66,6 +66,17 @@ export const LANGUAGE_META: LanguageMeta[] = [
     wordCount: 544,
   },
   {
+    id: 'japanese-vocab',
+    name: '日文詞彙',
+    nativeEmblem: '語',
+    englishName: 'Japanese · 詞彙 N5–N1',
+    tagline: '10,311 詞 · JLPT N5→N1 + 補充 · 假名／羅馬音輸入',
+    color: '#a8451f',
+    speechLang: 'ja-JP',
+    isStub: false,
+    wordCount: 10311,
+  },
+  {
     id: 'chinese',
     name: '中文',
     nativeEmblem: '拼',
@@ -83,5 +94,6 @@ export const META_BY_ID: Record<LanguageId, LanguageMeta> = {
   korean: LANGUAGE_META[1],
   spanish: LANGUAGE_META[2],
   japanese: LANGUAGE_META[3],
-  chinese: LANGUAGE_META[4],
+  'japanese-vocab': LANGUAGE_META[4],
+  chinese: LANGUAGE_META[5],
 }
