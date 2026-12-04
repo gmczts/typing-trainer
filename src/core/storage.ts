@@ -1,91 +1,431 @@
-import { emptyProgress, type LanguageId, type LanguageProgress } from './types'
+/**
+ * Unified v2 persistence layer with automatic lossless v1 -> v2 migration
+ * and schema-validated JSON backup export / import.
+ */
 
-const PREFIX = 'typing-trainer'
+import { DAILY_GOAL_OPTIONS, isDayActivity, todayKey } from './activity'
+import { MS_PER_DAY } from './srs'
+import {
+  ALL_LANGUAGE_IDS,
+  WORDS_PER_LEVEL,
+  defaultPreferences,
+  emptyProgress,
+  emptyStorageV2,
+  type AppPreferences,
+  type DayActivity,
+  type LanguageId,
+  type LanguageProgress,
+  type LevelResult,
+  type ScaffoldMode,
+  type StorageSchemaV2,
+  type Theme,
+  type WordSrsRecord,
+} from './types'
 
-function key(lang: LanguageId): string {
-  return `${PREFIX}:${lang}`
-}
+export const STORAGE_V2_KEY = 'typing-trainer:v2'
+const V1_PREFIX = 'typing-trainer'
 
-/** Load progress for a language; returns a fresh empty record if none / corrupt. */
-export function loadProgress(lang: LanguageId): LanguageProgress {
-  try {
-    const raw = localStorage.getItem(key(lang))
-    if (!raw) return emptyProgress()
-    const parsed = JSON.parse(raw) as Partial<LanguageProgress>
-    return { ...emptyProgress(), ...parsed }
-  } catch {
-    return emptyProgress()
-  }
-}
-
-export function saveProgress(lang: LanguageId, progress: LanguageProgress): void {
-  try {
-    localStorage.setItem(key(lang), JSON.stringify(progress))
-  } catch {
-    // Storage full / private mode — practice still works in-memory.
-  }
-}
-
-/** v8: set per-word mastery (0 unseen, 1 learning, 2 known). */
-export function setMastery(lang: LanguageId, wordId: string, level: number): void {
-  const p = loadProgress(lang)
-  p.mastery = { ...(p.mastery ?? {}), [wordId]: level }
-  saveProgress(lang, p)
-}
-
-/** v8: toggle a word's favourite star. Returns the new state. */
-export function toggleFavorite(lang: LanguageId, wordId: string): boolean {
-  const p = loadProgress(lang)
-  const favs = new Set(p.favorites ?? [])
-  if (favs.has(wordId)) favs.delete(wordId)
-  else favs.add(wordId)
-  p.favorites = [...favs]
-  saveProgress(lang, p)
-  return favs.has(wordId)
-}
-
-/** App theme: light / dark / memphis (Memphis Design). */
-export type Theme = 'light' | 'dark' | 'memphis'
-
-/** Theme preference (not per-language). */
-const THEME_KEY = `${PREFIX}:theme`
-
-export function loadTheme(): Theme {
-  try {
-    const saved = localStorage.getItem(THEME_KEY)
-    if (saved === 'dark' || saved === 'light' || saved === 'memphis') return saved
-  } catch {
-    // ignore
-  }
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
-
-export function saveTheme(theme: Theme): void {
-  try {
-    localStorage.setItem(THEME_KEY, theme)
-  } catch {
-    // ignore
-  }
-}
-
-/** The light/dark theme Memphis was toggled from, so toggling Memphis
- *  off restores it. */
-const THEME_PREV_KEY = `${PREFIX}:theme-prev`
-
-export function loadPrevTheme(): 'light' | 'dark' {
-  try {
-    const saved = localStorage.getItem(THEME_PREV_KEY)
-    if (saved === 'dark' || saved === 'light') return saved
-  } catch {
-    // ignore
+export function detectSystemTheme(): Theme {
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   }
   return 'light'
 }
 
-export function savePrevTheme(theme: 'light' | 'dark'): void {
-  try {
-    localStorage.setItem(THEME_PREV_KEY, theme)
-  } catch {
-    // ignore
+function normalizeTheme(raw: unknown, fallback: Theme): Theme {
+  if (raw === 'dark') return 'dark'
+  if (raw === 'light' || raw === 'memphis') return 'light'
+  return fallback
+}
+
+function normalizeScaffoldMode(raw: unknown): ScaffoldMode {
+  if (raw === 'guided' || raw === 'recall' || raw === 'dictation') return raw
+  return 'guided'
+}
+
+function sanitizeSrsRecord(raw: unknown, now: number): WordSrsRecord | null {
+  if (typeof raw !== 'object' || raw === null) return null
+  const r = raw as Partial<WordSrsRecord>
+  const mastery = r.mastery === 0 || r.mastery === 1 || r.mastery === 2 || r.mastery === 3 ? r.mastery : 1
+  return {
+    ease: typeof r.ease === 'number' && Number.isFinite(r.ease) ? Math.max(1.3, r.ease) : 2.5,
+    intervalDays: typeof r.intervalDays === 'number' && Number.isFinite(r.intervalDays) ? Math.max(0, r.intervalDays) : 0,
+    reps: typeof r.reps === 'number' && Number.isFinite(r.reps) ? Math.max(0, Math.floor(r.reps)) : 0,
+    lapses: typeof r.lapses === 'number' && Number.isFinite(r.lapses) ? Math.max(0, Math.floor(r.lapses)) : 0,
+    dueAt: typeof r.dueAt === 'number' && Number.isFinite(r.dueAt) ? r.dueAt : now,
+    lastReviewedAt: typeof r.lastReviewedAt === 'number' && Number.isFinite(r.lastReviewedAt) ? r.lastReviewedAt : undefined,
+    mastery,
   }
+}
+
+function sanitizeProgress(raw: unknown, now: number): LanguageProgress {
+  const base = emptyProgress()
+  if (typeof raw !== 'object' || raw === null) return base
+  const p = raw as Partial<LanguageProgress>
+
+  if (Array.isArray(p.completedLevels)) {
+    base.completedLevels = Array.from(
+      new Set(p.completedLevels.filter((n): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 1)),
+    ).sort((a, b) => a - b)
+  }
+
+  if (typeof p.results === 'object' && p.results !== null) {
+    const results: Record<number, LevelResult> = {}
+    for (const [k, v] of Object.entries(p.results)) {
+      const lvl = Number(k)
+      if (!Number.isInteger(lvl) || lvl < 1 || typeof v !== 'object' || v === null) continue
+      const r = v as Partial<LevelResult>
+      results[lvl] = {
+        level: lvl,
+        accuracy: typeof r.accuracy === 'number' ? Math.min(1, Math.max(0, r.accuracy)) : 0,
+        errors: typeof r.errors === 'number' ? Math.max(0, Math.floor(r.errors)) : 0,
+        seconds: typeof r.seconds === 'number' ? Math.max(0, Math.floor(r.seconds)) : 0,
+        wpm: typeof r.wpm === 'number' ? Math.max(0, Math.round(r.wpm)) : undefined,
+        date: typeof r.date === 'string' ? r.date : new Date(now).toISOString(),
+        wrongWordIds: Array.isArray(r.wrongWordIds)
+          ? r.wrongWordIds.filter((id): id is string => typeof id === 'string')
+          : [],
+      }
+    }
+    base.results = results
+  }
+
+  if (typeof p.wrongWords === 'object' && p.wrongWords !== null) {
+    const ww: Record<string, number> = {}
+    for (const [id, count] of Object.entries(p.wrongWords)) {
+      if (typeof count === 'number' && count > 0) ww[id] = Math.floor(count)
+    }
+    base.wrongWords = ww
+  }
+
+  base.totalAnswered = typeof p.totalAnswered === 'number' && p.totalAnswered >= 0 ? Math.floor(p.totalAnswered) : 0
+  base.totalCorrect = typeof p.totalCorrect === 'number' && p.totalCorrect >= 0 ? Math.floor(p.totalCorrect) : 0
+  base.totalSessions = typeof p.totalSessions === 'number' && p.totalSessions >= 0 ? Math.floor(p.totalSessions) : 0
+  base.lastPlayed = typeof p.lastPlayed === 'string' ? p.lastPlayed : null
+
+  if (Array.isArray(p.favorites)) {
+    base.favorites = Array.from(new Set(p.favorites.filter((id): id is string => typeof id === 'string')))
+  }
+
+  if (typeof p.mastery === 'object' && p.mastery !== null) {
+    const m: Record<string, number> = {}
+    for (const [id, lvl] of Object.entries(p.mastery)) {
+      if (typeof lvl === 'number' && lvl >= 0) m[id] = Math.min(3, Math.floor(lvl))
+    }
+    base.mastery = m
+  }
+
+  if (typeof p.srs === 'object' && p.srs !== null) {
+    const srs: Record<string, WordSrsRecord> = {}
+    for (const [id, rec] of Object.entries(p.srs)) {
+      const clean = sanitizeSrsRecord(rec, now)
+      if (clean) srs[id] = clean
+    }
+    base.srs = srs
+  }
+
+  // Ensure legacy mastery entries have corresponding SRS records
+  for (const [wordId, masteryLevel] of Object.entries(base.mastery)) {
+    if (masteryLevel > 0 && !base.srs[wordId]) {
+      const clampedMastery = (masteryLevel >= 3 ? 3 : masteryLevel === 2 ? 2 : 1) as 1 | 2 | 3
+      const intervalDays = clampedMastery === 3 ? 14 : clampedMastery === 2 ? 5 : 1
+      base.srs[wordId] = {
+        ease: 2.5,
+        intervalDays,
+        reps: clampedMastery,
+        lapses: 0,
+        dueAt: now + intervalDays * MS_PER_DAY,
+        mastery: clampedMastery,
+      }
+    }
+  }
+
+  return base
+}
+
+function sanitizePreferences(raw: unknown, fallbackTheme: Theme): AppPreferences {
+  const base = defaultPreferences(fallbackTheme)
+  if (typeof raw !== 'object' || raw === null) return base
+  const p = raw as Partial<AppPreferences>
+  base.theme = normalizeTheme(p.theme, fallbackTheme)
+  if (typeof p.dailyGoal === 'number' && (DAILY_GOAL_OPTIONS as readonly number[]).includes(p.dailyGoal)) {
+    base.dailyGoal = p.dailyGoal
+  }
+  base.scaffoldMode = normalizeScaffoldMode(p.scaffoldMode)
+  base.autoSpeak = typeof p.autoSpeak === 'boolean' ? p.autoSpeak : false
+  base.speechRate =
+    typeof p.speechRate === 'number' && Number.isFinite(p.speechRate)
+      ? Math.min(1.5, Math.max(0.5, p.speechRate))
+      : 1
+  base.soundEffects = typeof p.soundEffects === 'boolean' ? p.soundEffects : false
+  if (p.autoAdvanceMs === 80 || p.autoAdvanceMs === 220 || p.autoAdvanceMs === 450) {
+    base.autoAdvanceMs = p.autoAdvanceMs
+  }
+  if (p.headwordScale === 'normal' || p.headwordScale === 'large' || p.headwordScale === 'xlarge') {
+    base.headwordScale = p.headwordScale
+  }
+  base.showExamples = typeof p.showExamples === 'boolean' ? p.showExamples : true
+  base.showSecondaryPhonetics =
+    typeof p.showSecondaryPhonetics === 'boolean' ? p.showSecondaryPhonetics : true
+  base.autoExpandNotes = typeof p.autoExpandNotes === 'boolean' ? p.autoExpandNotes : false
+  base.reduceMotion = typeof p.reduceMotion === 'boolean' ? p.reduceMotion : false
+
+  if (typeof p.languageOptions === 'object' && p.languageOptions !== null) {
+    const opts: Partial<Record<LanguageId, Record<string, string>>> = {}
+    for (const lang of ALL_LANGUAGE_IDS) {
+      const rawLangOpts = (p.languageOptions as Record<string, unknown>)[lang]
+      if (typeof rawLangOpts === 'object' && rawLangOpts !== null) {
+        const clean: Record<string, string> = {}
+        for (const [k, v] of Object.entries(rawLangOpts)) {
+          if (typeof v === 'string') clean[k] = v
+        }
+        opts[lang] = clean
+      }
+    }
+    base.languageOptions = opts
+  }
+
+  return base
+}
+
+function sanitizeStorageV2(raw: unknown, now = Date.now()): StorageSchemaV2 {
+  const fallbackTheme = detectSystemTheme()
+  const base = emptyStorageV2(fallbackTheme)
+  if (typeof raw !== 'object' || raw === null) return base
+  const obj = raw as Partial<StorageSchemaV2>
+
+  base.updatedAt = typeof obj.updatedAt === 'string' ? obj.updatedAt : new Date(now).toISOString()
+  base.preferences = sanitizePreferences(obj.preferences, fallbackTheme)
+
+  if (typeof obj.progress === 'object' && obj.progress !== null) {
+    for (const lang of ALL_LANGUAGE_IDS) {
+      base.progress[lang] = sanitizeProgress((obj.progress as Record<string, unknown>)[lang], now)
+    }
+  }
+
+  if (Array.isArray(obj.activity)) {
+    base.activity = obj.activity.filter(isDayActivity).sort((a, b) => a.date.localeCompare(b.date)).slice(-365)
+  }
+
+  return base
+}
+
+/**
+ * Migrate v1 localStorage keys (`typing-trainer:<lang>`, `typing-trainer:activity`,
+ * `typing-trainer:daily-goal`, `typing-trainer:theme`) losslessly into StorageSchemaV2.
+ * Note: v1 `theme === 'memphis'` is cleanly converted to `'light'`.
+ */
+export function migrateFromV1(storage: Pick<Storage, 'getItem'> = localStorage, now = Date.now()): StorageSchemaV2 {
+  const fallbackTheme = detectSystemTheme()
+  const data = emptyStorageV2(fallbackTheme)
+
+  try {
+    const v1Theme = storage.getItem(`${V1_PREFIX}:theme`)
+    data.preferences.theme = normalizeTheme(v1Theme, fallbackTheme)
+
+    const v1Goal = Number(storage.getItem(`${V1_PREFIX}:daily-goal`))
+    if ((DAILY_GOAL_OPTIONS as readonly number[]).includes(v1Goal)) {
+      data.preferences.dailyGoal = v1Goal
+    }
+
+    for (const lang of ALL_LANGUAGE_IDS) {
+      const rawLang = storage.getItem(`${V1_PREFIX}:${lang}`)
+      if (!rawLang) continue
+      try {
+        const parsed = JSON.parse(rawLang) as unknown
+        data.progress[lang] = sanitizeProgress(parsed, now)
+      } catch {
+        // Ignore corrupt single-language record
+      }
+    }
+
+    const rawActivity = storage.getItem(`${V1_PREFIX}:activity`)
+    if (rawActivity) {
+      try {
+        const parsed = JSON.parse(rawActivity) as unknown
+        if (Array.isArray(parsed)) {
+          data.activity = parsed.filter(isDayActivity).sort((a, b) => a.date.localeCompare(b.date)).slice(-365)
+        }
+      } catch {
+        // Ignore corrupt activity
+      }
+    }
+
+    // If no activity log existed in v1, seed from completed level results
+    if (data.activity.length === 0) {
+      const byDate = new Map<string, DayActivity>()
+      for (const lang of ALL_LANGUAGE_IDS) {
+        const results = Object.values(data.progress[lang].results)
+        for (const r of results) {
+          const parsedDate = new Date(r.date)
+          const dateStr = Number.isNaN(parsedDate.getTime()) ? todayKey(new Date(now)) : todayKey(parsedDate)
+          const cur = byDate.get(dateStr) ?? { date: dateStr, words: 0, sessions: 0, byLang: {} }
+          cur.words += WORDS_PER_LEVEL
+          cur.sessions += 1
+          cur.byLang[lang] = (cur.byLang[lang] ?? 0) + WORDS_PER_LEVEL
+          byDate.set(dateStr, cur)
+        }
+      }
+      if (byDate.size > 0) {
+        data.activity = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-365)
+      }
+    }
+  } catch {
+    // Storage unavailable (e.g. private mode)
+  }
+
+  data.updatedAt = new Date(now).toISOString()
+  return data
+}
+
+/** Load unified v2 storage (auto-migrating from v1 on first run). */
+export function loadStorageV2(): StorageSchemaV2 {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return emptyStorageV2('light')
+  }
+  try {
+    const raw = localStorage.getItem(STORAGE_V2_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw) as { schemaVersion?: unknown }
+      if (parsed && parsed.schemaVersion === 2) {
+        return sanitizeStorageV2(parsed)
+      }
+    }
+  } catch {
+    // Fall through to migration
+  }
+  const migrated = migrateFromV1(localStorage)
+  saveStorageV2(migrated)
+  return migrated
+}
+
+/** Persist unified v2 storage to localStorage. */
+export function saveStorageV2(data: StorageSchemaV2): void {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return
+  try {
+    localStorage.setItem(STORAGE_V2_KEY, JSON.stringify(data))
+  } catch {
+    // Storage quota exceeded or private browsing — keep running in memory
+  }
+}
+
+/** Serialize storage to a pretty-printed JSON backup string. */
+export function exportBackupJson(data: StorageSchemaV2): string {
+  return JSON.stringify(data, null, 2)
+}
+
+/** Parse and validate an imported JSON backup file. */
+export function validateAndParseBackup(
+  rawJson: string,
+): { ok: true; data: StorageSchemaV2 } | { ok: false; error: string } {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(rawJson)
+  } catch {
+    return { ok: false, error: 'JSON 格式無效，無法解析備份檔案。' }
+  }
+  if (typeof parsed !== 'object' || parsed === null) {
+    return { ok: false, error: '備份檔案內容結構不正確。' }
+  }
+  const obj = parsed as Record<string, unknown>
+  if (obj.schemaVersion !== 2) {
+    return { ok: false, error: '不支援的備份版本（僅支援 schemaVersion: 2）。' }
+  }
+  if (typeof obj.progress !== 'object' || obj.progress === null) {
+    return { ok: false, error: '備份檔案缺少學習進度資料。' }
+  }
+  return { ok: true, data: sanitizeStorageV2(parsed) }
+}
+
+/** Merge two StorageSchemaV2 snapshots without losing progress from either side. */
+export function mergeStorageV2(current: StorageSchemaV2, incoming: StorageSchemaV2): StorageSchemaV2 {
+  const merged = emptyStorageV2(current.preferences.theme)
+  merged.updatedAt = new Date().toISOString()
+  merged.preferences = {
+    ...current.preferences,
+    languageOptions: {
+      ...incoming.preferences.languageOptions,
+      ...current.preferences.languageOptions,
+    },
+  }
+
+  for (const lang of ALL_LANGUAGE_IDS) {
+    const a = current.progress[lang]
+    const b = incoming.progress[lang]
+    const completedLevels = Array.from(new Set([...a.completedLevels, ...b.completedLevels])).sort((x, y) => x - y)
+
+    const results: Record<number, LevelResult> = { ...b.results }
+    for (const [k, v] of Object.entries(a.results)) {
+      const lvl = Number(k)
+      const existing = results[lvl]
+      if (!existing || v.date >= existing.date) results[lvl] = v
+    }
+
+    const wrongWords: Record<string, number> = { ...b.wrongWords }
+    for (const [id, count] of Object.entries(a.wrongWords)) {
+      wrongWords[id] = Math.max(wrongWords[id] ?? 0, count)
+    }
+
+    const favorites = Array.from(new Set([...a.favorites, ...b.favorites]))
+
+    const srs: Record<string, WordSrsRecord> = { ...b.srs }
+    for (const [id, rec] of Object.entries(a.srs)) {
+      const other = srs[id]
+      if (!other || (rec.lastReviewedAt ?? 0) >= (other.lastReviewedAt ?? 0)) {
+        srs[id] = rec
+      }
+    }
+
+    const mastery: Record<string, number> = { ...b.mastery }
+    for (const [id, m] of Object.entries(a.mastery)) {
+      mastery[id] = Math.max(mastery[id] ?? 0, m)
+    }
+    for (const [id, rec] of Object.entries(srs)) {
+      mastery[id] = Math.max(mastery[id] ?? 0, rec.mastery)
+    }
+
+    const lastPlayed =
+      a.lastPlayed && b.lastPlayed
+        ? a.lastPlayed >= b.lastPlayed
+          ? a.lastPlayed
+          : b.lastPlayed
+        : a.lastPlayed ?? b.lastPlayed
+
+    merged.progress[lang] = {
+      completedLevels,
+      results,
+      wrongWords,
+      totalAnswered: Math.max(a.totalAnswered, b.totalAnswered),
+      totalCorrect: Math.max(a.totalCorrect, b.totalCorrect),
+      totalSessions: Math.max(a.totalSessions, b.totalSessions),
+      lastPlayed,
+      mastery,
+      favorites,
+      srs,
+    }
+  }
+
+  // Merge activity by date taking the max per day
+  const byDate = new Map<string, DayActivity>()
+  for (const day of [...incoming.activity, ...current.activity]) {
+    const existing = byDate.get(day.date)
+    if (!existing) {
+      byDate.set(day.date, { ...day, byLang: { ...day.byLang } })
+    } else {
+      const byLang: Partial<Record<LanguageId, number>> = { ...existing.byLang }
+      for (const lang of ALL_LANGUAGE_IDS) {
+        const val = Math.max(existing.byLang[lang] ?? 0, day.byLang[lang] ?? 0)
+        if (val > 0) byLang[lang] = val
+      }
+      byDate.set(day.date, {
+        date: day.date,
+        words: Math.max(existing.words, day.words),
+        sessions: Math.max(existing.sessions, day.sessions),
+        byLang,
+      })
+    }
+  }
+  merged.activity = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-365)
+
+  return merged
 }

@@ -1,21 +1,15 @@
 /**
- * Language registry — lazy loading (review P2 #10).
+ * Language plugin registry — lazy dynamic loading.
  *
- * Each language's adapter module statically imports its word list
- * (JSON), so importing an adapter pulls that whole list into the
- * bundle. The registry therefore loads adapters ONLY through dynamic
- * import(): Vite emits one chunk per language, and the home screen
- * (which only needs LANGUAGE_META from ./meta) loads no word data.
- *
- * To add a language: create src/languages/<id>/adapter.ts exporting a
- * `LanguageAdapter`, add its word list under src/data/, register its
- * metadata in ./meta.ts and its loader below. Nothing else changes.
+ * Each language's adapter module statically imports its word corpus JSON.
+ * Loading plugins exclusively through dynamic import() lets Vite emit one
+ * async chunk per language so the home screen loads zero word JSON.
  */
-import type { LanguageAdapter, LanguageId } from '../core/types'
+import type { LanguageId, LanguagePlugin } from '../core/types'
 
 export { LANGUAGE_META, META_BY_ID, type LanguageMeta } from './meta'
 
-const loaders: Record<LanguageId, () => Promise<LanguageAdapter>> = {
+const loaders: Record<LanguageId, () => Promise<LanguagePlugin>> = {
   cantonese: async () => (await import('./cantonese/adapter')).cantoneseAdapter,
   korean: async () => (await import('./korean/adapter')).koreanAdapter,
   spanish: async () => (await import('./spanish/adapter')).spanishAdapter,
@@ -23,24 +17,27 @@ const loaders: Record<LanguageId, () => Promise<LanguageAdapter>> = {
   chinese: async () => (await import('./chinese/adapter')).chineseAdapter,
 }
 
-/** One cached promise per language — a language is fetched at most once. */
-const cache = new Map<LanguageId, Promise<LanguageAdapter>>()
-/** Adapters that have finished loading (lets the UI skip the loading
- *  flash when revisiting a language). */
-const resolved = new Map<LanguageId, LanguageAdapter>()
+/** One cached promise per language — each plugin chunk is fetched at most once. */
+const cache = new Map<LanguageId, Promise<LanguagePlugin>>()
+/** Resolved plugins for synchronous revisit lookup without loading flash. */
+const resolved = new Map<LanguageId, LanguagePlugin>()
 
-export function loadAdapter(id: LanguageId): Promise<LanguageAdapter> {
+export function loadPlugin(id: LanguageId): Promise<LanguagePlugin> {
   let p = cache.get(id)
   if (!p) {
-    p = loaders[id]().then((adapter) => {
-      resolved.set(id, adapter)
-      return adapter
+    p = loaders[id]().then((plugin) => {
+      resolved.set(id, plugin)
+      return plugin
     })
     cache.set(id, p)
   }
   return p
 }
 
-export function getCachedAdapter(id: LanguageId): LanguageAdapter | undefined {
+export function getCachedPlugin(id: LanguageId): LanguagePlugin | undefined {
   return resolved.get(id)
 }
+
+/** Compatibility aliases for `loadPlugin` / `getCachedPlugin`. */
+export const loadAdapter = loadPlugin
+export const getCachedAdapter = getCachedPlugin

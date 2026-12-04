@@ -1,0 +1,17 @@
+{
+  "name": "辭書打字練習 · Lexicon Typing Trainer",
+  "short_name": "辭書打字",
+  "start_url": "/typing-trainer/",
+  "scope": "/typing-trainer/",
+  "display": "standalone",
+  "background_color": "#f7f4ee",
+  "theme_color": "#f7f4ee",
+  "icons": [
+    {
+      "src": "/typing-trainer/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    }
+  ]
+}

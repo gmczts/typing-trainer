@@ -1,97 +1,72 @@
-# 打字練習 · Typing Trainer
+# Lexicon Press · 多語打字與詞彙訓練器
 
-一個統一嘅打字練習網頁 App：粵語（SGPB 雙拼）、韓文（두벌식）、西班牙文（重音唔使特登打），
-同一套 UI、同一套練習流程。純前端，進度儲喺瀏覽器 localStorage，唔使開戶口、冇後端。
+以「辭典印刷美學（Lexicon Press）」重新設計的純前端多語打字與詞彙記憶應用。涵蓋**粵語、韓文、西班牙文、日文、中文**五大語言（共 24,544 個詞條與文法項目），採用統一的語言插件架構、SM-2-lite 間隔重複系統（SRS）與雙主題介面（淺色／深色）。所有學習進度儲存於瀏覽器 `localStorage`（v2 Schema，支援 JSON 備份匯出／匯入與合併），免帳號、無後端依賴。
 
-Live site: GitHub Pages（`https://<user>.github.io/typing-trainer/`）
+線上站點：GitHub Pages（`https://<user>.github.io/typing-trainer/`）
 
-## 點樣跑
+## 快速開始與品質檢查
 
 ```bash
 npm install
-npm run dev     # 本地開發，http://localhost:5173/typing-trainer/
-npm run build   # TypeScript + Vite 生產 build（輸出 dist/）
-npm run preview # 預覽生產 build
+npm run dev     # 啟動本地開發伺服器，http://localhost:5173/typing-trainer/
+npm run check   # 完整品質驗證：npm run lint && npm test && npm run build
+npm run lint    # oxlint 靜態檢查
+npm test        # Vitest 單元測試（tests/**/*.test.ts）
+npm run build   # TypeScript 嚴格編譯 + Vite 生產建置（dist/）
+npm run preview # 預覽生產建置
 ```
 
-## 功能
+## 核心功能
 
-- **每課 10 個詞**：粵語 6,000 詞 / 600 課，韓文 6,000 詞 / 600 課，西班牙文（試行版詞庫，見下）。
-- **練習流程**：答啱即進下一詞；打錯會震一震、計錯數；完成一課有總結（準確率、用時、錯字）。
-- **順序 / 隨機**：每課可以順序或者隨機練。
-- **進度格**：全部課數一目了然，撳一課即練。
-- **統計**：準確率、完成課數、累計詞數、錯得最多嘅詞、最近完成嘅課。
-- **字典**：搜尋字、拼音、雙拼碼、英文等，撳「練呢個字」直接跳去練。
-- **鍵盤 / 認鍵記憶卡**：每個語言嘅鍵位表 + 每鍵一張記憶卡（可隨機抽卡測驗）。
-- **深色模式**：右上角切換，偏好會記住。
-- **手機優先**：練習畫面用 `visualViewport` 高度，唔會畀螢幕鍵盤遮住個字、輸入框或者提示。
+- **五大語言完整詞庫（共 24,544 條）**：各語言採動態延遲載入（Lazy Chunks），首頁僅載入輕量 `meta.ts`。
+- **三種練習鷹架模式與 60 秒衝刺**：
+  - **引導（Guided）**：即時顯示注音／拆解、互動鍵盤亮燈與 `PhonemeRibbon` 進度對齊（絕不於 placeholder 洩露答案）。
+  - **回憶（Recall）**：隱藏注音與按鍵拆解，鍛鍊主動提取能力。
+  - **聽寫（Dictation）**：語音優先，隱藏詞頭與注音，完成作答或主動揭示後方顯示完整詞條。
+  - **60 秒衝刺模式（Sprint）**：限時 60 秒連續計分衝刺，即時追蹤答對詞數與 WPM，並支援按 `Alt+→` 快速略過卡關詞條。
+- **SM-2-lite 間隔重複（SRS）**：將打字練習與翻牌複習整合至同一熟練度模型（0 未學 → 1 學習中 → 2 熟悉 → 3 已精熟），自動排程到期複習並跨語言彙整於首頁儀表板。
+- **四分頁語言工作區（Hash Router 同步）**：
+  - **課程與進度**：依語意分級（JLPT N5–N1、HSK 1–7、詞頻階梯）瀏覽課程、查看最弱前 5 詞，並支援順序／隨機練習與 60 秒衝刺入口。
+  - **複習工坊**：整合 SRS 到期／錯詞／收藏直打牌組、3D 翻轉閃卡、同級別四選一測驗與單詞本。
+  - **辭典**：支援 `useDeferredValue` 即時搜尋詞頭、讀音、釋義、當前輸入方案鍵碼（如小鶴雙拼編碼）與語言對比註記，一鍵「練此詞」。
+  - **音系與鍵盤**：互動式鍵盤檢視器、完整鍵位參考圖、重音指南、認鍵記憶閃卡與**認鍵實戰操練（Keymap Drill）**。
+- **全域與練習快捷鍵**：支援 `?` 開啟快捷鍵一覽、`Ctrl+,`（或 `⌘+,`）開啟設定、`/` 快速聚焦辭典搜尋，以及練習中 `Alt+→` 略過詞條、語音重播與顯示答案等無滑鼠操作。
+- **四分頁設定與 Web Audio 音效**：設定視窗分為外觀、練習、音效與資料四分頁，內建免外部音檔的 Web Audio 合成按鍵與正誤回饋音效；資料層採 `typing-trainer:v2` 無損遷移舊版 v1 資料，並支援 JSON 備份匯出／驗證／合併。
+- **PWA 離線安裝**：提供 Web App Manifest 與輕量 Service Worker（`lexicon-press-v1`），支援桌面與行動端加入主畫面獨立啟動，並快取核心介面與靜態資源以便離線練習。
 
-## 語言插件架構
+## 五大語言插件特性
 
-加一種新語言 = **一個資料夾 + 一份詞庫**，唔使改 core：
+| 語言 | 詞庫規模 | 語意分級 | 輸入與判定特色 | 專屬語言學輔助 |
+| --- | --- | --- | --- | --- |
+| **粵語** (`zh-HK`) | 6,000 詞 / 600 課 | 詞頻 4 階 | SGPB 雙拼；支援**無調**與**九聲帶調（1–9，含 7/8/9 入聲）** | 互動式雙拼鍵盤、完整鍵位圖、26 張聲／韻／簡碼記憶卡與認鍵操練 |
+| **韓文** (`ko-KR`) | 6,000 詞 / 600 課 | 詞頻 4 階 | 標準 **26 鍵 KS X 5002 두벌식**；內建 `HangulAutomaton` 直打與系統輸入法，支援**免按 Enter 自動判定過關** | 複合元音與複合韻尾物理鍵位拆解、21 種詞性繁中對照與認鍵操練 |
+| **西班牙文** (`es-ES`) | 6,000 詞 / 600 課 | 詞頻 4 階 | **寬鬆模式**（免重音並提示正確正字法）與**嚴格模式**切換 | 快捷重音輸入列、自動偵測全庫 37 組重音最小對立對（如 `tú/tu`、`sí/si`） |
+| **日文** (`ja-JP`) | 544 條 / 55 課 | JLPT N5–N1 | 多系統羅馬音（平邦式、訓令式／IME、促音 `xtu/ltu`、撥音 `nn`、助詞 `wo/o`）與直接假名輸入 | 17 組同形文法 `senseTag` 消歧、完整呈現 500 條日韓對比（`koNote`）與 132 條用法備註 |
+| **中文** (`zh-CN`) | 6,000 詞 / 600 課 | HSK 1–7 | 支援**全拼**與**四種主流雙拼（小鶴 Flypy／自然碼 ZRM／微軟 MSPY／搜狗 Sogou）**，並可切換**無聲調**或**數字聲調（1–4）** | 動態雙拼互動鍵盤與鍵位對照、23 聲母 + 24 韻母檢索表、雙拼鍵碼辭典搜尋與認鍵操練 |
 
-```
+## 專案架構
+
+```text
 src/
-  core/            # 共享引擎：關卡、練習流程、儲存、Hangul 拆字
-    types.ts       # LanguageAdapter 介面、WordView、進度型別
-    hangul.ts      # 韓文字節拆做字母（자모提示）
-    storage.ts     # localStorage（每種語言獨立命名空間）
+  core/                  # 領域型別、SRS 排程、v2 持久化與遷移、Hash Router、Hangul 自動機、語音合成
+  state/appStore.tsx     # 全域狀態 Context（進度、SRS、偏好、每日目標與活動紀錄）
   hooks/
-    usePractice.ts # 練習引擎：答啱進階、錯咗震動、完成總結、儲存
-    useVisualViewport.ts
-  languages/       # 每種語言一個 adapter
-    cantonese/adapter.ts
-    korean/adapter.ts
-    spanish/adapter.ts
-    index.ts       # 註冊表：加語言就係呢度加一行
-  data/
-    cantonese-words.json   # 6,000 詞（verbatim）
-    korean-words.json      # 6,000 詞（verbatim）
-    spanish-words.json     # ⚠️ 試行版 55 詞 STUB，待真實 6,000 詞詞庫取代
-  components/      # 共享 UI（練習卡、關卡格、統計、字典、鍵盤、主頁）
-    ui/            # shadcn 風格組件（手寫，Tailwind + Radix）
+    usePractice.ts       # 純函式 practiceReducer 與練習流程控制（WPM、錯詞、計時器安全清理）
+    useVisualViewport.ts # 行動端軟鍵盤高度追蹤（--vv / --vv-compact）
+  languages/
+    meta.ts              # 輕量靜態語言中繼資料（首頁零詞庫負擔）
+    index.ts             # 延遲載入插件註冊表
+    cantonese/ korean/ spanish/ japanese/ chinese/
+  components/            # Lexicon Press 編輯排版介面、互動鍵盤、音素進度帶、複習工坊、設定備份視窗
+  data/                  # 五大語言原始詞庫 JSON（verbatim 保留，請勿直接修改）
+tests/                   # Vitest 單元測試（5 大語言插件 + 核心 SRS/Storage/Router/Reducer）
 ```
 
-每個 adapter 提供：
+## 必須守住的兩項硬教訓（請勿迴歸）
 
-- `words: WordView[]` — 全部詞，UI 淨係用呢個統一形狀
-- `matches(input, word)` — 點樣判斷答啱（粵語：SGPB 碼；韓文：韓文全等；西班牙文：去重音比較）
-- `keymapGroups` / `keyCards` — 鍵位表同認鍵記憶卡
-- `inputProps` — 輸入框屬性（唔自動大寫、唔自動改正等）
-
-### 點樣加新語言
-
-1. 將詞庫放喺 `src/data/<id>-words.json`（`items` 陣列）。
-2. 喺 `src/languages/<id>/adapter.ts` 實現 `LanguageAdapter`（參考西班牙文 adapter，最簡單）。
-3. 喺 `src/languages/index.ts` 註冊。
-4. 詞數唔使係 6,000——關卡數 = `ceil(詞數 / 10)`，自動計。
-
-## 各語言行為
-
-| 語言 | 打咩 | 卡片顯示 | 鍵盤 |
-| --- | --- | --- | --- |
-| 粵語 | SGPB 雙拼碼（拉丁字母） | 粵語拼音**放大、橙紅色**喺上面；普通話拼音細啲、灰色喺下面；例句 + 英文 | SGPB 鍵位：聲母本身（gw→R、kw→U、ng→V），韻母按元音家族分組；26 張認鍵卡 |
-| 韓文 | 韓文（두벌식），有字母提示 | 韓文大字，羅馬拼音橙紅色，中文釋義行先再英文，品詞，例句 + 翻譯 | 두벌식鍵位表；26 張認鍵卡 |
-| 西班牙文 | 西班牙文，**唔使打重音** | 中文釋義行先再英文，例句 + 翻譯；永遠顯示正確重音寫法 | 重音指南（a→á、n→ñ、u→ü…） |
-
-## 兩個硬教訓（唔好 regress）
-
-1. **練習畫面要 fit 得落螢幕鍵盤上面**：`useVisualViewport` 監聽 `visualViewport`，
-   將可見高度寫入 `--vv` CSS 變數；練習畫面高度 = `var(--vv)`（減去頂欄），輸入框
-   固定喺可見範圍底部。
-2. **每個詞用一個全新嘅 input 元素**：`PracticeScreen` 入面嘅 `<input>` 用
-   `key={`${adapter.id}:${level}:${sessionId}:${index}`}`，React 每次換詞都會
-   remount，IME 嘅組字狀態唔會由上一個詞漏落下一個詞度造成假錯誤。
-
-## 詞庫來源（verbatim，唔好改）
-
-- 粵語：`sgpb-6000-words.json`（rime-cantonese Jyutping + CC-CEDICT + SGPB 雙拼碼）。
-- 韓文：`korean-words.json`（TOPIK 官方學習者詞表 + 頻率補充）。
-- 西班牙文：而家係 **55 詞試行版**（`"_stub": true`），完整 6,000 詞詞庫到咗之後
-  直接取代 `src/data/spanish-words.json` 就得，adapter 係通用讀取，唔會 hardcode 詞數。
+1. **行動端練習區必須完整容納於軟鍵盤上方**：`useVisualViewport` 監聽 `window.visualViewport` 並寫入 `--vv` CSS 變數；當視窗高度緊湊（如軟鍵盤彈出至 ~460px）時自動啟用精簡卡片模式，確保詞頭、輸入框與按鍵提示零裁切且無水平捲動。
+2. **每換一詞強制重新掛載 `<input>` 防止 IME 殘留**：`PracticeScreen` 的輸入框以 `key={`${plugin.id}:${level ?? 'deck'}:${sessionId}:${session.index}`}` 強制 React 在換詞時 remount，杜絕韓文／日文／中文輸入法組字緩衝區跨詞洩漏造成的誤判。
 
 ## 部署
 
-`.github/workflows/deploy.yml`：push 到 `main` 就自動 `npm ci` → `npm run build` →
-deploy 去 GitHub Pages。Vite `base` 係 `/typing-trainer/`（如果 repo 改名，喺
-`vite.config.ts` 改埋）。
+透過 `.github/workflows/deploy.yml` 於推送至 `main` 分支時自動執行建置並部署至 GitHub Pages。若專案倉庫名稱變更，請同步調整 `vite.config.ts` 中的 `base` 路徑。

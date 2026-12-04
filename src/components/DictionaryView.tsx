@@ -1,239 +1,463 @@
-import { useMemo, useState } from 'react'
-import { Play, Search, Star } from 'lucide-react'
-import { loadProgress, toggleFavorite } from '../core/storage'
-import type { LanguageAdapter, WordView } from '../core/types'
-import { cn } from '../lib/utils'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  ChevronDown,
+  ChevronUp,
+  Play,
+  Search,
+  Star,
+  Volume2,
+  X,
+} from 'lucide-react'
+import { isSpeechSupported, speakText } from '../core/speech'
+import type { LanguagePlugin, Lexeme } from '../core/types'
+import { useAppStore } from '../state/appStore'
+import { Badge } from './ui/badge'
 import { Button } from './ui/button'
+import { Card } from './ui/card'
 import { Input } from './ui/input'
+import { cn } from '../lib/utils'
+
+type StatusFilter = 'all' | 'favorites' | 'wrong' | 'learning' | 'mastered'
+
+const STATUS_CHIPS: { id: StatusFilter; label: string }[] = [
+  { id: 'all', label: '全部' },
+  { id: 'favorites', label: '已收藏' },
+  { id: 'wrong', label: '曾答錯' },
+  { id: 'learning', label: '學習中' },
+  { id: 'mastered', label: '已掌握' },
+]
+
+const PAGE_SIZE = 60
+
+function masteryDotClass(level: number): string {
+  if (level >= 3) return 'bg-teal'
+  if (level === 2) return 'bg-indigo'
+  if (level === 1) return 'bg-amber'
+  return 'bg-fill border border-border-strong'
+}
+
+function masteryLabel(level: number): string {
+  if (level >= 3) return '已掌握'
+  if (level === 2) return '熟悉'
+  if (level === 1) return '學習中'
+  return '未學習'
+}
+
+function noteBadgeVariant(kind: NonNullable<Lexeme['linguisticNote']>['kind']) {
+  if (kind === 'contrastive') return 'indigo' as const
+  if (kind === 'minimal-pair') return 'brand' as const
+  if (kind === 'tone') return 'amber' as const
+  return 'teal' as const
+}
 
 export interface DictionaryViewProps {
-  adapter: LanguageAdapter
-  onPracticeWord: (wordId: string) => void
+  plugin: LanguagePlugin
+  onPracticeWord: (word: Lexeme) => void
 }
 
-const PAGE_SIZE = 50
+export function DictionaryView({ plugin, onPracticeWord }: DictionaryViewProps) {
+  const { getProgress, getLanguageOptions, toggleFavorite, preferences } = useAppStore()
+  const progress = getProgress(plugin.id)
+  const typingOptions = useMemo(
+    () => getLanguageOptions(plugin.id, plugin.defaultOptions),
+    [getLanguageOptions, plugin.id, plugin.defaultOptions],
+  )
+  const speechAvailable = isSpeechSupported()
 
-type Filter = 'all' | 'favorites' | 'wrong' | 'unmastered'
-
-/**
- * Relevance rank for dictionary search: exact word first, then word
- * prefix, then code (answer) match, then word contains, then any
- * other field. (Review P1 #3: searching 女 showed 女兒 first because
- * results were in dataset order and the 50-row cap could cut the
- * exact match out entirely.)
- */
-function searchRank(w: WordView, q: string): number {
-  const d = w.display.toLowerCase()
-  if (d === q) return 0
-  if (d.startsWith(q)) return 1
-  const a = w.answer.toLowerCase()
-  if (a === q || a.startsWith(q)) return 2
-  if (d.includes(q)) return 3
-  return 4
-}
-
-/**
- * Searchable dictionary. Searches every field the adapter indexed
- * (word, Jyutping / romanization, pinyin, SGPB code, glosses, examples).
- * v8: filter chips (all / favourites / mistaken / unmastered), star
- * toggles and a mastery dot per row.
- */
-export function DictionaryView({ adapter, onPracticeWord }: DictionaryViewProps) {
   const [query, setQuery] = useState('')
-  const [shown, setShown] = useState(PAGE_SIZE)
-  const [filter, setFilter] = useState<Filter>('all')
-  const [progress, setProgress] = useState(() => loadProgress(adapter.id))
+  const deferredQuery = useDeferredValue(query)
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+  const [unitFilter, setUnitFilter] = useState<string>('all')
+  const [limit, setLimit] = useState(PAGE_SIZE)
+  const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({})
+  const searchInputRef = useRef<HTMLInputElement>(null)
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    let list = adapter.words
-    if (filter === 'favorites') {
-      const favs = new Set(progress.favorites ?? [])
-      list = list.filter((w) => favs.has(w.id))
-    } else if (filter === 'wrong') {
-      list = list.filter((w) => w.id in progress.wrongWords)
-    } else if (filter === 'unmastered') {
-      list = list.filter((w) => {
-        const m = progress.mastery?.[w.id] ?? 0
-        return m !== 2 && (m === 1 || w.id in progress.wrongWords)
-      })
+  // Press '/' anywhere outside inputs to focus dictionary search
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')
+      ) {
+        return
+      }
+      e.preventDefault()
+      searchInputRef.current?.focus()
     }
-    if (!q) return list.slice(0, shown)
-    return list
-      .filter((w) => w.searchText.includes(q))
-      .sort((a, b) => searchRank(a, q) - searchRank(b, q))
-      .slice(0, shown)
-  }, [adapter.words, query, shown, filter, progress])
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
-  const totalMatches = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    let list = adapter.words
-    if (filter === 'favorites') {
-      const favs = new Set(progress.favorites ?? [])
-      list = list.filter((w) => favs.has(w.id))
-    } else if (filter === 'wrong') {
-      list = list.filter((w) => w.id in progress.wrongWords)
-    } else if (filter === 'unmastered') {
-      list = list.filter((w) => {
-        const m = progress.mastery?.[w.id] ?? 0
-        return m !== 2 && (m === 1 || w.id in progress.wrongWords)
-      })
+  const favoriteSet = useMemo(() => new Set(progress.favorites), [progress])
+
+  // Single-pass filter + sort using deferred query for instant mobile typing
+  const filteredWords = useMemo(() => {
+    const q = deferredQuery.trim().toLowerCase()
+    const matches: { word: Lexeme; rank: number }[] = []
+
+    for (const word of plugin.words) {
+      if (unitFilter !== 'all' && word.unitId !== unitFilter) continue
+
+      const mastery = progress.mastery[word.id] ?? 0
+      const wrongCount = progress.wrongWords[word.id] ?? 0
+      const isFav = favoriteSet.has(word.id)
+
+      if (statusFilter === 'favorites' && !isFav) continue
+      if (statusFilter === 'wrong' && wrongCount <= 0) continue
+      if (statusFilter === 'learning' && mastery !== 1) continue
+      if (statusFilter === 'mastered' && mastery < 2) continue
+
+      if (q) {
+        const activeTyping = plugin.resolveTyping?.(word, typingOptions)
+        const activeCanonicalLower = activeTyping ? activeTyping.canonical.toLowerCase() : ''
+        const activeStrictLower = activeTyping?.strictAnswer?.toLowerCase() ?? ''
+        const matchesBase = word.searchText.includes(q)
+        const matchesActive =
+          (activeCanonicalLower.length > 0 && activeCanonicalLower.includes(q)) ||
+          (activeStrictLower.length > 0 && activeStrictLower.includes(q))
+
+        if (!matchesBase && !matchesActive) continue
+
+        const headLower = word.script.text.toLowerCase()
+        const canonicalLower = word.typing.canonical.toLowerCase()
+        let rank = 2
+        if (
+          headLower === q ||
+          canonicalLower === q ||
+          activeCanonicalLower === q ||
+          (activeStrictLower.length > 0 && activeStrictLower === q)
+        ) {
+          rank = 0
+        } else if (
+          headLower.startsWith(q) ||
+          canonicalLower.startsWith(q) ||
+          activeCanonicalLower.startsWith(q) ||
+          (activeStrictLower.length > 0 && activeStrictLower.startsWith(q))
+        ) {
+          rank = 1
+        }
+        matches.push({ word, rank })
+      } else {
+        matches.push({ word, rank: 0 })
+      }
     }
-    if (!q) return list.length
-    return list.filter((w) => w.searchText.includes(q)).length
-  }, [adapter.words, query, filter, progress])
 
-  const filters: { id: Filter; label: string }[] = [
-    { id: 'all', label: '全部' },
-    { id: 'favorites', label: '已收藏' },
-    { id: 'wrong', label: '錯過' },
-    { id: 'unmastered', label: '學習中' },
-  ]
+    if (q) {
+      matches.sort((a, b) => a.rank - b.rank || a.word.index - b.word.index)
+    } else if (statusFilter === 'wrong') {
+      matches.sort(
+        (a, b) =>
+          (progress.wrongWords[b.word.id] ?? 0) - (progress.wrongWords[a.word.id] ?? 0) ||
+          a.word.index - b.word.index,
+      )
+    }
 
-  const starred = new Set(progress.favorites ?? [])
+    return matches.map((m) => m.word)
+  }, [plugin, deferredQuery, statusFilter, unitFilter, progress, favoriteSet, typingOptions])
 
-  const masteryOf = (w: WordView): number => progress.mastery?.[w.id] ?? 0
+  const visibleWords = filteredWords.slice(0, limit)
+  const remainingCount = filteredWords.length - visibleWords.length
+
+  const toggleNote = (id: string) => {
+    setExpandedNotes((prev) => ({ ...prev, [id]: !prev[id] }))
+  }
 
   return (
-    <div className="space-y-3">
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value)
-            setShown(PAGE_SIZE)
-          }}
-          placeholder="搜尋：字、拼音、雙拼碼、英文…"
-          className="pl-9"
-          aria-label="搜尋字典"
-        />
-      </div>
-      <div className="flex flex-wrap gap-1.5">
-        {filters.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => {
-              setFilter(id)
-              setShown(PAGE_SIZE)
+    <div className="space-y-4">
+      {/* Search + Filter Controls */}
+      <Card className="p-4 space-y-3">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            ref={searchInputRef}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setLimit(PAGE_SIZE)
             }}
-            aria-pressed={filter === id}
-            className={cn(
-              'rounded-full border px-3 py-1 text-sm transition-colors',
-              filter === id
-                ? 'border-primary bg-primary font-medium text-primary-foreground'
-                : 'border-border bg-background text-muted-foreground hover:text-foreground',
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <p className="text-xs text-muted-foreground">
-        {query.trim()
-          ? `搵到 ${totalMatches} 個結果`
-          : filter === 'all'
-            ? `共 ${totalMatches} 個詞`
-            : `篩選出 ${totalMatches} 個詞`}
-        {totalMatches > results.length && ` · 顯示緊頭 ${results.length} 個`}
-      </p>
-      <ul className="space-y-2">
-        {results.map((w) => (
-          <li key={w.id} className="rounded-xl border bg-card p-3 shadow-sm">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-baseline gap-x-2">
-                  <span
-                    className={cn(
-                      'h-2 w-2 shrink-0 self-center rounded-full',
-                      masteryOf(w) === 2
-                        ? 'bg-green-600'
-                        : masteryOf(w) === 1
-                          ? 'bg-yellow-500'
-                          : 'bg-muted-foreground/30',
-                    )}
-                    title={
-                      masteryOf(w) === 2 ? '已掌握' : masteryOf(w) === 1 ? '練習中' : '未見過'
-                    }
-                  />
-                  <span className="text-xl font-bold">{w.display}</span>
-                  {w.above.map((line, i) => (
-                    <span key={i} className="text-sm font-semibold text-brand dark:text-brand-dark">
-                      {line.text}
-                    </span>
-                  ))}
-                </div>
-                {/* Short lines (pinyin, gloss, part of speech) flow
-                    inline with · separators so a one-word gloss like
-                    "I" does not sit alone on its own line (review P2
-                    #13); example sentences still take a full line. */}
-                <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
-                  {w.below.map((line, i) => {
-                    if (line.tone === 'example') {
-                      return (
-                        <div key={i} className="w-full">
-                          {line.text}
-                        </div>
-                      )
-                    }
-                    const prevInline = w.below
-                      .slice(0, i)
-                      .some((l) => l.tone !== 'example')
-                    return (
-                      <span key={i} className="inline-flex items-baseline gap-2">
-                        {prevInline && (
-                          <span aria-hidden className="text-muted-foreground/50">
-                            ·
-                          </span>
-                        )}
-                        <span>{line.text}</span>
-                      </span>
-                    )
-                  })}
-                </div>
-                <div className="mt-1 font-mono text-xs text-muted-foreground">
-                  第 {w.level} 課 · 第 {w.positionInLevel} 個 · 答案 {w.answer}
-                </div>
-              </div>
-              <div className="flex shrink-0 flex-col items-end gap-1.5">
+            placeholder={`搜尋 ${plugin.name} 詞條、拼音、釋義或鍵碼…（按 / 快速搜尋）`}
+            className="pl-9 pr-9"
+            aria-label={`搜尋 ${plugin.name} 辭典`}
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('')
+                setLimit(PAGE_SIZE)
+              }}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+              aria-label="清除搜尋字詞"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Status filter chips */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {STATUS_CHIPS.map((chip) => {
+              const active = statusFilter === chip.id
+              return (
                 <button
+                  key={chip.id}
                   type="button"
                   onClick={() => {
-                    toggleFavorite(adapter.id, w.id)
-                    setProgress(loadProgress(adapter.id))
+                    setStatusFilter(chip.id)
+                    setLimit(PAGE_SIZE)
                   }}
-                  aria-label={starred.has(w.id) ? '取消收藏' : '收藏'}
-                  className="rounded-md p-1"
+                  className={cn(
+                    'h-8 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer [@media(pointer:coarse)]:min-h-10',
+                    active
+                      ? 'border-transparent bg-primary text-primary-foreground'
+                      : 'border-border bg-surface-raised text-muted-foreground hover:text-foreground',
+                  )}
+                  aria-pressed={active}
                 >
-                  <Star
-                    className={cn(
-                      'h-4 w-4',
-                      starred.has(w.id)
-                        ? 'fill-yellow-500 text-yellow-500'
-                        : 'text-muted-foreground',
-                    )}
-                  />
+                  {chip.label}
                 </button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onPracticeWord(w.id)}
+              )
+            })}
+          </div>
+
+          <span className="font-mono text-xs text-muted-foreground">
+            符合 {filteredWords.length.toLocaleString()} / {plugin.words.length.toLocaleString()} 條
+          </span>
+        </div>
+
+        {/* Optional Unit / Tier filter pills */}
+        {plugin.units.length > 1 && (
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-border pt-2.5">
+            <span className="mr-1 text-[11px] font-medium text-muted-foreground">分級：</span>
+            <button
+              type="button"
+              onClick={() => {
+                setUnitFilter('all')
+                setLimit(PAGE_SIZE)
+              }}
+              className={cn(
+                'h-7 rounded-md px-2.5 text-xs font-medium transition-colors cursor-pointer',
+                unitFilter === 'all'
+                  ? 'bg-brand text-white'
+                  : 'bg-surface-raised text-muted-foreground hover:text-foreground',
+              )}
+            >
+              全部
+            </button>
+            {plugin.units.map((u) => {
+              const active = unitFilter === u.id
+              return (
+                <button
+                  key={u.id}
+                  type="button"
+                  onClick={() => {
+                    setUnitFilter(u.id)
+                    setLimit(PAGE_SIZE)
+                  }}
+                  className={cn(
+                    'h-7 rounded-md px-2.5 text-xs font-medium transition-colors cursor-pointer',
+                    active
+                      ? 'bg-brand text-white'
+                      : 'bg-surface-raised text-muted-foreground hover:text-foreground',
+                  )}
                 >
-                  <Play className="h-3.5 w-3.5" /> 練呢個字
-                </Button>
-              </div>
+                  {u.title}
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </Card>
+
+      {/* Results List */}
+      {visibleWords.length === 0 ? (
+        <Card className="p-10 text-center">
+          <p className="text-sm font-medium text-foreground">找不到符合條件的詞條</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            請嘗試更換搜尋關鍵字，或切換上方篩選條件。
+          </p>
+        </Card>
+      ) : (
+        <div className="space-y-2.5">
+          {visibleWords.map((word) => {
+            const mastery = progress.mastery[word.id] ?? 0
+            const wrongCount = progress.wrongWords[word.id] ?? 0
+            const isFav = favoriteSet.has(word.id)
+            const noteOpen = Boolean(expandedNotes[word.id])
+
+            return (
+              <Card key={word.id} className="p-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  {/* Left: Headword, Phonetics, Glosses */}
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                      <span
+                        className={cn(
+                          'inline-block h-2.5 w-2.5 shrink-0 rounded-full self-center',
+                          masteryDotClass(mastery),
+                        )}
+                        title={masteryLabel(mastery)}
+                        aria-label={`掌握狀態：${masteryLabel(mastery)}`}
+                      />
+                      <span
+                        lang={word.script.lang}
+                        className="text-xl font-bold leading-snug text-foreground"
+                      >
+                        {word.script.text}
+                      </span>
+                      {word.script.senseTag && (
+                        <Badge variant="secondary" className="text-[11px]">
+                          {word.script.senseTag}
+                        </Badge>
+                      )}
+                      {word.phonetics.primary && (
+                        <span className="font-mono text-base font-semibold text-brand">
+                          {word.phonetics.primary}
+                        </span>
+                      )}
+                      {word.phonetics.secondary && (
+                        <span className="font-mono text-xs text-muted-foreground">
+                          {word.phonetics.secondary}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Glosses + POS + Lesson */}
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-foreground/90">
+                      {word.glosses.pos && (
+                        <Badge variant="outline" className="text-[11px] font-normal">
+                          {word.glosses.pos.label}
+                        </Badge>
+                      )}
+                      {word.glosses.primary && <span>{word.glosses.primary}</span>}
+                      {word.glosses.secondary && (
+                        <span className="text-xs text-muted-foreground">
+                          {word.glosses.secondary}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Typing breakdown & meta */}
+                    {(() => {
+                      const activeTyping = plugin.resolveTyping?.(word, typingOptions) ?? word.typing
+                      return (
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                          <span className="font-mono">第 {word.level} 課</span>
+                          {activeTyping.breakdown && (
+                            <span className="font-mono">拆鍵：{activeTyping.breakdown}</span>
+                          )}
+                          {wrongCount > 0 && (
+                            <span className="text-danger font-medium">曾答錯 {wrongCount} 次</span>
+                          )}
+                        </div>
+                      )
+                    })()}
+
+                    {/* Example sentence */}
+                    {word.example && (
+                      <div className="mt-1.5 rounded-lg bg-surface-raised/70 px-3 py-2 text-xs space-y-0.5">
+                        <div lang={word.script.lang} className="font-medium text-foreground">
+                          {word.example.text}
+                        </div>
+                        {word.example.reading && (
+                          <div className="font-mono text-[11px] text-muted-foreground">
+                            {word.example.reading}
+                          </div>
+                        )}
+                        {word.example.translation && (
+                          <div className="text-muted-foreground">{word.example.translation}</div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Expandable Linguistic Note */}
+                    {word.linguisticNote && (
+                      <div className="pt-1">
+                        <button
+                          type="button"
+                          onClick={() => toggleNote(word.id)}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer"
+                          aria-expanded={noteOpen}
+                        >
+                          <Badge variant={noteBadgeVariant(word.linguisticNote.kind)}>
+                            {word.linguisticNote.badge}
+                          </Badge>
+                          <span>{word.linguisticNote.title ?? '展開語言筆記'}</span>
+                          {noteOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                        {noteOpen && (
+                          <div className="mt-2 rounded-xl border border-border bg-surface-raised/60 px-3 py-2.5 text-xs leading-relaxed text-foreground/90">
+                            {word.linguisticNote.body}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Right: Actions */}
+                  <div className="flex shrink-0 items-center gap-1.5 self-end sm:self-start">
+                    {speechAvailable && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() =>
+                          speakText(word.script.text, plugin.speechLang, preferences.speechRate)
+                        }
+                        aria-label={`朗讀 ${word.script.text}`}
+                      >
+                        <Volume2 className="h-4 w-4" />
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => toggleFavorite(plugin.id, word.id)}
+                      aria-label={isFav ? '取消收藏' : '加入收藏'}
+                      aria-pressed={isFav}
+                    >
+                      <Star
+                        className={cn(
+                          'h-4 w-4',
+                          isFav ? 'fill-amber text-amber' : 'text-muted-foreground',
+                        )}
+                      />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onPracticeWord(word)}
+                    >
+                      <Play className="h-3.5 w-3.5" />
+                      練此詞
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            )
+          })}
+
+          {remainingCount > 0 && (
+            <div className="flex justify-center pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setLimit((n) => n + PAGE_SIZE)}
+              >
+                顯示更多詞條（尚餘 {remainingCount.toLocaleString()} 條）
+              </Button>
             </div>
-          </li>
-        ))}
-      </ul>
-      {results.length === 0 && (
-        <p className="py-8 text-center text-sm text-muted-foreground">搵唔到相關嘅詞。</p>
-      )}
-      {totalMatches > results.length && (
-        <Button variant="outline" className="w-full" onClick={() => setShown((s) => s + PAGE_SIZE)}>
-          顯示更多
-        </Button>
+          )}
+        </div>
       )}
     </div>
   )

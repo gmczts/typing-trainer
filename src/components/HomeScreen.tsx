@@ -1,96 +1,140 @@
-import { useState } from 'react'
-import { ChevronRight, Keyboard } from 'lucide-react'
-import { LANGUAGE_META } from '../languages'
-import { loadProgress } from '../core/storage'
+import { ChevronRight } from 'lucide-react'
 import { levelCountFor, type LanguageId } from '../core/types'
-import { Badge } from './ui/badge'
-import { Card, CardContent } from './ui/card'
-import { Progress } from './ui/progress'
+import { nextUnfinishedLevel } from '../core/utils'
+import { LANGUAGE_META, type LanguageMeta } from '../languages'
+import { useAppStore } from '../state/appStore'
 import { Dashboard } from './Dashboard'
-import { MemphisShapes } from './MemphisShapes'
+import { Badge } from './ui/badge'
+import { Button } from './ui/button'
+import { Card } from './ui/card'
+import { Progress } from './ui/progress'
+import { cn } from '../lib/utils'
+
+const EMBLEM_FALLBACK: Record<LanguageId, string> = {
+  cantonese: '粵',
+  korean: '한',
+  spanish: 'Ñ',
+  japanese: 'あ',
+  chinese: '拼',
+}
+
+function getEmblem(meta: LanguageMeta): string {
+  const maybe = (meta as LanguageMeta & { nativeEmblem?: string }).nativeEmblem
+  return maybe || EMBLEM_FALLBACK[meta.id]
+}
+
+function emblemFontClass(id: LanguageId): string {
+  if (id === 'korean') return 'font-ko'
+  if (id === 'japanese') return 'font-ja'
+  return 'font-display'
+}
 
 export interface HomeScreenProps {
   onSelect: (id: LanguageId) => void
-  /** Memphis theme active — shows decorations and Memphis card treatment. */
-  memphis?: boolean
+  onQuickReview: (id: LanguageId) => void
 }
 
-/** Home screen — dashboard + one card per language: name, word/level counts, progress. */
-export function HomeScreen({ onSelect, memphis = false }: HomeScreenProps) {
-  const [progressByLang] = useState(() => {
-    const map = new Map<LanguageId, ReturnType<typeof loadProgress>>()
-    for (const m of LANGUAGE_META) map.set(m.id, loadProgress(m.id))
-    return map
-  })
+export function HomeScreen({ onSelect, onQuickReview }: HomeScreenProps) {
+  const { getProgress, getDueIds } = useAppStore()
+
+  const totalCorpusCount = LANGUAGE_META.reduce((sum, m) => sum + m.wordCount, 0)
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 pb-8 pt-8">
-      <div className="text-center">
-        <div className="memphis-logo mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-          <Keyboard className="h-6 w-6" />
+    <main className="mx-auto grid w-full max-w-6xl grid-cols-1 items-start gap-7 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[360px_1fr]">
+      {/* Left: Daily Rhythm & Cross-Language SRS Dashboard */}
+      <Dashboard onQuickReview={onQuickReview} />
+
+      {/* Right: Five Language Lexicons */}
+      <section aria-label="選擇語言詞庫">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-xs font-semibold tracking-wider text-muted-foreground">
+            選擇語言詞庫（共 {totalCorpusCount.toLocaleString()} 條）
+          </p>
+          <span className="text-xs text-muted-foreground">
+            純本地儲存 · 支援離線練習與 JSON 備份
+          </span>
         </div>
-        <h1 className="font-display text-3xl font-bold">打字練習</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Typing Trainer · 每課 10 個詞 · 揀一種語言開始
-        </p>
-        {memphis && <MemphisShapes />}
-      </div>
 
-      <div className="mt-6">
-        <Dashboard />
-      </div>
+        <div className="flex flex-col gap-3">
+          {LANGUAGE_META.map((meta) => {
+            const prog = getProgress(meta.id)
+            const totalLevels = levelCountFor(meta.wordCount)
+            const completedCount = prog.completedLevels.length
+            const pct = totalLevels > 0 ? Math.round((completedCount / totalLevels) * 100) : 0
+            const nextLevel = nextUnfinishedLevel(prog.completedLevels, totalLevels)
+            const masteredCount = Object.values(prog.mastery).filter((m) => m >= 2).length
+            const dueCount = getDueIds(meta.id).length
+            const started = completedCount > 0 || prog.totalAnswered > 0
 
-      <div className="memphis-home-list mt-6 space-y-4">
-        {LANGUAGE_META.map((meta) => {
-          const progress = progressByLang.get(meta.id)
-          const totalLevels = levelCountFor(meta.wordCount)
-          const done = progress?.completedLevels.length ?? 0
-          // Unrounded for the bar; the label shows <1% instead of a
-          // misleading rounded 0% (review P2 #4: 2/600 rounds to 0%).
-          const pct = totalLevels === 0 ? 0 : (done / totalLevels) * 100
-          const pctLabel = pct === 0 ? '0%' : pct < 1 ? '＜1%' : `${Math.round(pct)}%`
-          return (
-            <button
-              key={meta.id}
-              type="button"
-              onClick={() => onSelect(meta.id)}
-              className="block w-full text-left"
-            >
-              <Card className="memphis-home-card transition-shadow hover:shadow-md">
-                <CardContent className="flex items-center gap-4 p-5">
-                  <span
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-xl font-bold text-white"
+            return (
+              <Card
+                key={meta.id}
+                onClick={() => onSelect(meta.id)}
+                className="group cursor-pointer p-4 transition-colors hover:border-border-strong sm:px-5 sm:py-4"
+              >
+                <div className="flex items-center gap-4">
+                  {/* Script Emblem */}
+                  <div
+                    className={cn(
+                      'grid h-[52px] w-[52px] shrink-0 place-items-center rounded-xl text-2xl font-bold text-white shadow-xs',
+                      emblemFontClass(meta.id),
+                    )}
                     style={{ backgroundColor: meta.color }}
+                    aria-hidden="true"
                   >
-                    {meta.name.charAt(0)}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="text-lg font-bold">{meta.name}</span>
-                      <span className="text-sm text-muted-foreground">
-                        {meta.englishName}
-                      </span>
-                      {meta.isStub && <Badge variant="secondary">試行版</Badge>}
-                    </span>
-                    <span className="mt-0.5 block text-sm text-muted-foreground">
-                      {meta.wordCount.toLocaleString()} 個詞 · {totalLevels} 課
-                      {done > 0 ? ` · 已完成 ${done} 課（${pctLabel}）` : ' · 未開始'}
-                    </span>
-                    <Progress value={pct} className="mt-2 h-2" />
-                  </span>
-                  <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
-                </CardContent>
-              </Card>
-            </button>
-          )
-        })}
-      </div>
+                    {getEmblem(meta)}
+                  </div>
 
-      <p className="mt-6 text-center text-sm leading-relaxed text-muted-foreground">
-        進度只會儲喺呢部機嘅瀏覽器入面（localStorage），唔使開戶口。
-        <br />
-        想加新語言？加一個 adapter 資料夾 + 詞庫就得。
-      </p>
-    </div>
+                  {/* Metadata & Progress */}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                      <h2 className="font-display text-lg font-bold leading-snug">{meta.name}</h2>
+                      <span className="text-xs text-muted-foreground">{meta.englishName}</span>
+                    </div>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">{meta.tagline}</p>
+
+                    <div className="mt-2.5 flex items-center gap-3">
+                      <Progress
+                        value={started ? Math.max(pct, 2) : 0}
+                        className="h-1.5 flex-1"
+                        indicatorStyle={{ backgroundColor: meta.color }}
+                      />
+                      <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                        {started
+                          ? `已掌握 ${masteredCount} · 第 ${nextLevel} 課`
+                          : `尚未開始 · 共 ${totalLevels} 課`}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Due Pill + Action */}
+                  <div className="flex shrink-0 flex-col items-end gap-2">
+                    {dueCount > 0 ? (
+                      <Badge variant="brand">待複習 {dueCount}</Badge>
+                    ) : started ? (
+                      <Badge variant="secondary">無待複習</Badge>
+                    ) : null}
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onSelect(meta.id)
+                      }}
+                      className="group-hover:border-border-strong group-hover:bg-surface-raised"
+                    >
+                      {started ? '繼續練習' : '開始練習'}
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            )
+          })}
+        </div>
+      </section>
+    </main>
   )
 }

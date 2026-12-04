@@ -1,27 +1,21 @@
 /**
- * Static per-language metadata — the half of an adapter that does NOT
- * need the word list. The home screen and dashboard render from this
- * alone, so the initial load fetches no word data at all; the full
- * adapter (word list + matching + keymap) is loaded lazily by
- * loadAdapter() in ./index.ts, one dynamic import per language, so
- * Vite emits one chunk per language instead of a single 4 MB bundle
- * (review P2 #10).
+ * Static per-language metadata — the lightweight half of each plugin that does
+ * NOT import any word JSON. The home screen and dashboard render solely from
+ * this module; full language plugins are loaded lazily via ./index.ts.
  *
- * KEEP IN SYNC with the adapter files (name / englishName / tagline /
- * color / isStub / wordCount) — scripts/verify-adapters.ts checks
- * every field against the real adapters and fails the build if they
- * drift. Spanish tagline/isStub mirror the non-stub dataset
- * (data._stub !== true); if the dataset ever goes back to a stub,
- * update both here and in spanish/adapter.ts.
+ * KEEP IN SYNC with each language plugin (name / nativeEmblem / englishName /
+ * tagline / color / speechLang / isStub / wordCount).
  */
 import type { LanguageId } from '../core/types'
 
 export interface LanguageMeta {
   id: LanguageId
   name: string
+  nativeEmblem: string
   englishName: string
   tagline: string
   color: string
+  speechLang: string
   isStub: boolean
   wordCount: number
 }
@@ -30,45 +24,55 @@ export const LANGUAGE_META: LanguageMeta[] = [
   {
     id: 'cantonese',
     name: '粵語',
+    nativeEmblem: '粵',
     englishName: 'Cantonese · SGPB 雙拼',
-    tagline: '6,000 個常用詞 · 雙拼輸入 · 粵語拼音',
-    color: '#e0452a',
+    tagline: '6,000 個常用詞 · SGPB 雙拼 · 粵拼九聲',
+    color: '#c9381f',
+    speechLang: 'zh-HK',
     isStub: false,
     wordCount: 6000,
   },
   {
     id: 'korean',
     name: '韓文',
+    nativeEmblem: '한',
     englishName: 'Korean · 두벌식',
-    tagline: '6,000 個常用詞 · 韓文輸入 · 자모提示',
-    color: '#2563eb',
+    tagline: '6,000 個常用詞 · 兩套式韓文鍵盤 · 字母拆解',
+    color: '#2556b8',
+    speechLang: 'ko-KR',
     isStub: false,
     wordCount: 6000,
   },
   {
     id: 'spanish',
     name: '西班牙文',
+    nativeEmblem: 'Ñ',
     englishName: 'Spanish · Acentos',
-    tagline: '6,000 個常用詞 · 重音唔使特登打',
-    color: '#ca8a04',
+    tagline: '6,000 個常用詞 · 重音寬鬆／嚴格切換 · 最小對立對',
+    color: '#b07410',
+    speechLang: 'es-ES',
     isStub: false,
     wordCount: 6000,
   },
   {
     id: 'japanese',
     name: '日文',
+    nativeEmblem: 'あ',
     englishName: 'Japanese · 文法 N5–N1',
-    tagline: '544 條文法 · N5→N1 · 打羅馬音',
-    color: '#7c3aed',
+    tagline: '544 條文法 · N5→N1 · 羅馬音與假名輸入',
+    color: '#6741b8',
+    speechLang: 'ja-JP',
     isStub: false,
     wordCount: 544,
   },
   {
     id: 'chinese',
     name: '中文',
+    nativeEmblem: '拼',
     englishName: 'Chinese · HSK 1–7',
-    tagline: '6,000 詞 · HSK 1→7 · 打拼音',
-    color: '#059669',
+    tagline: '6,000 詞 · HSK 1→7 · 全拼與雙拼',
+    color: '#0f6b64',
+    speechLang: 'zh-CN',
     isStub: false,
     wordCount: 6000,
   },

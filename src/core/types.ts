@@ -1,13 +1,19 @@
 /**
- * Shared core types for the typing trainer.
+ * Shared core linguistic & application domain types for Lexicon Typing Trainer.
  *
- * A language is a *plugin*: one folder under src/languages/<id>/ with an
- * adapter that conforms to `LanguageAdapter`. The core engine and all UI
- * components only ever talk to this interface — a new language is just a
- * new folder + word list, no core changes.
+ * Every language is a self-contained plugin conforming to `LanguagePlugin`.
+ * UI components consume only these domain interfaces — zero language-id hardcoding.
  */
 
 export type LanguageId = 'cantonese' | 'korean' | 'spanish' | 'japanese' | 'chinese'
+
+export const ALL_LANGUAGE_IDS: readonly LanguageId[] = [
+  'cantonese',
+  'korean',
+  'spanish',
+  'japanese',
+  'chinese',
+] as const
 
 export const WORDS_PER_LEVEL = 10
 
@@ -15,52 +21,155 @@ export function levelCountFor(wordCount: number): number {
   return Math.ceil(wordCount / WORDS_PER_LEVEL)
 }
 
-/** One display line on a practice card. `tone` decides styling. */
-export interface CardLine {
-  text: string
-  tone: 'jyutping' | 'roman' | 'pinyin' | 'gloss' | 'gloss2' | 'example' | 'muted'
+export type Theme = 'light' | 'dark'
+
+/** Practice scaffolding mode:
+ *  - guided: shows phonetics & breakdown/keyboard highlight (never leaks full answer in placeholder)
+ *  - recall: hides phonetics/breakdown until revealed
+ *  - dictation: audio-first; hides headword & phonetics until answered or revealed
+ */
+export type ScaffoldMode = 'guided' | 'recall' | 'dictation'
+
+/** One typing segment (e.g. one syllable's code & keys). */
+export interface TypingSegment {
+  label: string
+  code: string
+  keys?: string[]
+}
+
+/** Structured linguistic annotation (contrastive note, minimal pair, usage, tone). */
+export interface LinguisticNote {
+  kind: 'contrastive' | 'usage' | 'minimal-pair' | 'tone'
+  badge: string
+  title?: string
+  body: string
 }
 
 /**
- * Everything the practice screen, dictionary and review need for one word.
- * Adapters precompute this from their raw dataset rows so the UI never
- * touches language-specific fields.
+ * Semantic representation of a single vocabulary item or grammar pattern.
+ * Precomputed by each language plugin from its raw JSON corpus.
  */
-export interface WordView {
+export interface Lexeme {
   /** Stable id: `${languageId}:${index}` */
   id: string
-  /** Index into the language's word list (0-based) */
+  /** 0-based index in the language's word list */
   index: number
-  /** The big word shown on the card */
-  display: string
-  /** Lines shown above the word (Jyutping / Romanization) */
-  above: CardLine[]
-  /** Lines shown below the word (pinyin, glosses, example) */
-  below: CardLine[]
-  /** Exact string the user is expected to type (before normalisation) */
-  answer: string
-  /** Input placeholder hint (e.g. the SGPB code, or first-letter hint) */
-  hint: string
-  /** Letter-by-letter prompt shown above the input (Korean jamo), or null */
-  prompt: string | null
-  /** Label for the prompt, e.g. "字母提示" */
-  promptLabel: string | null
-  /** Lower-cased blob of every searchable field, for dictionary search */
-  searchText: string
-  /** Level (1-based) and position inside the level (1-based) */
+  /** 1-based level number */
   level: number
+  /** 1-based position within the level */
   positionInLevel: number
+  /** Semantic curriculum unit id (e.g. 'n5', 'hsk-1', 'core-500') */
+  unitId: string
+  /** Written form & script metadata */
+  script: {
+    text: string
+    /** BCP-47 language tag for proper font glyph selection (e.g. zh-HK, ko, ja, es, zh-CN) */
+    lang: string
+    /** Disambiguation tag for homographs (e.g. Japanese grammar senses) */
+    senseTag?: string
+  }
+  /** Phonetic transcriptions */
+  phonetics: {
+    primary?: string
+    primaryKind?: string
+    secondary?: string
+    secondaryKind?: string
+  }
+  /** Semantic glosses & part of speech */
+  glosses: {
+    primary?: string
+    secondary?: string
+    pos?: { raw: string; label: string }
+  }
+  /** Optional contextual example sentence */
+  example?: {
+    text: string
+    reading?: string
+    translation?: string
+  }
+  /** Optional linguistic note (contrastive, minimal pair, usage, tone) */
+  linguisticNote?: LinguisticNote
+  /** Typing evaluation & display metadata */
+  typing: {
+    /** Canonical normalized target string */
+    canonical: string
+    /** Human-readable expected answer shown when revealing or reviewing */
+    displayAnswer: string
+    /** Optional strict target (e.g. toned SGPB, strict accents, numbered pinyin) */
+    strictAnswer?: string
+    /** Human-readable keystroke/phoneme breakdown (e.g. "G+A Z+B" or "ㄱ ㅗ ㅏ [R H K]") */
+    breakdown?: string
+    /** Optional per-syllable/per-character segments for live alignment */
+    segments?: TypingSegment[]
+  }
+  /** Lower-cased concatenated text for fast single-pass dictionary search */
+  searchText: string
 }
 
-/** One key on a language's keymap. */
-export interface KeyInfo {
-  /** The keyboard key, lower-case a–z (or punctuation for Korean) */
+/** Semantic grouping of levels (e.g. JLPT N5–N1, HSK 1–7, frequency tiers). */
+export interface CurriculumUnit {
+  id: string
+  title: string
+  subtitle?: string
+  levelStart: number
+  levelEnd: number
+  count: number
+}
+
+/** Next physical key hint for the interactive keyboard. */
+export interface KeyStrokeHint {
   key: string
-  /** What the key stands for, e.g. "gw" or "ㅂ" */
+  shift?: boolean
+  label?: string
+}
+
+/** Live evaluation result for a user's current typing input. */
+export interface EvaluationResult {
+  status: 'match' | 'prefix' | 'mismatch'
+  matchedLength: number
+  targetLength: number
+  expectedKeys?: KeyStrokeHint[]
+  /** Non-blocking orthographic reminder (e.g. Spanish relaxed accent mode) */
+  softNotice?: string
+}
+
+/** Declarative per-language practice option choice. */
+export interface LanguageOptionChoice {
+  value: string
   label: string
-  /** Sounds / finals this key produces */
+  description?: string
+}
+
+/** Declarative per-language practice option (eliminates adapter.id checks in UI). */
+export interface LanguageOptionDef {
+  id: string
+  label: string
+  choices: LanguageOptionChoice[]
+  defaultValue: string
+}
+
+/** One key cap label set on an interactive QWERTY keyboard. */
+export interface KeyboardKeyCap {
+  top?: string
+  bottom?: string
+  shift?: string
+}
+
+/** Declarative keyboard capability profile for a language plugin. */
+export interface KeyboardProfile {
+  kind: 'qwerty-dual' | 'qwerty-jamo' | 'accent-bar' | 'none'
+  caps?: Record<string, KeyboardKeyCap>
+  accentKeys?: string[]
+  referenceImageUrl?: string
+  referenceImageAlt?: string
+  legend?: string
+}
+
+/** One key entry in the language's reference keymap table. */
+export interface KeyInfo {
+  key: string
+  label: string
   sounds: string[]
-  /** Optional extra note, e.g. "聲母" / "韻母" */
   note?: string
 }
 
@@ -70,7 +179,7 @@ export interface KeymapGroup {
   keys: KeyInfo[]
 }
 
-/** One key-memory flashcard. */
+/** One key-memory / phonology flashcard. */
 export interface KeyCard {
   key: string
   title: string
@@ -78,28 +187,27 @@ export interface KeyCard {
   examples: { word: string; code: string }[]
 }
 
-/** Accent guide entry (Spanish): which plain key accepts which letters. */
+/** Diacritic / accent guide entry (e.g. Spanish). */
 export interface AccentGuideEntry {
   plain: string
   accented: string[]
   note: string
 }
 
-export interface LanguageAdapter {
+/** Full language plugin interface. */
+export interface LanguagePlugin {
   id: LanguageId
-  /** Native name, e.g. "粵語" */
   name: string
-  /** English name, e.g. "Cantonese (SGPB)" */
+  /** Single native character/glyph emblem for cards & headers (e.g. 粵, 한, Ñ, あ, 拼) */
+  nativeEmblem: string
   englishName: string
-  /** One-line description for the home card */
   tagline: string
-  /** Accent colour used on the home card (any Tailwind-safe hex) */
   color: string
-  /** True while the dataset is a stub awaiting the real word list */
+  /** BCP-47 speech synthesis locale (e.g. zh-HK, ko-KR, es-ES, ja-JP, zh-CN) */
+  speechLang: string
   isStub: boolean
-  /** All words as WordViews, in frequency order */
-  words: WordView[]
-  /** Keyboard layout attributes for the practice input */
+  words: Lexeme[]
+  units: CurriculumUnit[]
   inputProps: {
     inputMode?: 'text' | 'search'
     autoCapitalize?: 'off' | 'none' | 'sentences'
@@ -107,39 +215,110 @@ export interface LanguageAdapter {
     spellCheck?: boolean
     lang?: string
   }
-  /** Does typing `input` count as a correct answer for this word? */
-  matches(input: string, word: WordView): boolean
-  /** Keymap grouped for display (initials / finals, consonants / vowels…) */
+  options?: LanguageOptionDef[]
+  defaultOptions?: Record<string, string>
+  evaluate(input: string, word: Lexeme, options?: Record<string, string>): EvaluationResult
+  matches(input: string, word: Lexeme, options?: Record<string, string>): boolean
+  keyboardProfile: KeyboardProfile
   keymapGroups: KeymapGroup[]
-  /** 26 key-memory cards */
   keyCards: KeyCard[]
-  /** Accent guide (Spanish only) */
   accentGuide?: AccentGuideEntry[]
+  /** Optional option-aware resolvers for plugins whose encoding or keyboard changes with options. */
+  resolveTyping?(word: Lexeme, options?: Record<string, string>): Lexeme['typing']
+  resolveKeyboardProfile?(options?: Record<string, string>): KeyboardProfile
+  resolveKeymapGroups?(options?: Record<string, string>): KeymapGroup[]
+  resolveKeyCards?(options?: Record<string, string>): KeyCard[]
 }
 
-/** Per-level result stored after a level is completed. */
+/** Compatibility alias for `LanguagePlugin`. */
+export type LanguageAdapter = LanguagePlugin
+
+/** SM-2-lite review rating. */
+export type SrsQuality = 'again' | 'hard' | 'good' | 'easy'
+
+/** Per-word spaced repetition scheduling record. */
+export interface WordSrsRecord {
+  ease: number
+  intervalDays: number
+  reps: number
+  lapses: number
+  /** Epoch milliseconds when this word is next due for review */
+  dueAt: number
+  /** Epoch milliseconds of the last review */
+  lastReviewedAt?: number
+  /** 0 unseen, 1 learning, 2 familiar, 3 mastered */
+  mastery: 0 | 1 | 2 | 3
+}
+
+/** Stored summary of a completed level. */
 export interface LevelResult {
   level: number
   accuracy: number // 0..1
   errors: number
   seconds: number
-  date: string // ISO
+  wpm?: number
+  date: string // ISO timestamp
   wrongWordIds: string[]
 }
 
-/** Everything persisted per language in localStorage. */
+/** Per-language persisted learning progress. */
 export interface LanguageProgress {
   completedLevels: number[]
   results: Record<number, LevelResult>
-  wrongWords: Record<string, number> // word id -> times answered wrong
+  wrongWords: Record<string, number>
   totalAnswered: number
   totalCorrect: number
   totalSessions: number
   lastPlayed: string | null
-  /** v8: per-word mastery — 0 unseen (default), 1 learning, 2 known. */
-  mastery?: Record<string, number>
-  /** v8: favourited word ids. */
-  favorites?: string[]
+  /** Mirrors mastery level (0..3) for quick lookup alongside SRS */
+  mastery: Record<string, number>
+  favorites: string[]
+  srs: Record<string, WordSrsRecord>
+}
+
+/** Daily practice log entry. */
+export interface DayActivity {
+  /** Local date, yyyy-mm-dd */
+  date: string
+  words: number
+  sessions: number
+  byLang: Partial<Record<LanguageId, number>>
+}
+
+/** Headword font scale in PracticeScreen. */
+export type HeadwordScale = 'normal' | 'large' | 'xlarge'
+
+/** Global user preferences. */
+export interface AppPreferences {
+  theme: Theme
+  dailyGoal: number
+  scaffoldMode: ScaffoldMode
+  autoSpeak: boolean
+  speechRate: number
+  /** Play subtle Web Audio chimes on correct / error / level complete */
+  soundEffects: boolean
+  /** Auto-advance delay after a correct answer in milliseconds (80 | 220 | 450) */
+  autoAdvanceMs: number
+  /** Headword typography scale on practice cards */
+  headwordScale: HeadwordScale
+  /** Show contextual example sentences on practice cards */
+  showExamples: boolean
+  /** Show secondary phonetics (e.g. Mandarin pinyin on Cantonese cards, HSK badge) */
+  showSecondaryPhonetics: boolean
+  /** Expand linguistic notes (koNote, minimal pairs) by default */
+  autoExpandNotes: boolean
+  /** Disable shake/pop/flip animations regardless of OS setting */
+  reduceMotion: boolean
+  languageOptions: Partial<Record<LanguageId, Record<string, string>>>
+}
+
+/** Unified v2 persistence schema stored in localStorage and exported as JSON backup. */
+export interface StorageSchemaV2 {
+  schemaVersion: 2
+  updatedAt: string
+  preferences: AppPreferences
+  progress: Record<LanguageId, LanguageProgress>
+  activity: DayActivity[]
 }
 
 export function emptyProgress(): LanguageProgress {
@@ -153,5 +332,40 @@ export function emptyProgress(): LanguageProgress {
     lastPlayed: null,
     mastery: {},
     favorites: [],
+    srs: {},
+  }
+}
+
+export function defaultPreferences(theme: Theme = 'light'): AppPreferences {
+  return {
+    theme,
+    dailyGoal: 20,
+    scaffoldMode: 'guided',
+    autoSpeak: false,
+    speechRate: 1,
+    soundEffects: false,
+    autoAdvanceMs: 220,
+    headwordScale: 'normal',
+    showExamples: true,
+    showSecondaryPhonetics: true,
+    autoExpandNotes: false,
+    reduceMotion: false,
+    languageOptions: {},
+  }
+}
+
+export function emptyStorageV2(theme: Theme = 'light'): StorageSchemaV2 {
+  return {
+    schemaVersion: 2,
+    updatedAt: new Date().toISOString(),
+    preferences: defaultPreferences(theme),
+    progress: {
+      cantonese: emptyProgress(),
+      korean: emptyProgress(),
+      spanish: emptyProgress(),
+      japanese: emptyProgress(),
+      chinese: emptyProgress(),
+    },
+    activity: [],
   }
 }
