@@ -705,73 +705,127 @@ export function PracticeScreen({
   const headwordFont = scriptFontClass(word.script.lang)
 
   return (
-    <div className="mx-auto flex h-[calc(var(--vv)-3rem)] w-full max-w-3xl flex-col overflow-hidden px-3 pb-2.5 pt-2 sm:px-5 sm:pb-3 sm:pt-3">
-      {/* Top Practice Header */}
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={onExit} aria-label="返回">
+    <div
+      className={cn(
+        'mx-auto flex h-[var(--vv)] w-full max-w-3xl flex-col overflow-hidden md:h-[calc(var(--vv)-3rem)]',
+        compact ? 'px-2.5 pb-1.5 pt-1' : 'px-3 pb-2.5 pt-2 sm:px-5 sm:pb-3 sm:pt-3',
+      )}
+    >
+      {/* Top Practice Header — collapses to a single 36px row in mobile compact mode */}
+      <header
+        className={cn(
+          'flex shrink-0 items-center justify-between gap-1.5 border-b border-border',
+          compact ? 'flex-nowrap pb-1' : 'flex-wrap gap-2 pb-2',
+        )}
+      >
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            className={compact ? 'h-8 w-8 shrink-0' : undefined}
+            onClick={onExit}
+            aria-label="返回"
+          >
             <ArrowLeft className="h-4 w-4" />
           </Button>
-          <div className="min-w-0">
-            <div className="truncate text-sm font-bold text-foreground sm:text-base">
-              {headerTitle}
-            </div>
-            <div className="mt-1 flex items-center gap-2">
+          {compact ? (
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span className="truncate text-xs font-bold text-foreground">{headerTitle}</span>
               {remainingSeconds !== null ? (
-                <>
-                  <span
-                    className={cn(
-                      'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-xs font-bold tabular-nums transition-colors',
-                      remainingSeconds <= 10
-                        ? 'border-danger/45 bg-danger-soft text-danger animate-pulse'
-                        : 'border-brand/35 bg-brand-soft text-brand',
-                    )}
-                    aria-label={`剩餘 ${remainingSeconds} 秒`}
-                  >
-                    <Timer className="h-3.5 w-3.5 shrink-0" />
-                    {formatCountdown(remainingSeconds)}
-                  </span>
-                  <span className="font-mono text-xs font-medium text-muted-foreground">
-                    已完成 {session.index + (session.justCorrect ? 1 : 0)} 詞
-                  </span>
-                </>
+                <span
+                  className={cn(
+                    'inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums',
+                    remainingSeconds <= 10
+                      ? 'bg-danger-soft text-danger animate-pulse'
+                      : 'bg-brand-soft text-brand',
+                  )}
+                >
+                  {formatCountdown(remainingSeconds)}
+                </span>
               ) : (
-                <>
-                  <Progress value={progressPct} className="h-1.5 w-28 sm:w-36" />
-                  <span className="font-mono text-xs font-medium text-muted-foreground">
-                    {session.index + 1}/{session.order.length}
-                  </span>
-                </>
+                <span className="shrink-0 font-mono text-[11px] font-medium text-muted-foreground">
+                  {session.index + 1}/{session.order.length}
+                </span>
               )}
             </div>
-          </div>
+          ) : (
+            <div className="min-w-0">
+              <div className="truncate text-sm font-bold text-foreground sm:text-base">
+                {headerTitle}
+              </div>
+              <div className="mt-1 flex items-center gap-2">
+                {remainingSeconds !== null ? (
+                  <>
+                    <span
+                      className={cn(
+                        'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-xs font-bold tabular-nums transition-colors',
+                        remainingSeconds <= 10
+                          ? 'border-danger/45 bg-danger-soft text-danger animate-pulse'
+                          : 'border-brand/35 bg-brand-soft text-brand',
+                      )}
+                      aria-label={`剩餘 ${remainingSeconds} 秒`}
+                    >
+                      <Timer className="h-3.5 w-3.5 shrink-0" />
+                      {formatCountdown(remainingSeconds)}
+                    </span>
+                    <span className="font-mono text-xs font-medium text-muted-foreground">
+                      已完成 {session.index + (session.justCorrect ? 1 : 0)} 詞
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Progress value={progressPct} className="h-1.5 w-28 sm:w-36" />
+                    <span className="font-mono text-xs font-medium text-muted-foreground">
+                      {session.index + 1}/{session.order.length}
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Mode & Language Options Controls */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {/* Scaffolding Mode Switcher */}
-          <div
-            className="inline-flex rounded-[10px] border border-border bg-surface-raised p-0.5"
-            role="group"
-            aria-label="練習模式"
-          >
-            {SCAFFOLD_MODES.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onMouseDown={isCoarsePointer ? undefined : (e) => e.preventDefault()}
-                onClick={() => setScaffoldMode(m.id)}
-                className={cn(
-                  'rounded-[7px] px-2 py-1 text-xs font-medium transition-colors sm:px-2.5',
-                  scaffoldMode === m.id
-                    ? 'bg-surface font-semibold text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
+        <div className={cn('flex items-center gap-1', !compact && 'flex-wrap gap-1.5')}>
+          {/* Scaffolding Mode Switcher — compact single cycling button vs full 3-pill switcher */}
+          {compact ? (
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                const order: ScaffoldMode[] = ['guided', 'recall', 'dictation']
+                setScaffoldMode(order[(order.indexOf(scaffoldMode) + 1) % order.length])
+              }}
+              className="rounded-md border border-border bg-surface-raised px-2 py-1 text-[11px] font-semibold text-foreground"
+              aria-label="切換練習模式"
+              title="點擊切換 學習 / 記憶 / 聽寫"
+            >
+              {SCAFFOLD_MODES.find((m) => m.id === scaffoldMode)?.label ?? '學習'}
+            </button>
+          ) : (
+            <div
+              className="inline-flex rounded-[10px] border border-border bg-surface-raised p-0.5"
+              role="group"
+              aria-label="練習模式"
+            >
+              {SCAFFOLD_MODES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onMouseDown={isCoarsePointer ? undefined : (e) => e.preventDefault()}
+                  onClick={() => setScaffoldMode(m.id)}
+                  className={cn(
+                    'rounded-[7px] px-2 py-1 text-xs font-medium transition-colors sm:px-2.5',
+                    scaffoldMode === m.id
+                      ? 'bg-surface font-semibold text-foreground shadow-xs'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Declarative Per-Language Options */}
           {!compact &&
@@ -805,16 +859,18 @@ export function PracticeScreen({
               )
             })}
 
-          {/* Shuffle toggle */}
-          <Button
-            variant={random ? 'secondary' : 'ghost'}
-            size="icon"
-            onClick={() => onRandomChange(!random)}
-            aria-label="隨機順序"
-            title={random ? '隨機順序：開' : '隨機順序：關'}
-          >
-            <Shuffle className="h-4 w-4" />
-          </Button>
+          {/* Shuffle toggle (desktop / non-compact) */}
+          {!compact && (
+            <Button
+              variant={random ? 'secondary' : 'ghost'}
+              size="icon"
+              onClick={() => onRandomChange(!random)}
+              aria-label="隨機順序"
+              title={random ? '隨機順序：開' : '隨機順序：關'}
+            >
+              <Shuffle className="h-4 w-4" />
+            </Button>
+          )}
 
           {/* Reference Keymap Lightbox Trigger (data-driven) */}
           {activeKeyboardProfile.referenceImageUrl && (
@@ -823,7 +879,7 @@ export function PracticeScreen({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 gap-1 px-2.5 text-xs"
+                  className={cn('gap-1 text-xs', compact ? 'h-7 px-2' : 'h-8 px-2.5')}
                   aria-label="檢視鍵位原圖"
                 >
                   <ImageIcon className="h-3.5 w-3.5" />
@@ -856,27 +912,30 @@ export function PracticeScreen({
           )}
 
           {/* Favorite Star Button (Alt+S) */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onMouseDown={isCoarsePointer ? undefined : (e) => e.preventDefault()}
-            onClick={() => toggleFavorite(plugin.id, word.id)}
-            aria-label={favoriteSet.has(word.id) ? '取消收藏 (Alt+S)' : '加入收藏 (Alt+S)'}
-            title="收藏此詞 (Alt+S)"
-          >
-            <Star
-              className={cn(
-                'h-4 w-4',
-                favoriteSet.has(word.id) ? 'fill-amber text-amber' : 'text-muted-foreground',
-              )}
-            />
-          </Button>
+          {!compact && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onMouseDown={isCoarsePointer ? undefined : (e) => e.preventDefault()}
+              onClick={() => toggleFavorite(plugin.id, word.id)}
+              aria-label={favoriteSet.has(word.id) ? '取消收藏 (Alt+S)' : '加入收藏 (Alt+S)'}
+              title="收藏此詞 (Alt+S)"
+            >
+              <Star
+                className={cn(
+                  'h-4 w-4',
+                  favoriteSet.has(word.id) ? 'fill-amber text-amber' : 'text-muted-foreground',
+                )}
+              />
+            </Button>
+          )}
 
           {/* Web Speech TTS Button */}
           {speechSupported && (
             <Button
               variant="ghost"
               size="icon"
+              className={compact ? 'h-8 w-8' : undefined}
               onMouseDown={isCoarsePointer ? undefined : (e) => e.preventDefault()}
               onClick={handleSpeak}
               aria-label={`朗讀${plugin.name}`}
@@ -891,16 +950,19 @@ export function PracticeScreen({
       {/* Scrollable Specimen Card Area */}
       <div
         ref={cardAreaRef}
-        className="thin-scroll mt-2 flex-1 overflow-y-auto md:flex md:flex-col"
+        className={cn(
+          'thin-scroll flex flex-1 flex-col overflow-y-auto',
+          compact ? 'mt-1' : 'mt-2',
+        )}
       >
         <div
           key={session.shakeKey}
-          className={cn(session.shakeKey > 0 && 'animate-shake', 'md:my-auto')}
+          className={cn(session.shakeKey > 0 && 'animate-shake', 'my-auto')}
         >
           <section
             className={cn(
               'lexicon-card animate-pop rounded-2xl text-center transition-colors',
-              compact ? 'px-3.5 py-2.5' : 'px-5 py-4 sm:px-7 sm:py-5',
+              compact ? 'px-3 py-1.5' : 'px-5 py-4 sm:px-7 sm:py-5',
               session.justCorrect && 'border-success/60 ring-1 ring-success/30',
             )}
           >
@@ -1080,12 +1142,12 @@ export function PracticeScreen({
       </div>
 
       {/* Pinned Bottom Typing Dock */}
-      <div className="mt-2 shrink-0 space-y-2">
+      <div className={cn('shrink-0', compact ? 'mt-1 space-y-1' : 'mt-2 space-y-2')}>
         {/* Soft Notice Toast (e.g. Spanish relaxed accent reminder) */}
         {activeSoftNotice && (
           <div
             role="status"
-            className="animate-pop mx-auto flex max-w-lg items-center justify-center gap-1.5 rounded-lg border border-amber/30 bg-amber-soft px-3 py-1.5 text-xs font-semibold text-amber"
+            className="animate-pop mx-auto flex max-w-lg items-center justify-center gap-1.5 rounded-lg border border-amber/30 bg-amber-soft px-3 py-1 text-xs font-semibold text-amber"
           >
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
             <span>{activeSoftNotice}</span>
@@ -1104,8 +1166,8 @@ export function PracticeScreen({
           />
         </div>
 
-        {/* Spanish / Accent Bar sits directly above the input */}
-        {hasAccentBar && (
+        {/* Spanish / Accent Bar: in mobile compact mode, only show when strict accent mode is active */}
+        {hasAccentBar && (!compact || typingOptions.accentMode === 'strict') && (
           <InteractiveKeyboard
             profile={activeKeyboardProfile}
             expectedKeys={expectedKeysForKeyboard}
@@ -1147,7 +1209,7 @@ export function PracticeScreen({
             aria-label="輸入答案"
             className={cn(
               'practice-input rounded-xl border-border-strong bg-surface text-center font-mono font-semibold tracking-wider shadow-xs',
-              compact ? 'h-12 text-xl' : 'h-14 text-xl sm:h-16 sm:text-2xl md:text-2xl',
+              compact ? 'h-11 text-lg' : 'h-14 text-xl sm:h-16 sm:text-2xl md:text-2xl',
               session.justCorrect && 'border-success ring-2 ring-success/35',
               evaluation.status === 'mismatch' &&
                 !session.justCorrect &&
@@ -1157,21 +1219,28 @@ export function PracticeScreen({
         </form>
 
         {/* Input Footer: Progressive Hint & Reveal Controls */}
-        <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-2 text-xs text-muted-foreground">
-          <div className="min-w-0 truncate">
-            {isRevealed ? (
-              <span>
-                正確答案：
-                <strong className="font-mono text-sm font-bold text-brand">
-                  {activeTyping?.displayAnswer ?? word.typing.displayAnswer}
-                </strong>
-              </span>
-            ) : isBuiltin2Bulsik ? (
-              <span>內建兩套式直打已啟用 · 直接使用英文鍵盤輸入</span>
-            ) : (
-              <span>輸入正確即自動過關 · 按 Tab 漸進提示</span>
-            )}
-          </div>
+        <div
+          className={cn(
+            'mx-auto flex w-full max-w-xl items-center gap-2 text-xs text-muted-foreground',
+            compact && !isRevealed ? 'justify-center' : 'justify-between',
+          )}
+        >
+          {(!compact || isRevealed) && (
+            <div className="min-w-0 truncate">
+              {isRevealed ? (
+                <span>
+                  正確答案：
+                  <strong className="font-mono text-sm font-bold text-brand">
+                    {activeTyping?.displayAnswer ?? word.typing.displayAnswer}
+                  </strong>
+                </span>
+              ) : isBuiltin2Bulsik ? (
+                <span>內建兩套式直打已啟用 · 直接使用英文鍵盤輸入</span>
+              ) : (
+                <span>輸入正確即自動過關 · 按 Tab 漸進提示</span>
+              )}
+            </div>
+          )}
 
           <div className="flex shrink-0 items-center gap-1">
             {!isRevealed && (
@@ -1210,8 +1279,8 @@ export function PracticeScreen({
           </div>
         </div>
 
-        {/* Collapsible Interactive QWERTY Keyboard Panel */}
-        {hasQwertyKeyboard && (
+        {/* Collapsible Interactive QWERTY Keyboard Panel — hidden in mobile compact mode so OS keyboard never squashes the word card */}
+        {hasQwertyKeyboard && !compact && (
           <div className="mx-auto w-full max-w-2xl">
             <button
               type="button"

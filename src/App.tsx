@@ -213,11 +213,18 @@ export default function App() {
   const isDark = preferences.theme === 'dark'
   const activeMeta = activeLang ? META_BY_ID[activeLang] : null
   const pluginReady = Boolean(plugin && activeLang && plugin.id === activeLang)
+  const isPracticeRoute = route.kind === 'practice-level' || route.kind === 'practice-deck'
 
   return (
     <div className="min-h-[var(--vv)] bg-background text-foreground flex flex-col">
-      {/* 48px Sticky Editorial Header */}
-      <header className="sticky top-0 z-20 h-12 border-b border-border bg-surface/92 backdrop-blur-md">
+      {/* 48px Sticky Editorial Header — hidden on mobile during active practice to maximize space above OS keyboard */}
+      <header
+        className={
+          isPracticeRoute
+            ? 'sticky top-0 z-20 hidden h-12 border-b border-border bg-surface/92 backdrop-blur-md md:block'
+            : 'sticky top-0 z-20 h-12 border-b border-border bg-surface/92 backdrop-blur-md'
+        }
+      >
         <div className="mx-auto flex h-full w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <button
             type="button"
