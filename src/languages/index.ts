@@ -10,6 +10,7 @@ import type { LanguageId, LanguagePlugin } from '../core/types'
 export { LANGUAGE_META, META_BY_ID, type LanguageMeta } from './meta'
 
 const loaders: Record<LanguageId, () => Promise<LanguagePlugin>> = {
+  english: async () => (await import('./english/adapter')).englishAdapter,
   cantonese: async () => (await import('./cantonese/adapter')).cantoneseAdapter,
   korean: async () => (await import('./korean/adapter')).koreanAdapter,
   spanish: async () => (await import('./spanish/adapter')).spanishAdapter,

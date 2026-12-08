@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import {
   ArrowLeft,
+  BookMarked,
   BookOpen,
   Check,
   ChevronLeft,
@@ -16,6 +17,7 @@ import type { DeckKind, WorkspaceTab } from '../core/router'
 import { levelCountFor, type LanguagePlugin, type Lexeme } from '../core/types'
 import { formatDuration, nextUnfinishedLevel } from '../core/utils'
 import { useAppStore } from '../state/appStore'
+import { DeconstructionStudio } from './DeconstructionStudio'
 import { DictionaryView } from './DictionaryView'
 import { KeymapLabView } from './KeymapLabView'
 import { ReviewStudio } from './ReviewStudio'
@@ -30,8 +32,9 @@ const LESSONS_PER_PAGE = 24
 export interface LanguageHomeProps {
   plugin: LanguagePlugin
   activeTab: WorkspaceTab
+  focusWordId?: string
   random: boolean
-  onTabChange: (tab: WorkspaceTab) => void
+  onTabChange: (tab: WorkspaceTab, focusWordId?: string) => void
   onRandomChange: (random: boolean) => void
   onBack: () => void
   onStartLevel: (level: number, focusWordId?: string) => void
@@ -41,6 +44,7 @@ export interface LanguageHomeProps {
 export function LanguageHome({
   plugin,
   activeTab,
+  focusWordId,
   random,
   onTabChange,
   onRandomChange,
@@ -166,6 +170,7 @@ export function LanguageHome({
 
   const tabs: { id: WorkspaceTab; label: string; shortLabel: string; icon: typeof BookOpen; badge?: number }[] = [
     { id: 'learn', label: '課程與進度', shortLabel: '課程', icon: BookOpen },
+    { id: 'cards', label: '拆詞工坊', shortLabel: '拆詞', icon: BookMarked },
     { id: 'review', label: '複習工坊', shortLabel: '複習', icon: Layers, badge: dueCount },
     { id: 'lexicon', label: '辭典', shortLabel: '辭典', icon: Search },
     { id: 'lab', label: '音系與鍵盤', shortLabel: '鍵盤', icon: Keyboard },
@@ -206,10 +211,10 @@ export function LanguageHome({
         </Badge>
       </div>
 
-      {/* 4 Clean Non-Overflowing Tabs */}
+      {/* 5 Clean Non-Overflowing Tabs */}
       <nav
         aria-label={`${plugin.name} 工作區分頁`}
-        className="grid grid-cols-4 gap-1 rounded-xl border border-border bg-surface-raised p-1"
+        className="grid grid-cols-5 gap-1 rounded-xl border border-border bg-surface-raised p-1"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon
@@ -520,7 +525,17 @@ export function LanguageHome({
         </div>
       )}
 
-      {/* Tab 2: Review Studio */}
+      {/* Tab 2: 7-Layer Word Deconstruction Studio */}
+      {activeTab === 'cards' && (
+        <DeconstructionStudio
+          key={`${plugin.id}:${focusWordId ?? ''}`}
+          plugin={plugin}
+          initialWordId={focusWordId}
+          onPracticeWord={(w) => onStartLevel(w.level, w.id)}
+        />
+      )}
+
+      {/* Tab 3: Review Studio */}
       {activeTab === 'review' && (
         <ReviewStudio
           plugin={plugin}
@@ -529,15 +544,16 @@ export function LanguageHome({
         />
       )}
 
-      {/* Tab 3: Dictionary */}
+      {/* Tab 4: Dictionary */}
       {activeTab === 'lexicon' && (
         <DictionaryView
           plugin={plugin}
           onPracticeWord={(w) => onStartLevel(w.level, w.id)}
+          onOpenCard={(w) => onTabChange('cards', w.id)}
         />
       )}
 
-      {/* Tab 4: Keymap & Phonology Lab */}
+      {/* Tab 5: Keymap & Phonology Lab */}
       {activeTab === 'lab' && <KeymapLabView plugin={plugin} />}
     </main>
   )

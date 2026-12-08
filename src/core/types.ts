@@ -6,6 +6,7 @@
  */
 
 export type LanguageId =
+  | 'english'
   | 'cantonese'
   | 'korean'
   | 'spanish'
@@ -14,6 +15,7 @@ export type LanguageId =
   | 'chinese'
 
 export const ALL_LANGUAGE_IDS: readonly LanguageId[] = [
+  'english',
   'cantonese',
   'korean',
   'spanish',
@@ -50,6 +52,85 @@ export interface LinguisticNote {
   badge: string
   title?: string
   body: string
+}
+
+/** One interactive cloze-typing prompt inside a WordDeconstruction card. */
+export interface DeconstructionClozeItem {
+  /** Short situational cue, e.g. "早餐", "通勤", "決定" */
+  scene: string
+  /** Text before the blank */
+  before: string
+  /** Expected target word/phrase to type */
+  blank: string
+  /** Text after the blank */
+  after: string
+  /** Optional phonetic reading hint for non-Latin scripts */
+  reading?: string
+  /** Optional Traditional Chinese translation of the full sentence */
+  translation?: string
+}
+
+/** Minimalist schematic diagram rendered at the top of a deconstruction card. */
+export interface DeconstructionDiagram {
+  /** Built-in hand-drawn-style schematic SVG preset ID */
+  presetId?: string
+  /** Sanitized minimalist line-art inline SVG (used for AI-imported cards) */
+  svg?: string
+  /** Contrastive caption underneath the diagram, e.g. "get（拿現成的）" */
+  caption?: string
+}
+
+/** Deep semantic explanation following the 7-layer word-deconstruction method. */
+export interface DeconstructionExplanation {
+  /** Etymology & cognate roots */
+  etymology?: string
+  /** Reference-word contrastive anchor */
+  contrast?: {
+    refWord: string
+    /** Core contrastive thesis rendered with a vermilion proofreader underline */
+    lead: string
+    /** High-frequency collocation walk-throughs derived from the core image */
+    body: string
+  }
+  /** Practical nuance or boundary reminder */
+  reminder?: {
+    /** Key rule rendered with a vermilion proofreader underline */
+    lead: string
+    body?: string
+  }
+}
+
+/**
+ * 7-layer semantic word-deconstruction card ("拆詞記憶卡").
+ * Links directly to a Lexeme via `wordId` (`${languageId}:${index}`).
+ */
+export interface WordDeconstruction {
+  wordId: string
+  /** Optional raw headword for portable JSON imports across devices */
+  word?: string
+  /** Optional language id hint for portable JSON imports */
+  languageId?: LanguageId
+  /** Layer 1: One-line core image formula, e.g. "make = 無中生有，造出來" */
+  tagline: string
+  /** Layer 2: Minimalist visual schema */
+  diagram: DeconstructionDiagram
+  /** Layer 3: Compressed mental-model equation */
+  formula: {
+    parts: string[]
+    result: string
+  }
+  /** Layer 4: Primitive physical scene narration */
+  primitiveScene: string
+  /** Layer 5: Etymology, contrastive anchor, collocations & usage reminder */
+  explanation: DeconstructionExplanation
+  /** Layer 6: 3 situational fill-in-the-blank typing prompts */
+  clozeItems: DeconstructionClozeItem[]
+  /** Layer 7: Bilingual punchline hook */
+  punchline: {
+    target: string
+    native: string
+  }
+  source?: 'builtin' | 'custom' | 'synthesized'
 }
 
 /**
@@ -326,6 +407,8 @@ export interface StorageSchemaV2 {
   preferences: AppPreferences
   progress: Record<LanguageId, LanguageProgress>
   activity: DayActivity[]
+  /** User-imported or customized 7-layer word deconstruction cards keyed by Lexeme.id */
+  customDeconstructions?: Record<string, WordDeconstruction>
 }
 
 export function emptyProgress(): LanguageProgress {
@@ -367,6 +450,7 @@ export function emptyStorageV2(theme: Theme = 'light'): StorageSchemaV2 {
     updatedAt: new Date().toISOString(),
     preferences: defaultPreferences(theme),
     progress: {
+      english: emptyProgress(),
       cantonese: emptyProgress(),
       korean: emptyProgress(),
       spanish: emptyProgress(),
@@ -375,5 +459,6 @@ export function emptyStorageV2(theme: Theme = 'light'): StorageSchemaV2 {
       chinese: emptyProgress(),
     },
     activity: [],
+    customDeconstructions: {},
   }
 }

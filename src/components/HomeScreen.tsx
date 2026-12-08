@@ -11,6 +11,7 @@ import { Progress } from './ui/progress'
 import { cn } from '../lib/utils'
 
 const EMBLEM_FALLBACK: Record<LanguageId, string> = {
+  english: 'A',
   cantonese: '粵',
   korean: '한',
   spanish: 'Ñ',

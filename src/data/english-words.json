@@ -1,0 +1,204 @@
+{
+  "items": [
+    {
+      "w": "make",
+      "ipa": "/meɪk/",
+      "pos": "v.",
+      "zh": "做；製造；使得；賺（錢）",
+      "en": "to bring something into existence",
+      "ex": "I make coffee every morning.",
+      "exzh": "我每天早上都沖咖啡。",
+      "unit": "core-action"
+    },
+    {
+      "w": "know",
+      "ipa": "/noʊ/",
+      "pos": "v.",
+      "zh": "知道；認識；懂得",
+      "en": "to have settled knowledge in one's head",
+      "ex": "I know how to swim.",
+      "exzh": "我懂得怎麼游泳。",
+      "unit": "core-action"
+    },
+    {
+      "w": "take",
+      "ipa": "/teɪk/",
+      "pos": "v.",
+      "zh": "拿；帶走；花（時間）；搭（車）",
+      "en": "to pull something from over there to over here",
+      "ex": "I take the subway to work.",
+      "exzh": "我搭捷運去上班。",
+      "unit": "core-action"
+    },
+    {
+      "w": "get",
+      "ipa": "/ɡɛt/",
+      "pos": "v.",
+      "zh": "得到；拿到；變得；到達",
+      "en": "to come into possession or reach a state",
+      "ex": "Did you get my message?",
+      "exzh": "你收到我的訊息了嗎？",
+      "unit": "core-action"
+    },
+    {
+      "w": "give",
+      "ipa": "/ɡɪv/",
+      "pos": "v.",
+      "zh": "給；遞出；提供；付出",
+      "en": "to hand something outward from yourself to another",
+      "ex": "Please give me a minute.",
+      "exzh": "請給我一分鐘。",
+      "unit": "core-action"
+    },
+    {
+      "w": "do",
+      "ipa": "/duː/",
+      "pos": "v.",
+      "zh": "做；處理；執行；完成",
+      "en": "to step in and handle an existing task",
+      "ex": "I will do the dishes tonight.",
+      "exzh": "今晚我來洗碗。",
+      "unit": "core-action"
+    },
+    {
+      "w": "put",
+      "ipa": "/pʊt/",
+      "pos": "v.",
+      "zh": "放；擺；置於；表達",
+      "en": "to place something onto a specific spot",
+      "ex": "Put the keys on the table.",
+      "exzh": "把鑰匙放在桌上。",
+      "unit": "core-action"
+    },
+    {
+      "w": "set",
+      "ipa": "/sɛt/",
+      "pos": "v.",
+      "zh": "設定；放妥；固定；日落",
+      "en": "to place firmly into a ready, fixed position",
+      "ex": "Let's set an alarm for seven.",
+      "exzh": "我們設個七點的鬧鐘吧。",
+      "unit": "core-action"
+    },
+    {
+      "w": "keep",
+      "ipa": "/kiːp/",
+      "pos": "v.",
+      "zh": "保持；留住；繼續；守住",
+      "en": "to hold a state or object so it does not slip away",
+      "ex": "Keep the door closed, please.",
+      "exzh": "請讓門保持關著。",
+      "unit": "core-action"
+    },
+    {
+      "w": "hold",
+      "ipa": "/hoʊld/",
+      "pos": "v.",
+      "zh": "握住；承載；舉行；暫停",
+      "en": "to grip firmly in hand and support its weight",
+      "ex": "Hold my bag for a second.",
+      "exzh": "幫我拿一下包包。",
+      "unit": "core-action"
+    },
+    {
+      "w": "run",
+      "ipa": "/rʌn/",
+      "pos": "v.",
+      "zh": "跑；運轉；經營；流淌",
+      "en": "to move continuously forward along a track",
+      "ex": "This server can run all night.",
+      "exzh": "這台伺服器可以整晚穩定運轉。",
+      "unit": "core-motion"
+    },
+    {
+      "w": "turn",
+      "ipa": "/tɜːrn/",
+      "pos": "v.",
+      "zh": "轉彎；翻面；變成；輪到",
+      "en": "to pivot around a center and change direction",
+      "ex": "Turn left at the next corner.",
+      "exzh": "在下一個轉角左轉。",
+      "unit": "core-motion"
+    },
+    {
+      "w": "break",
+      "ipa": "/breɪk/",
+      "pos": "v.",
+      "zh": "打破；中斷；故障；休息",
+      "en": "to snap a continuous whole apart into pieces",
+      "ex": "Let's take a short break.",
+      "exzh": "我們稍微休息一下吧。",
+      "unit": "core-motion"
+    },
+    {
+      "w": "bring",
+      "ipa": "/brɪŋ/",
+      "pos": "v.",
+      "zh": "帶來；引起；促使",
+      "en": "to carry something along toward where the speaker is",
+      "ex": "Don't forget to bring your umbrella.",
+      "exzh": "別忘了帶傘過來。",
+      "unit": "core-motion"
+    },
+    {
+      "w": "come",
+      "ipa": "/kʌm/",
+      "pos": "v.",
+      "zh": "來；抵達；變成；出現",
+      "en": "to move toward the speaker's anchor point",
+      "ex": "Come over whenever you're free.",
+      "exzh": "你隨時有空都可以過來。",
+      "unit": "core-motion"
+    },
+    {
+      "w": "go",
+      "ipa": "/ɡoʊ/",
+      "pos": "v.",
+      "zh": "去；離開；進展；運行",
+      "en": "to move away from here toward another point",
+      "ex": "Everything will go smoothly.",
+      "exzh": "一切都會順利進行。",
+      "unit": "core-motion"
+    },
+    {
+      "w": "see",
+      "ipa": "/siː/",
+      "pos": "v.",
+      "zh": "看見；明白；會面",
+      "en": "for an image to enter your eyes and register",
+      "ex": "Now I see what you mean.",
+      "exzh": "我現在明白你的意思了。",
+      "unit": "core-motion"
+    },
+    {
+      "w": "look",
+      "ipa": "/lʊk/",
+      "pos": "v.",
+      "zh": "看；望向；尋找；看起來",
+      "en": "to aim your gaze intentionally toward a target",
+      "ex": "Look at that sunset.",
+      "exzh": "看那道夕陽。",
+      "unit": "core-motion"
+    },
+    {
+      "w": "feel",
+      "ipa": "/fiːl/",
+      "pos": "v.",
+      "zh": "感覺；摸起來；覺得",
+      "en": "to touch with skin or senses and receive an impression",
+      "ex": "I feel much better today.",
+      "exzh": "我今天感覺好多了。",
+      "unit": "core-motion"
+    },
+    {
+      "w": "let",
+      "ipa": "/lɛt/",
+      "pos": "v.",
+      "zh": "讓；允許；放手；出租",
+      "en": "to lift the barrier and allow something to happen",
+      "ex": "Let me think about it.",
+      "exzh": "讓我想一下。",
+      "unit": "core-motion"
+    }
+  ]
+}

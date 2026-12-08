@@ -22,6 +22,17 @@ export interface LanguageMeta {
 
 export const LANGUAGE_META: LanguageMeta[] = [
   {
+    id: 'english',
+    name: '英文核心詞',
+    nativeEmblem: 'A',
+    englishName: 'English · 意象拆詞',
+    tagline: '20 個核心意象動詞 · 7 層拆詞卡與互動填空',
+    color: '#1d5c8c',
+    speechLang: 'en-US',
+    isStub: false,
+    wordCount: 20,
+  },
+  {
     id: 'cantonese',
     name: '粵語',
     nativeEmblem: '粵',
@@ -90,10 +101,11 @@ export const LANGUAGE_META: LanguageMeta[] = [
 ]
 
 export const META_BY_ID: Record<LanguageId, LanguageMeta> = {
-  cantonese: LANGUAGE_META[0],
-  korean: LANGUAGE_META[1],
-  spanish: LANGUAGE_META[2],
-  japanese: LANGUAGE_META[3],
-  'japanese-vocab': LANGUAGE_META[4],
-  chinese: LANGUAGE_META[5],
+  english: LANGUAGE_META[0],
+  cantonese: LANGUAGE_META[1],
+  korean: LANGUAGE_META[2],
+  spanish: LANGUAGE_META[3],
+  japanese: LANGUAGE_META[4],
+  'japanese-vocab': LANGUAGE_META[5],
+  chinese: LANGUAGE_META[6],
 }

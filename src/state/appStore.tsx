@@ -37,6 +37,7 @@ import {
   type SrsQuality,
   type StorageSchemaV2,
   type Theme,
+  type WordDeconstruction,
 } from '../core/types'
 
 export interface PracticeCompletionPayload {
@@ -55,6 +56,7 @@ export interface AppStoreValue {
   state: StorageSchemaV2
   preferences: AppPreferences
   activity: DayActivity[]
+  customDeconstructions: Record<string, WordDeconstruction>
   getProgress: (lang: LanguageId) => LanguageProgress
   getDueIds: (lang: LanguageId, now?: number) => string[]
   getAllDueCount: (now?: number) => number
@@ -70,6 +72,15 @@ export interface AppStoreValue {
   setLanguageOption: (lang: LanguageId, optionId: string, value: string) => void
   toggleFavorite: (lang: LanguageId, wordId: string) => void
   reviewWordSrs: (lang: LanguageId, wordId: string, quality: SrsQuality, now?: number) => void
+  recordDeconstructionPractice: (
+    lang: LanguageId,
+    wordId: string,
+    quality: SrsQuality,
+    hadMistake: boolean,
+    now?: number,
+  ) => void
+  upsertCustomDeconstructions: (cards: readonly WordDeconstruction[]) => void
+  deleteCustomDeconstruction: (wordId: string) => void
   setWordMastery: (lang: LanguageId, wordId: string, level: 0 | 1 | 2 | 3) => void
   recordPracticeSession: (payload: PracticeCompletionPayload) => void
   resetLanguageProgress: (lang: LanguageId) => void
@@ -293,6 +304,78 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     [updateState],
   )
 
+  const recordDeconstructionPractice = useCallback(
+    (
+      lang: LanguageId,
+      wordId: string,
+      quality: SrsQuality,
+      hadMistake: boolean,
+      now = Date.now(),
+    ) => {
+      const isoNow = new Date(now).toISOString()
+      updateState((prev) => {
+        const cur = prev.progress[lang] ?? emptyProgress()
+        const updatedRecord = reviewSrsRecord(cur.srs[wordId], quality, now)
+        const nextWrongWords = { ...cur.wrongWords }
+        if (hadMistake || quality === 'again') {
+          nextWrongWords[wordId] = (nextWrongWords[wordId] ?? 0) + 1
+        } else if (nextWrongWords[wordId]) {
+          if (nextWrongWords[wordId] <= 1) delete nextWrongWords[wordId]
+          else nextWrongWords[wordId] -= 1
+        }
+        return {
+          ...prev,
+          progress: {
+            ...prev.progress,
+            [lang]: {
+              ...cur,
+              wrongWords: nextWrongWords,
+              totalAnswered: cur.totalAnswered + 1,
+              totalCorrect: cur.totalCorrect + (hadMistake || quality === 'again' ? 0 : 1),
+              lastPlayed: isoNow,
+              srs: { ...cur.srs, [wordId]: updatedRecord },
+              mastery: { ...cur.mastery, [wordId]: updatedRecord.mastery },
+            },
+          },
+          activity: addActivityEntry(prev.activity, lang, 1, new Date(now)),
+        }
+      })
+    },
+    [updateState],
+  )
+
+  const upsertCustomDeconstructions = useCallback(
+    (cards: readonly WordDeconstruction[]) => {
+      if (cards.length === 0) return
+      updateState((prev) => {
+        const next = { ...(prev.customDeconstructions ?? {}) }
+        for (const c of cards) {
+          next[c.wordId] = { ...c, source: 'custom' }
+        }
+        return {
+          ...prev,
+          customDeconstructions: next,
+        }
+      })
+    },
+    [updateState],
+  )
+
+  const deleteCustomDeconstruction = useCallback(
+    (wordId: string) => {
+      updateState((prev) => {
+        if (!prev.customDeconstructions?.[wordId]) return prev
+        const next = { ...prev.customDeconstructions }
+        delete next[wordId]
+        return {
+          ...prev,
+          customDeconstructions: next,
+        }
+      })
+    },
+    [updateState],
+  )
+
   const setWordMastery = useCallback(
     (lang: LanguageId, wordId: string, level: 0 | 1 | 2 | 3) => {
       const qualityMap: Record<0 | 1 | 2 | 3, SrsQuality | null> = {
@@ -420,6 +503,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       state,
       preferences: state.preferences,
       activity: state.activity,
+      customDeconstructions: state.customDeconstructions ?? {},
       getProgress,
       getDueIds,
       getAllDueCount,
@@ -435,6 +519,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setLanguageOption,
       toggleFavorite,
       reviewWordSrs,
+      recordDeconstructionPractice,
+      upsertCustomDeconstructions,
+      deleteCustomDeconstruction,
       setWordMastery,
       recordPracticeSession,
       resetLanguageProgress,
@@ -458,6 +545,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setLanguageOption,
       toggleFavorite,
       reviewWordSrs,
+      recordDeconstructionPractice,
+      upsertCustomDeconstructions,
+      deleteCustomDeconstruction,
       setWordMastery,
       recordPracticeSession,
       resetLanguageProgress,

@@ -5,7 +5,7 @@
  * Supported routes:
  *   #/                                  -> home
  *   #/:lang                             -> language workspace (default tab: learn)
- *   #/:lang/:tab                        -> language workspace tab (learn | review | lexicon | lab)
+ *   #/:lang/:tab                        -> language workspace tab (learn | cards | review | lexicon | lab)
  *   #/:lang/practice/:level             -> fixed level practice
  *   #/:lang/practice/deck/:deckKind     -> custom deck practice (due | wrong | favorites | sprint)
  */
@@ -13,17 +13,17 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ALL_LANGUAGE_IDS, type LanguageId } from './types'
 
-export type WorkspaceTab = 'learn' | 'review' | 'lexicon' | 'lab'
+export type WorkspaceTab = 'learn' | 'cards' | 'review' | 'lexicon' | 'lab'
 export type DeckKind = 'due' | 'wrong' | 'favorites' | 'sprint'
 
 export type AppRoute =
   | { kind: 'home' }
-  | { kind: 'workspace'; lang: LanguageId; tab: WorkspaceTab }
+  | { kind: 'workspace'; lang: LanguageId; tab: WorkspaceTab; focusWordId?: string }
   | { kind: 'practice-level'; lang: LanguageId; level: number; focusWordId?: string }
   | { kind: 'practice-deck'; lang: LanguageId; deckKind: DeckKind }
 
 const VALID_LANGS = new Set<string>(ALL_LANGUAGE_IDS)
-const VALID_TABS = new Set<string>(['learn', 'review', 'lexicon', 'lab'])
+const VALID_TABS = new Set<string>(['learn', 'cards', 'review', 'lexicon', 'lab'])
 const VALID_DECKS = new Set<string>(['due', 'wrong', 'favorites', 'sprint'])
 
 function isLanguageId(s: string | undefined): s is LanguageId {
@@ -72,7 +72,11 @@ export function parseHash(hash: string): AppRoute {
   }
 
   if (isWorkspaceTab(second)) {
-    return { kind: 'workspace', lang, tab: second }
+    const params = new URLSearchParams(queryPart)
+    const focusWordId = params.get('word') ?? undefined
+    return focusWordId
+      ? { kind: 'workspace', lang, tab: second, focusWordId }
+      : { kind: 'workspace', lang, tab: second }
   }
 
   return { kind: 'workspace', lang, tab: 'learn' }
@@ -83,8 +87,10 @@ export function buildHash(route: AppRoute): string {
   switch (route.kind) {
     case 'home':
       return '#/'
-    case 'workspace':
-      return route.tab === 'learn' ? `#/${route.lang}` : `#/${route.lang}/${route.tab}`
+    case 'workspace': {
+      const base = route.tab === 'learn' ? `#/${route.lang}` : `#/${route.lang}/${route.tab}`
+      return route.focusWordId ? `${base}?word=${encodeURIComponent(route.focusWordId)}` : base
+    }
     case 'practice-level': {
       const base = `#/${route.lang}/practice/${route.level}`
       return route.focusWordId ? `${base}?focus=${encodeURIComponent(route.focusWordId)}` : base

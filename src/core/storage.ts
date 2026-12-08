@@ -4,6 +4,7 @@
  */
 
 import { DAILY_GOAL_OPTIONS, isDayActivity, todayKey } from './activity'
+import { sanitizeDeconstructionCard } from './deconstruction'
 import { MS_PER_DAY } from './srs'
 import {
   ALL_LANGUAGE_IDS,
@@ -19,6 +20,7 @@ import {
   type ScaffoldMode,
   type StorageSchemaV2,
   type Theme,
+  type WordDeconstruction,
   type WordSrsRecord,
 } from './types'
 
@@ -205,6 +207,15 @@ function sanitizeStorageV2(raw: unknown, now = Date.now()): StorageSchemaV2 {
 
   if (Array.isArray(obj.activity)) {
     base.activity = obj.activity.filter(isDayActivity).sort((a, b) => a.date.localeCompare(b.date)).slice(-365)
+  }
+
+  if (typeof obj.customDeconstructions === 'object' && obj.customDeconstructions !== null) {
+    const cleanCards: Record<string, WordDeconstruction> = {}
+    for (const [id, rawCard] of Object.entries(obj.customDeconstructions)) {
+      const clean = sanitizeDeconstructionCard(rawCard, id, 'custom')
+      if (clean) cleanCards[clean.wordId] = clean
+    }
+    base.customDeconstructions = cleanCards
   }
 
   return base
@@ -426,6 +437,11 @@ export function mergeStorageV2(current: StorageSchemaV2, incoming: StorageSchema
     }
   }
   merged.activity = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-365)
+
+  merged.customDeconstructions = {
+    ...(incoming.customDeconstructions ?? {}),
+    ...(current.customDeconstructions ?? {}),
+  }
 
   return merged
 }

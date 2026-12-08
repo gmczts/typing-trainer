@@ -78,7 +78,7 @@ export default function App() {
 
   // Global keyboard shortcuts (never hijack plain keys when typing inside an input)
   useEffect(() => {
-    const WORKSPACE_TABS: WorkspaceTab[] = ['learn', 'review', 'lexicon', 'lab']
+    const WORKSPACE_TABS: WorkspaceTab[] = ['learn', 'cards', 'review', 'lexicon', 'lab']
 
     const isEditable = (target: EventTarget | null): boolean => {
       if (!(target instanceof HTMLElement)) return false
@@ -128,8 +128,8 @@ export default function App() {
 
       if (settingsOpen || shortcutsOpen) return
 
-      // Home: 1-5 opens the corresponding language
-      if (route.kind === 'home' && e.key >= '1' && e.key <= '5') {
+      // Home: 1-7 opens the corresponding language
+      if (route.kind === 'home' && e.key >= '1' && e.key <= '7') {
         const meta = LANGUAGE_META[Number(e.key) - 1]
         if (meta) {
           e.preventDefault()
@@ -138,12 +138,12 @@ export default function App() {
         return
       }
 
-      // Workspace (except Review where 1-4 answers 4-choice Quiz): 1-4 switches tabs
+      // Workspace (except Review where 1-4 answers 4-choice Quiz): 1-5 switches tabs
       if (
         route.kind === 'workspace' &&
         route.tab !== 'review' &&
         e.key >= '1' &&
-        e.key <= '4'
+        e.key <= '5'
       ) {
         const tab = WORKSPACE_TABS[Number(e.key) - 1]
         if (tab) {
@@ -237,7 +237,7 @@ export default function App() {
             <span className="hidden text-xs font-medium tracking-wider text-muted-foreground sm:inline">
               {activeMeta
                 ? `${activeMeta.name} · ${activeMeta.englishName}`
-                : 'LEXICON TYPING TRAINER · 六語音系輸入訓練'}
+                : 'LEXICON TYPING TRAINER · 多語音系輸入與拆詞記憶'}
             </span>
           </button>
 
@@ -311,8 +311,15 @@ export default function App() {
             key={plugin.id}
             plugin={plugin}
             activeTab={route.tab}
+            focusWordId={route.focusWordId}
             random={random}
-            onTabChange={(tab) => navigate({ kind: 'workspace', lang: plugin.id, tab })}
+            onTabChange={(tab, focusWordId) =>
+              navigate(
+                focusWordId
+                  ? { kind: 'workspace', lang: plugin.id, tab, focusWordId }
+                  : { kind: 'workspace', lang: plugin.id, tab },
+              )
+            }
             onRandomChange={setRandom}
             onBack={() => navigate({ kind: 'home' })}
             onStartLevel={(level, focusWordId) =>

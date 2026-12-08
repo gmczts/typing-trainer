@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import {
+  BookMarked,
   ChevronDown,
   ChevronUp,
   Play,
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react'
 import { isSpeechSupported, speakText } from '../core/speech'
 import type { LanguagePlugin, Lexeme } from '../core/types'
+import { loadBuiltinDeconstructions } from '../data/deconstructions'
 import { useAppStore } from '../state/appStore'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
@@ -53,16 +55,34 @@ function noteBadgeVariant(kind: NonNullable<Lexeme['linguisticNote']>['kind']) {
 export interface DictionaryViewProps {
   plugin: LanguagePlugin
   onPracticeWord: (word: Lexeme) => void
+  onOpenCard?: (word: Lexeme) => void
 }
 
-export function DictionaryView({ plugin, onPracticeWord }: DictionaryViewProps) {
-  const { getProgress, getLanguageOptions, toggleFavorite, preferences } = useAppStore()
+export function DictionaryView({ plugin, onPracticeWord, onOpenCard }: DictionaryViewProps) {
+  const {
+    getProgress,
+    getLanguageOptions,
+    toggleFavorite,
+    preferences,
+    customDeconstructions,
+  } = useAppStore()
   const progress = getProgress(plugin.id)
   const typingOptions = useMemo(
     () => getLanguageOptions(plugin.id, plugin.defaultOptions),
     [getLanguageOptions, plugin.id, plugin.defaultOptions],
   )
   const speechAvailable = isSpeechSupported()
+
+  const [curatedIds, setCuratedIds] = useState<Set<string>>(() => new Set())
+  useEffect(() => {
+    let active = true
+    loadBuiltinDeconstructions(plugin.id).then((map) => {
+      if (active) setCuratedIds(new Set(map.keys()))
+    })
+    return () => {
+      active = false
+    }
+  }, [plugin.id])
 
   const [query, setQuery] = useState('')
   const deferredQuery = useDeferredValue(query)
@@ -431,6 +451,26 @@ export function DictionaryView({ plugin, onPracticeWord }: DictionaryViewProps) 
                         )}
                       />
                     </Button>
+                    {onOpenCard && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onOpenCard(word)}
+                        className={cn(
+                          (curatedIds.has(word.id) || Boolean(customDeconstructions[word.id])) &&
+                            'border-brand/40 text-brand hover:bg-brand-soft hover:text-brand',
+                        )}
+                        title={
+                          curatedIds.has(word.id) || Boolean(customDeconstructions[word.id])
+                            ? '檢視精選 7 層拆詞記憶卡'
+                            : '以拆詞卡形式檢視與演練'
+                        }
+                      >
+                        <BookMarked className="h-3.5 w-3.5" />
+                        拆詞卡
+                      </Button>
+                    )}
                     <Button
                       type="button"
                       variant="outline"
