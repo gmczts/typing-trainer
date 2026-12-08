@@ -260,6 +260,133 @@ export const MULTILINGUAL_DECONSTRUCTIONS: Partial<Record<LanguageId, WordDecons
     },
   ],
 
+  'korean-grammar': [
+    {
+      wordId: 'korean-grammar:36',
+      word: '－아/어서',
+      languageId: 'korean-grammar',
+      tagline: '－아/어서 = 順著這件事往下推，自然連到下一格',
+      diagram: { presetId: 'grammar-origin', caption: '－(으)니까（帶主觀理由，可接命令句）' },
+      formula: { parts: ['前一動作／原因', '自然銜接下一個結果'], result: '－아/어서' },
+      primitiveScene:
+        '把前因或前動作釘成一顆起點紅點，紅箭頭毫不費力地滑向下一個結果。不管是「因為遲到了所以抱歉」，還是「見了面之後一起吃飯」，全都在同一條自然因果線上。',
+      explanation: {
+        etymology: '韓語最高頻連結語尾（TOPIK 1·2），對應日語「～て／～ので」，依前面語幹母音陰陽交替為 아서 / 어서。',
+        contrast: {
+          refWord: '－(으)니까',
+          lead: '－아/어서 是客觀自然的因果（後句禁命令／共動），－(으)니까 強調說話人主觀理由（可接「做吧／走吧」）。',
+          body: '늦어서 미안해요（因為遲到很抱歉）、만나서 반가워요（見到你很開心）、카페에 가서 커피를 마셨어요（去咖啡廳喝了咖啡）。',
+        },
+        reminder: {
+          lead: '兩大鐵律：前面不可加過去式 았/었；後面不可接命令句（-(으)세요）或共動句（-자）。',
+        },
+      },
+      clozeItems: [
+        { scene: '致歉', before: '늦', blank: '어서', after: ' 미안해요.', reading: 'eoseo', translation: '不好意思我遲到了。' },
+        { scene: '寒暄', before: '만나', blank: '서', after: ' 반가워요.', reading: 'seo', translation: '很高興見到你。' },
+        { scene: '行程', before: '집에 가', blank: '서', after: ' 푹 쉬었어요.', reading: 'seo', translation: '回到家後好好休息了。' },
+      ],
+      punchline: {
+        target: '앞의 이유나 동작이 자연스럽게 다음으로 이어지는 연결고리가 －아/어서.',
+        native: '－아/어서，是把前因或前動作，順勢滑向下一格的自然連線。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'korean-grammar:91',
+      word: '－(ㄴ/는) 김에',
+      languageId: 'korean-grammar',
+      tagline: '－(ㄴ/는) 김에 = 趁著這股勢頭，順便辦了另一件事',
+      diagram: { presetId: 'turn', caption: '－(ㄹ/을) 겸（兩個目的並重）' },
+      formula: { parts: ['已經出門或正在做的事', '順勢拐個彎多辦一件'], result: '－(ㄴ/는) 김에' },
+      primitiveScene:
+        '原本只是為了逛街出門，腳步已經走到外面了，順著這股勢頭拐個彎順手把銀行也辦了。不費額外起跑成本的「順便趁機」，就是 김에（實讀 기메）。',
+      explanation: {
+        etymology: '김 本義是「蒸氣、勢頭、氣勢」——趁著熱氣和勢頭還沒散（김에）順手把另一件事一起解決，對應日語「～するついでに」。',
+        contrast: {
+          refWord: '－(ㄹ/을) 겸',
+          lead: '－(ㄹ/을) 겸 是出發前就計畫好「一舉兩得」，－(ㄴ/는) 김에 是「既然都做了 A，就順便 B」。',
+          body: '나온 김에 은행에 들렀어요（都出來了順便去趟銀行）、간 김에 사 왔어요（去了就順便買回來）、아픈 김에 푹 쉬기로 했어요（乾脆趁生病好好休養）。',
+        },
+        reminder: {
+          lead: '只接動詞，不接形容詞；語幹有 ㄹ 收音時 ㄹ 脫落（만들다 → 만든 김에）。',
+        },
+      },
+      clozeItems: [
+        { scene: '順路', before: '쇼핑하러 나온 ', blank: '김에', after: ' 은행도 들렀어요.', reading: 'gime', translation: '出來逛街順便也去了銀行。' },
+        { scene: '採買', before: '마트에 간 ', blank: '김에', after: ' 과일도 사 왔어요.', reading: 'gime', translation: '去超市順便也買了水果回來。' },
+        { scene: '休養', before: '아픈 ', blank: '김에', after: ' 며칠 푹 쉬었어요.', reading: 'gime', translation: '趁生病乾脆好好休息幾天。' },
+      ],
+      punchline: {
+        target: '이미 시작한 기세를 타서 다른 일까지 곁들이는 것이 －(ㄴ/는) 김에.',
+        native: '－(ㄴ/는) 김에，是趁著已經起跑的勢頭，順便多完成一件事。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'korean-grammar:92',
+      word: '－(ㄴ/는) 대로',
+      languageId: 'korean-grammar',
+      tagline: '－(ㄴ/는) 대로 = 緊貼原本軌跡，照著樣子走',
+      diagram: { presetId: 'run', caption: '같이（單純像……一樣）' },
+      formula: { parts: ['前面給定的範本或節奏', '原封不動緊跟著走'], result: '－(ㄴ/는) 대로' },
+      primitiveScene:
+        '前面畫好一條清晰的軌道，後面分毫不差地沿著同一條軌道前進。套在行為上是「照說的做」，套在時間上是「一結束就立刻接著做」，這就是 대로。',
+      explanation: {
+        etymology: '依存名詞 대로（按照、照樣），對應日語「～とおり／～次第に」，在 TOPIK 3·4 中同時以「照樣」與「一……就……」兩大高頻面貌登場。',
+        contrast: {
+          refWord: '－자마자',
+          lead: '表示「一……就……」時，－자마자 適合過去或各種時態，－(ㄴ/는) 대로 後句多表未來打算或請求。',
+          body: '시키는 대로 하세요（照我說的做）、생각한 대로（如預想般）、끝나는 대로 갈게（一結束我馬上過去）、메일을 확인하는 대로（一確認信件就……）。',
+        },
+        reminder: {
+          lead: '動詞現在接 －는 대로、過去接 －(으)ㄴ 대로；名詞直接貼上 대로（마음대로 隨心所欲）。',
+        },
+      },
+      clozeItems: [
+        { scene: '照辦', before: '내가 시키는 ', blank: '대로', after: ' 하세요.', reading: 'daero', translation: '請照我說的去做。' },
+        { scene: '即時', before: '일 끝나는 ', blank: '대로', after: ' 바로 갈게.', reading: 'daero', translation: '工作一結束我就馬上過去。' },
+        { scene: '預想', before: '생각한 ', blank: '대로', after: ' 잘 진행됐어요.', reading: 'daero', translation: '如同預想般順利進行了。' },
+      ],
+      punchline: {
+        target: '앞선 기준이나 흐름에서 벗어나지 않고 그대로 따르는 것이 －(ㄴ/는) 대로.',
+        native: '－(ㄴ/는) 대로，是不偏離既有軌道，照原樣緊跟著走。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'korean-grammar:194',
+      word: '－ㄹ/을 수 있다 [없다]',
+      languageId: 'korean-grammar',
+      tagline: '－ㄹ/을 수 있다 = 手裡握有「辦法」，所以做得到',
+      diagram: { presetId: 'hold', caption: '－(으)ㄹ 줄 알다（懂得操作技能）' },
+      formula: { parts: ['未來的動作（ㄹ/을）', '有辦法（수 있다）'], result: '－ㄹ/을 수 있다' },
+      primitiveScene:
+        '수 本身是「方法、手段、招數」。「那個動作的方法存在我手裡（있다）」就是做得到、有可能；「沒有辦法（없다）」就是做不到。',
+      explanation: {
+        etymology: '依存名詞 수（手段、方法，如 뾰족한 수가 없다「沒轍」）＋ 있다（有）／없다（沒有），對應日語「～ことができる」。',
+        contrast: {
+          refWord: '－(으)ㄹ 줄 알다',
+          lead: '－(으)ㄹ 줄 알다 專指「會不會這項技能」，－ㄹ/을 수 있다 涵蓋「技能＋客觀條件允不允許」。',
+          body: '갈 수 있어요（去得了）、할 수 있다（做得到）、약속이 있어서 갈 수 없어요（因有約所以去不了）、비가 올 수도 있어요（也有可能會下雨）。',
+        },
+        reminder: {
+          lead: '表示客觀環境不允許（例如有約不能去）時，只能用 －ㄹ/을 수 없다，不可用 －(으)ㄹ 줄 모르다。',
+        },
+      },
+      clozeItems: [
+        { scene: '能力', before: '저는 한국어를 읽', blank: '을 수 있다', after: '.', reading: 'eul su itda', translation: '我能夠閱讀韓文。' },
+        { scene: '鼓勵', before: '열심히 하면 해낼 ', blank: '수 있다', after: '.', reading: 'su itda', translation: '只要努力就能辦到。' },
+        { scene: '可能', before: '내일 다시 만날 ', blank: '수 있다', after: '.', reading: 'su itda', translation: '明天可以再見面。' },
+      ],
+      punchline: {
+        target: '그 일을 해낼 방법(수)이 손안에 있다는 표현이 －ㄹ/을 수 있다.',
+        native: '－ㄹ/을 수 있다，是手裡握有「辦法（수）」，因此做得到、有可能。',
+      },
+      source: 'builtin',
+    },
+  ],
+
   spanish: [
     {
       wordId: 'spanish:53',

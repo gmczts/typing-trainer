@@ -102,7 +102,11 @@ export function WordDeconstructionCard({
       if (!trimmed) return false
       if (normalizeLiteral(trimmed) === normalizeLiteral(blank)) return true
       // Also allow native typing codes from the active language plugin (pinyin, shuangpin, romaji, 2-bulsik)
-      if (normalizeLiteral(blank) === normalizeLiteral(word.script.text)) {
+      const normBlank = normalizeLiteral(blank)
+      if (
+        normBlank === normalizeLiteral(word.script.text) ||
+        normBlank === normalizeLiteral(word.typing.canonical)
+      ) {
         return plugin.matches(trimmed, word, typingOptions)
       }
       return false
@@ -116,7 +120,11 @@ export function WordDeconstructionCard({
       if (!trimmed) return 'prefix'
       if (matchesCloze(trimmed, blank)) return 'match'
       if (normalizeLiteral(blank).startsWith(normalizeLiteral(trimmed))) return 'prefix'
-      if (normalizeLiteral(blank) === normalizeLiteral(word.script.text)) {
+      const normBlank = normalizeLiteral(blank)
+      if (
+        normBlank === normalizeLiteral(word.script.text) ||
+        normBlank === normalizeLiteral(word.typing.canonical)
+      ) {
         return plugin.evaluate(trimmed, word, typingOptions).status
       }
       return 'mismatch'

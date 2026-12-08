@@ -105,6 +105,16 @@ const LANGUAGE_DEFAULT_SPECS: LangDefaultOptionSpec[] = [
     ],
   },
   {
+    lang: 'korean-grammar',
+    optionId: 'inputMode',
+    label: '韓文文法輸入方式',
+    defaultValue: 'os-ime',
+    choices: [
+      { value: 'os-ime', label: '系統韓文輸入法' },
+      { value: 'builtin-2bulsik', label: '內建兩套式直打' },
+    ],
+  },
+  {
     lang: 'spanish',
     optionId: 'accentMode',
     label: '西文重音判定',

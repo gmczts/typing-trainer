@@ -128,8 +128,8 @@ export default function App() {
 
       if (settingsOpen || shortcutsOpen) return
 
-      // Home: 1-7 opens the corresponding language
-      if (route.kind === 'home' && e.key >= '1' && e.key <= '7') {
+      // Home: 1-8 opens the corresponding language
+      if (route.kind === 'home' && e.key >= '1' && e.key <= '8') {
         const meta = LANGUAGE_META[Number(e.key) - 1]
         if (meta) {
           e.preventDefault()

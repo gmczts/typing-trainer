@@ -14,6 +14,7 @@ const EMBLEM_FALLBACK: Record<LanguageId, string> = {
   english: 'A',
   cantonese: '粵',
   korean: '한',
+  'korean-grammar': '문',
   spanish: 'Ñ',
   japanese: 'あ',
   'japanese-vocab': '語',
@@ -26,7 +27,7 @@ function getEmblem(meta: LanguageMeta): string {
 }
 
 function emblemFontClass(id: LanguageId): string {
-  if (id === 'korean') return 'font-ko'
+  if (id === 'korean' || id === 'korean-grammar') return 'font-ko'
   if (id === 'japanese' || id === 'japanese-vocab') return 'font-ja'
   return 'font-display'
 }
