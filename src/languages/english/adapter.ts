@@ -1,6 +1,9 @@
 /**
- * English Core Deconstruction language plugin — high-frequency core image verbs
- * designed for both rapid touch-typing and 7-layer semantic word deconstruction.
+ * English Core 10,000 language plugin — the 10,000 most frequent English words
+ * (20 curated core image verbs + 9,980 frequency-ranked words from ECDICT)
+ * with Traditional Chinese glosses, IPA, inflections, and 7-layer deconstruction.
+ *
+ * Data: src/data/english-words.json (columnar payload built via scripts/build-english-vocab.py).
  */
 import raw from '../../data/english-words.json'
 import {
@@ -13,86 +16,141 @@ import {
   type KeyStrokeHint,
   type LanguagePlugin,
   type Lexeme,
+  type LinguisticNote,
 } from '../../core/types'
 
-interface EnglishRow {
-  w: string
-  ipa: string
-  pos: string
-  zh: string
-  en: string
-  ex: string
-  exzh: string
-  unit: string
+interface EnglishPayload {
+  units: { id: string; title: string; subtitle: string; from: number; count: number }[]
+  keys: string[]
+  items: string[][]
 }
 
-const data = raw as unknown as { items: EnglishRow[] }
-const rows = data.items
+const payload = raw as unknown as EnglishPayload
+const COL = {
+  w: payload.keys.indexOf('w'),
+  p: payload.keys.indexOf('p'),
+  m: payload.keys.indexOf('m'),
+  d: payload.keys.indexOf('d'),
+  pos: payload.keys.indexOf('pos'),
+  t: payload.keys.indexOf('t'),
+  x: payload.keys.indexOf('x'),
+  e: payload.keys.indexOf('e'),
+  ez: payload.keys.indexOf('ez'),
+}
 
-const UNIT_DEFS = [
-  {
-    id: 'core-action',
-    title: '核心動作 10 詞',
-    subtitle: 'make · know · take · get · give · do · put · set · keep · hold',
-  },
-  {
-    id: 'core-motion',
-    title: '位移與感知 10 詞',
-    subtitle: 'run · turn · break · bring · come · go · see · look · feel · let',
-  },
-] as const
+const POS_ZH_MAP: Record<string, string> = {
+  'n.': '名詞',
+  'v.': '動詞',
+  'vt.': '及物動詞',
+  'vi.': '不及物動詞',
+  'adj.': '形容詞',
+  'a.': '形容詞',
+  'adv.': '副詞',
+  'prep.': '介系詞',
+  'conj.': '連接詞',
+  'pron.': '代名詞',
+  'aux.': '助動詞',
+  'art.': '冠詞',
+  'num.': '數詞',
+  'int.': '感嘆詞',
+  'det.': '限定詞',
+  'abbr.': '縮寫',
+  'pl.': '複數名詞',
+}
+
+function posLabelFor(rawPos: string): { raw: string; label: string } | undefined {
+  const clean = rawPos.trim().toLowerCase()
+  if (!clean) return undefined
+  return { raw: clean, label: POS_ZH_MAP[clean] ?? clean }
+}
 
 function normalizeEnglish(s: string): string {
   return s.trim().toLowerCase()
 }
 
-const words: Lexeme[] = rows.map((row, index) => {
+function unitIdForIndex(idx: number): string {
+  for (const u of payload.units) {
+    if (idx >= u.from && idx < u.from + u.count) return u.id
+  }
+  return payload.units[payload.units.length - 1]?.id ?? 'core-image'
+}
+
+const words: Lexeme[] = payload.items.map((row, index) => {
+  const text = row[COL.w] ?? ''
+  const ipa = row[COL.p] ?? ''
+  const zh = row[COL.m] ?? ''
+  const enDef = row[COL.d] ?? ''
+  const posRaw = row[COL.pos] ?? ''
+  const badge = row[COL.t] ?? ''
+  const exchange = row[COL.x] ?? ''
+  const ex = row[COL.e] ?? ''
+  const exZh = row[COL.ez] ?? ''
+
   const level = Math.floor(index / WORDS_PER_LEVEL) + 1
   const positionInLevel = (index % WORDS_PER_LEVEL) + 1
-  const canonical = normalizeEnglish(row.w)
+  const canonical = normalizeEnglish(text)
+  const pos = posLabelFor(posRaw)
+
+  const linguisticNote: LinguisticNote | undefined = exchange
+    ? {
+        kind: 'usage',
+        badge: '詞形變化',
+        title: '屈折與詞形變化',
+        body: exchange,
+      }
+    : undefined
+
   return {
     id: `english:${index}`,
     index,
     level,
     positionInLevel,
-    unitId: row.unit,
+    unitId: unitIdForIndex(index),
     script: {
-      text: row.w,
+      text,
       lang: 'en',
     },
     phonetics: {
-      primary: row.ipa,
-      primaryKind: 'IPA',
+      ...(ipa ? { primary: ipa, primaryKind: 'IPA' } : {}),
+      ...(badge ? { secondary: badge, secondaryKind: '級別' } : {}),
     },
     glosses: {
-      primary: row.zh,
-      secondary: row.en,
-      pos: { raw: row.pos, label: '動詞' },
+      primary: zh,
+      ...(enDef ? { secondary: enDef } : {}),
+      ...(pos ? { pos } : {}),
     },
-    example: {
-      text: row.ex,
-      translation: row.exzh,
-    },
+    ...(ex
+      ? {
+          example: {
+            text: ex,
+            ...(exZh ? { translation: exZh } : {}),
+          },
+        }
+      : {}),
+    ...(linguisticNote ? { linguisticNote } : {}),
     typing: {
       canonical,
-      displayAnswer: row.w,
-      breakdown: row.w.toUpperCase().split('').join(' · '),
+      displayAnswer: text,
+      breakdown: text.toUpperCase().split('').join(' · '),
     },
-    searchText: [row.w, row.ipa, row.zh, row.en, row.ex, row.exzh].join(' ').toLowerCase(),
+    searchText: [text, ipa, zh, enDef, badge, exchange, ex, exZh]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase(),
   }
 })
 
-const units: CurriculumUnit[] = UNIT_DEFS.map((def) => {
-  const matching = words.filter((w) => w.unitId === def.id)
-  const levelStart = matching.length > 0 ? matching[0].level : 1
-  const levelEnd = matching.length > 0 ? matching[matching.length - 1].level : 1
+const units: CurriculumUnit[] = payload.units.map((u) => {
+  const levelStart = Math.floor(u.from / WORDS_PER_LEVEL) + 1
+  const lastIndex = Math.max(u.from, u.from + u.count - 1)
+  const levelEnd = Math.floor(lastIndex / WORDS_PER_LEVEL) + 1
   return {
-    id: def.id,
-    title: def.title,
-    subtitle: def.subtitle,
+    id: u.id,
+    title: u.title,
+    subtitle: u.subtitle,
     levelStart,
     levelEnd,
-    count: matching.length,
+    count: u.count,
   }
 })
 
@@ -109,7 +167,11 @@ function evaluateEnglish(input: string, word: Lexeme): EvaluationResult {
   }
 
   let matchedLength = 0
-  while (matchedLength < clean.length && matchedLength < target.length && clean[matchedLength] === target[matchedLength]) {
+  while (
+    matchedLength < clean.length &&
+    matchedLength < target.length &&
+    clean[matchedLength] === target[matchedLength]
+  ) {
     matchedLength++
   }
 
@@ -176,10 +238,10 @@ const keyCards: KeyCard[] = [
 
 export const englishAdapter: LanguagePlugin = {
   id: 'english',
-  name: '英文核心詞',
+  name: '英文',
   nativeEmblem: 'A',
-  englishName: 'English · 意象拆詞',
-  tagline: '20 個核心意象動詞 · 7 層拆詞卡與互動填空',
+  englishName: 'English · 常用 10,000 詞',
+  tagline: '10,000 個最常用字詞 · 詞頻 6 階 · 意象拆詞與詞形變化',
   color: '#1d5c8c',
   speechLang: 'en-US',
   isStub: false,

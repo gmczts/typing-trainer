@@ -62,6 +62,7 @@ export function DeconstructionStudio({
   const [filter, setFilter] = useState<CardDeckFilter>('curated')
   const [query, setQuery] = useState('')
   const deferredQuery = useDeferredValue(query)
+  const [listLimit, setListLimit] = useState(120)
   const [selectedWordId, setSelectedWordId] = useState<string | null>(initialWordId ?? null)
   const [mobileListOpen, setMobileListOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
@@ -118,12 +119,12 @@ export function DeconstructionStudio({
     return filter
   }, [filter, initialWordId, selectedWordId, wordById, builtinMap, customDeconstructions])
 
-  const visibleWords = useMemo(() => {
+  const { visibleWords, totalMatchCount } = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase()
     let pool: Lexeme[]
 
     if (q) {
-      pool = plugin.words.filter((w) => w.searchText.includes(q)).slice(0, 80)
+      pool = plugin.words.filter((w) => w.searchText.includes(q))
     } else if (effectiveFilter === 'curated') {
       pool = curatedIds
         .map((id) => wordById.get(id))
@@ -141,10 +142,13 @@ export function DeconstructionStudio({
         .map((id) => wordById.get(id))
         .filter((w): w is Lexeme => w !== undefined)
     } else {
-      pool = plugin.words.slice(0, 120)
+      pool = plugin.words
     }
 
-    return pool
+    return {
+      visibleWords: pool.slice(0, listLimit),
+      totalMatchCount: pool.length,
+    }
   }, [
     deferredQuery,
     effectiveFilter,
@@ -154,6 +158,7 @@ export function DeconstructionStudio({
     customIdsForLang,
     plugin.words,
     wordById,
+    listLimit,
   ])
 
   const activeWord = useMemo(() => {
@@ -253,7 +258,10 @@ export function DeconstructionStudio({
         <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            setListLimit(120)
+          }}
           placeholder="搜尋詞頭或釋義…"
           className="h-9 pl-8 pr-8 text-xs"
         />
@@ -278,7 +286,10 @@ export function DeconstructionStudio({
               <button
                 key={chip.id}
                 type="button"
-                onClick={() => setFilter(chip.id)}
+                onClick={() => {
+                  setFilter(chip.id)
+                  setListLimit(120)
+                }}
                 className={cn(
                   'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer',
                   active
@@ -358,6 +369,19 @@ export function DeconstructionStudio({
               </button>
             )
           })
+        )}
+        {totalMatchCount > visibleWords.length && (
+          <div className="pt-1">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setListLimit((n) => n + 120)}
+              className="h-8 w-full text-xs"
+            >
+              顯示更多（尚餘 {(totalMatchCount - visibleWords.length).toLocaleString()} 條）
+            </Button>
+          </div>
         )}
       </div>
 

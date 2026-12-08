@@ -23,14 +23,14 @@ export interface LanguageMeta {
 export const LANGUAGE_META: LanguageMeta[] = [
   {
     id: 'english',
-    name: '英文核心詞',
+    name: '英文',
     nativeEmblem: 'A',
-    englishName: 'English · 意象拆詞',
-    tagline: '20 個核心意象動詞 · 7 層拆詞卡與互動填空',
+    englishName: 'English · 常用 10,000 詞',
+    tagline: '10,000 個最常用字詞 · 詞頻 6 階 · 意象拆詞與詞形變化',
     color: '#1d5c8c',
     speechLang: 'en-US',
     isStub: false,
-    wordCount: 20,
+    wordCount: 10000,
   },
   {
     id: 'cantonese',

@@ -10,22 +10,53 @@ import { exportBackupJson, mergeStorageV2, validateAndParseBackup } from '../src
 import { ALL_LANGUAGE_IDS, emptyStorageV2 } from '../src/core/types'
 import { loadBuiltinDeconstructions } from '../src/data/deconstructions'
 import { renderDiagramPreset } from '../src/data/deconstructions/svgPresets'
-import { loadPlugin } from '../src/languages'
+import { loadPlugin, META_BY_ID } from '../src/languages'
 import { englishAdapter } from '../src/languages/english/adapter'
 
-describe('English core plugin (src/languages/english/adapter.ts)', () => {
-  it('loads all 20 curated core image verbs with valid phonetics and examples', () => {
+describe('English 10,000-word plugin (src/languages/english/adapter.ts)', () => {
+  it('loads all 10,000 unique words across 6 semantic units matching META_BY_ID', () => {
     expect(englishAdapter.id).toBe('english')
-    expect(englishAdapter.words.length).toBe(20)
-    expect(englishAdapter.units.length).toBe(2)
+    expect(englishAdapter.words.length).toBe(10000)
+    expect(META_BY_ID.english.wordCount).toBe(10000)
+    expect(englishAdapter.units.length).toBe(6)
 
-    for (const w of englishAdapter.words) {
-      expect(w.phonetics.primary).toBeTruthy()
-      expect(w.glosses.primary).toBeTruthy()
-      expect(w.example?.text).toBeTruthy()
+    const unitTotal = englishAdapter.units.reduce((sum, u) => sum + u.count, 0)
+    expect(unitTotal).toBe(10000)
+    expect(englishAdapter.units[0]?.id).toBe('core-image')
+    expect(englishAdapter.units[0]?.count).toBe(20)
+    expect(englishAdapter.units[englishAdapter.units.length - 1]?.levelEnd).toBe(1000)
+
+    const seen = new Set<string>()
+    let ipaCount = 0
+    let oxfordCount = 0
+    let exchangeCount = 0
+    const dirtyTagRe = /\[(?:计|法|机|医|化|经|电|建)\]/
+
+    for (let i = 0; i < englishAdapter.words.length; i++) {
+      const w = englishAdapter.words[i]!
+      expect(w.id).toBe(`english:${i}`)
+      expect(w.script.text.length).toBeGreaterThan(0)
+      expect(seen.has(w.script.text)).toBe(false)
+      seen.add(w.script.text)
+      expect(w.glosses.primary?.length).toBeGreaterThan(0)
+      expect(dirtyTagRe.test(w.glosses.primary ?? '')).toBe(false)
+      if (w.phonetics.primary) ipaCount++
+      if (w.phonetics.secondary?.includes('Oxford')) oxfordCount++
+      if (w.linguisticNote?.badge === '詞形變化') exchangeCount++
       expect(englishAdapter.matches(w.script.text, w)).toBe(true)
+    }
+
+    // Core 20 preserve hand-crafted examples and exact headwords
+    for (let i = 0; i < 20; i++) {
+      const w = englishAdapter.words[i]!
+      expect(w.example?.text).toBeTruthy()
+      expect(w.example?.translation).toBeTruthy()
       expect(englishAdapter.matches(w.script.text.toUpperCase(), w)).toBe(true)
     }
+
+    expect(ipaCount).toBeGreaterThan(9500)
+    expect(oxfordCount).toBeGreaterThan(3000)
+    expect(exchangeCount).toBeGreaterThan(7000)
   })
 
   it('evaluates prefix, match, and mismatch accurately', () => {
@@ -133,7 +164,7 @@ describe('SVG sanitizer & JSON importer (src/core/deconstruction.ts)', () => {
       plugin: englishAdapter,
       words: ['make', 'take'],
     })
-    expect(prompt).toContain('英文核心詞')
+    expect(prompt).toContain('英文')
     expect(prompt).toContain('make、take')
     expect(prompt).toContain('viewBox')
   })
