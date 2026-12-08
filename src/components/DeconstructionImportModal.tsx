@@ -16,6 +16,7 @@ import {
 } from '../core/deconstruction'
 import type { LanguagePlugin, Lexeme, WordDeconstruction } from '../core/types'
 import { renderDiagramPreset } from '../data/deconstructions/svgPresets'
+import { useAppStore } from '../state/appStore'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
@@ -59,6 +60,8 @@ function DeconstructionImportModalBody({
   focusLexeme,
   onImportCards,
 }: Omit<DeconstructionImportModalProps, 'open'>) {
+  const { getLinguaInbox } = useAppStore()
+  const linguaInbox = getLinguaInbox(plugin.id)
   const [tab, setTab] = useState<ImportTab>('prompt')
   const [wordInput, setWordInput] = useState(() => focusLexeme?.script.text ?? '')
   const [copied, setCopied] = useState(false)
@@ -173,12 +176,32 @@ function DeconstructionImportModalBody({
             {tab === 'prompt' ? (
               <div className="space-y-4">
                 <div>
-                  <label
-                    htmlFor="decon-prompt-words"
-                    className="mb-1.5 block text-xs font-semibold text-foreground"
-                  >
-                    想拆解的單字（可用逗號或換行分隔）
-                  </label>
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="decon-prompt-words"
+                      className="block text-xs font-semibold text-foreground"
+                    >
+                      想拆解的單字（可用逗號或換行分隔）
+                    </label>
+                    {linguaInbox.length > 0 && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-7 px-2.5 text-[11px]"
+                        onClick={() =>
+                          setWordInput(
+                            linguaInbox
+                              .slice(0, 12)
+                              .map((it) => it.word)
+                              .join(', '),
+                          )
+                        }
+                      >
+                        帶入 Lingua 生詞（{linguaInbox.length}）
+                      </Button>
+                    )}
+                  </div>
                   <Input
                     id="decon-prompt-words"
                     value={wordInput}

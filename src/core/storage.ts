@@ -17,6 +17,7 @@ import {
   type LanguageId,
   type LanguageProgress,
   type LevelResult,
+  type LinguaInboxItem,
   type ScaffoldMode,
   type StorageSchemaV2,
   type Theme,
@@ -187,7 +188,44 @@ function sanitizePreferences(raw: unknown, fallbackTheme: Theme): AppPreferences
     base.languageOptions = opts
   }
 
+  if (typeof p.linguaSync === 'object' && p.linguaSync !== null) {
+    const ls = p.linguaSync as Partial<{ baseUrl: unknown; token: unknown; autoWriteBack: unknown }>
+    base.linguaSync = {
+      baseUrl: typeof ls.baseUrl === 'string' && ls.baseUrl.trim() ? ls.baseUrl.trim() : 'https://lingua.prosorp.dpdns.org',
+      token: typeof ls.token === 'string' ? ls.token.trim() : '',
+      autoWriteBack: typeof ls.autoWriteBack === 'boolean' ? ls.autoWriteBack : true,
+    }
+  }
+
   return base
+}
+
+function sanitizeLinguaInbox(raw: unknown): Partial<Record<LanguageId, LinguaInboxItem[]>> {
+  const out: Partial<Record<LanguageId, LinguaInboxItem[]>> = {}
+  if (typeof raw !== 'object' || raw === null) return out
+  for (const lang of ALL_LANGUAGE_IDS) {
+    const arr = (raw as Record<string, unknown>)[lang]
+    if (!Array.isArray(arr)) continue
+    const clean: LinguaInboxItem[] = []
+    for (const item of arr.slice(0, 80)) {
+      if (typeof item !== 'object' || item === null) continue
+      const it = item as Partial<LinguaInboxItem>
+      if (typeof it.linguaId !== 'string' || typeof it.word !== 'string' || !it.word.trim()) continue
+      clean.push({
+        linguaId: it.linguaId.trim(),
+        word: it.word.trim(),
+        surface: typeof it.surface === 'string' && it.surface.trim() ? it.surface.trim() : undefined,
+        reading: typeof it.reading === 'string' && it.reading.trim() ? it.reading.trim() : undefined,
+        meaning: typeof it.meaning === 'string' ? it.meaning.trim() : '',
+        context: typeof it.context === 'string' && it.context.trim() ? it.context.trim() : undefined,
+        bookTitle: typeof it.bookTitle === 'string' && it.bookTitle.trim() ? it.bookTitle.trim() : undefined,
+        matchedWordId: typeof it.matchedWordId === 'string' ? it.matchedWordId : undefined,
+        importedAt: typeof it.importedAt === 'number' && Number.isFinite(it.importedAt) ? it.importedAt : Date.now(),
+      })
+    }
+    if (clean.length > 0) out[lang] = clean
+  }
+  return out
 }
 
 function sanitizeStorageV2(raw: unknown, now = Date.now()): StorageSchemaV2 {
@@ -217,6 +255,8 @@ function sanitizeStorageV2(raw: unknown, now = Date.now()): StorageSchemaV2 {
     }
     base.customDeconstructions = cleanCards
   }
+
+  base.linguaInbox = sanitizeLinguaInbox(obj.linguaInbox)
 
   return base
 }
@@ -320,9 +360,18 @@ export function saveStorageV2(data: StorageSchemaV2): void {
   }
 }
 
-/** Serialize storage to a pretty-printed JSON backup string. */
+/** Serialize storage to a pretty-printed JSON backup string (stripping sensitive sync tokens). */
 export function exportBackupJson(data: StorageSchemaV2): string {
-  return JSON.stringify(data, null, 2)
+  const sanitized: StorageSchemaV2 = data.preferences.linguaSync?.token
+    ? {
+        ...data,
+        preferences: {
+          ...data.preferences,
+          linguaSync: { ...data.preferences.linguaSync, token: '' },
+        },
+      }
+    : data
+  return JSON.stringify(sanitized, null, 2)
 }
 
 /** Parse and validate an imported JSON backup file. */

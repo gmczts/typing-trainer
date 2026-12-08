@@ -378,6 +378,34 @@ export interface DayActivity {
 /** Headword font scale in PracticeScreen. */
 export type HeadwordScale = 'normal' | 'large' | 'xlarge'
 
+/** Optional Lingua flywheel sync settings (token is stripped on JSON export). */
+export interface LinguaSyncConfig {
+  baseUrl: string
+  token: string
+  autoWriteBack: boolean
+}
+
+/** One vocabulary item imported from Lingua into Lexicon Press. */
+export interface LinguaInboxItem {
+  /** Lingua vocab.id for SM-2 write-back */
+  linguaId: string
+  /** Headword / lemma */
+  word: string
+  /** Optional surface form if different from lemma */
+  surface?: string
+  /** Reading or phonetic transcription */
+  reading?: string
+  /** Traditional Chinese or brief meaning */
+  meaning: string
+  /** Original context sentence from the book */
+  context?: string
+  /** Source book title */
+  bookTitle?: string
+  /** Matched Lexicon Press wordId (if found in built-in corpus) */
+  matchedWordId?: string
+  importedAt: number
+}
+
 /** Global user preferences. */
 export interface AppPreferences {
   theme: Theme
@@ -400,6 +428,8 @@ export interface AppPreferences {
   /** Disable shake/pop/flip animations regardless of OS setting */
   reduceMotion: boolean
   languageOptions: Partial<Record<LanguageId, Record<string, string>>>
+  /** Optional Lingua cross-app sync configuration */
+  linguaSync?: LinguaSyncConfig
 }
 
 /** Unified v2 persistence schema stored in localStorage and exported as JSON backup. */
@@ -411,6 +441,8 @@ export interface StorageSchemaV2 {
   activity: DayActivity[]
   /** User-imported or customized 7-layer word deconstruction cards keyed by Lexeme.id */
   customDeconstructions?: Record<string, WordDeconstruction>
+  /** Vocabulary inbox synced from Lingua per language */
+  linguaInbox?: Partial<Record<LanguageId, LinguaInboxItem[]>>
 }
 
 export function emptyProgress(): LanguageProgress {
@@ -463,5 +495,6 @@ export function emptyStorageV2(theme: Theme = 'light'): StorageSchemaV2 {
     },
     activity: [],
     customDeconstructions: {},
+    linguaInbox: {},
   }
 }

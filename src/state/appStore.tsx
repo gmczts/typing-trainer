@@ -15,6 +15,7 @@ import {
   type ReactNode,
 } from 'react'
 import { addActivityEntry } from '../core/activity'
+import { pushLinguaReviewGrades } from '../core/linguaBridge'
 import { getDueWordIds, reviewSrsRecord } from '../core/srs'
 import {
   STORAGE_V2_KEY,
@@ -33,6 +34,7 @@ import {
   type LanguageId,
   type LanguageProgress,
   type LevelResult,
+  type LinguaInboxItem,
   type ScaffoldMode,
   type SrsQuality,
   type StorageSchemaV2,
@@ -86,6 +88,9 @@ export interface AppStoreValue {
   resetLanguageProgress: (lang: LanguageId) => void
   exportBackup: () => string
   importBackup: (rawJson: string, mode: 'replace' | 'merge') => { ok: true } | { ok: false; error: string }
+  getLinguaInbox: (lang: LanguageId) => LinguaInboxItem[]
+  upsertLinguaInbox: (lang: LanguageId, items: readonly LinguaInboxItem[], replace?: boolean) => void
+  clearLinguaInbox: (lang: LanguageId) => void
 }
 
 const AppStoreContext = createContext<AppStoreValue | null>(null)
@@ -283,6 +288,28 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     [updateState],
   )
 
+  const maybeWriteBackLingua = useCallback(
+    (lang: LanguageId, grades: ReadonlyArray<{ wordId: string; grade: SrsQuality }>) => {
+      const cfg = state.preferences.linguaSync
+      if (!cfg?.token?.trim() || !cfg.autoWriteBack || grades.length === 0) return
+      const inbox = state.linguaInbox?.[lang] ?? []
+      const payload: Array<{ id: string; grade: SrsQuality }> = []
+      for (const g of grades) {
+        if (g.wordId.startsWith('lingua:')) {
+          const id = g.wordId.slice('lingua:'.length)
+          if (id && !id.startsWith('url:')) payload.push({ id, grade: g.grade })
+        } else {
+          const match = inbox.find((it) => it.matchedWordId === g.wordId && !it.linguaId.startsWith('url:'))
+          if (match) payload.push({ id: match.linguaId, grade: g.grade })
+        }
+      }
+      if (payload.length > 0) {
+        void pushLinguaReviewGrades(cfg, payload)
+      }
+    },
+    [state.preferences.linguaSync, state.linguaInbox],
+  )
+
   const reviewWordSrs = useCallback(
     (lang: LanguageId, wordId: string, quality: SrsQuality, now = Date.now()) => {
       updateState((prev) => {
@@ -300,8 +327,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
           },
         }
       })
+      maybeWriteBackLingua(lang, [{ wordId, grade: quality }])
     },
-    [updateState],
+    [updateState, maybeWriteBackLingua],
   )
 
   const recordDeconstructionPractice = useCallback(
@@ -486,6 +514,43 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     [updateState],
   )
 
+  const getLinguaInbox = useCallback(
+    (lang: LanguageId): LinguaInboxItem[] => state.linguaInbox?.[lang] ?? [],
+    [state.linguaInbox],
+  )
+
+  const upsertLinguaInbox = useCallback(
+    (lang: LanguageId, items: readonly LinguaInboxItem[], replace = false) => {
+      if (items.length === 0 && !replace) return
+      updateState((prev) => {
+        const existing = replace ? [] : (prev.linguaInbox?.[lang] ?? [])
+        const byKey = new Map<string, LinguaInboxItem>()
+        for (const it of existing) byKey.set(it.linguaId || it.word.toLowerCase(), it)
+        for (const it of items) byKey.set(it.linguaId || it.word.toLowerCase(), it)
+        const nextList = [...byKey.values()].slice(0, 80)
+        return {
+          ...prev,
+          linguaInbox: {
+            ...(prev.linguaInbox ?? {}),
+            [lang]: nextList,
+          },
+        }
+      })
+    },
+    [updateState],
+  )
+
+  const clearLinguaInbox = useCallback(
+    (lang: LanguageId) => {
+      updateState((prev) => {
+        const next = { ...(prev.linguaInbox ?? {}) }
+        delete next[lang]
+        return { ...prev, linguaInbox: next }
+      })
+    },
+    [updateState],
+  )
+
   const exportBackup = useCallback(() => exportBackupJson(state), [state])
 
   const importBackup = useCallback(
@@ -527,6 +592,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       resetLanguageProgress,
       exportBackup,
       importBackup,
+      getLinguaInbox,
+      upsertLinguaInbox,
+      clearLinguaInbox,
     }),
     [
       state,
@@ -553,6 +621,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       resetLanguageProgress,
       exportBackup,
       importBackup,
+      getLinguaInbox,
+      upsertLinguaInbox,
+      clearLinguaInbox,
     ],
   )
 

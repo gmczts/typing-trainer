@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, Database, Keyboard, Loader2, Moon, Sun } from 'lucide-react'
+import { buildLinguaDeckLexemes, decodeLinguaPayload } from './core/linguaBridge'
 import { useHashRoute, type DeckKind, type WorkspaceTab } from './core/router'
-import type { LanguageId, LanguagePlugin, LanguageProgress, Lexeme } from './core/types'
+import type { LanguageId, LanguagePlugin, LanguageProgress, Lexeme, LinguaInboxItem } from './core/types'
 import { shuffle } from './core/utils'
 import { getCachedAdapter, LANGUAGE_META, loadAdapter, META_BY_ID } from './languages'
 import { useVisualViewport } from './hooks/useVisualViewport'
@@ -19,6 +20,7 @@ const DECK_TITLES: Record<DeckKind, string> = {
   wrong: '曾答錯詞條重練',
   favorites: '已收藏詞條練習',
   sprint: '60 秒衝刺模式',
+  lingua: 'Lingua 閱讀生詞牌組',
 }
 
 function buildCustomDeck(
@@ -26,7 +28,11 @@ function buildCustomDeck(
   deckKind: DeckKind,
   dueIds: readonly string[],
   progress: LanguageProgress,
+  linguaInbox: readonly LinguaInboxItem[],
 ): Lexeme[] {
+  if (deckKind === 'lingua') {
+    return buildLinguaDeckLexemes(linguaInbox, plugin).lexemes
+  }
   const byId = new Map<string, Lexeme>()
   for (const w of plugin.words) byId.set(w.id, w)
 
@@ -70,7 +76,7 @@ export default function App() {
   useVisualViewport()
 
   const { route, navigate } = useHashRoute()
-  const { preferences, toggleTheme, getProgress, getDueIds } = useAppStore()
+  const { preferences, toggleTheme, getProgress, getDueIds, getLinguaInbox, upsertLinguaInbox } = useAppStore()
 
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
@@ -192,11 +198,23 @@ export default function App() {
     }
   }, [activeLang])
 
+  // Ingest URL-encoded Lingua payload when arriving via `#/:lang/practice/deck/lingua?payload=...`
+  useEffect(() => {
+    if (route.kind !== 'practice-deck' || route.deckKind !== 'lingua' || !route.payload) return
+    const items = decodeLinguaPayload(route.payload)
+    if (items.length > 0) {
+      upsertLinguaInbox(route.lang, items, true)
+    }
+    navigate({ kind: 'practice-deck', lang: route.lang, deckKind: 'lingua' }, { replace: true })
+  }, [route, upsertLinguaInbox, navigate])
+
   // Snapshot custom deck words upon entering a deck route so SRS updates during practice
   // do not shrink or shift the active session mid-way.
+  const linguaInboxForRoute =
+    route.kind === 'practice-deck' && route.deckKind === 'lingua' ? getLinguaInbox(route.lang) : []
   const deckRouteKey =
     route.kind === 'practice-deck' && plugin?.id === route.lang
-      ? `${route.lang}:${route.deckKind}`
+      ? `${route.lang}:${route.deckKind}:${route.deckKind === 'lingua' ? linguaInboxForRoute.map((i) => i.linguaId).join(',') : ''}`
       : null
 
   const customDeckWords = useMemo(() => {
@@ -205,7 +223,7 @@ export default function App() {
     }
     const prog = getProgress(route.lang)
     const dueIds = getDueIds(route.lang)
-    return buildCustomDeck(plugin, route.deckKind, dueIds, prog)
+    return buildCustomDeck(plugin, route.deckKind, dueIds, prog, linguaInboxForRoute)
     // Intentionally keyed on deckRouteKey + plugin so the deck stays stable for the session
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [deckRouteKey, plugin])

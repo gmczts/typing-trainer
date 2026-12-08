@@ -17,6 +17,11 @@ import {
   X,
 } from 'lucide-react'
 import { DAILY_GOAL_OPTIONS, todayKey } from '../core/activity'
+import {
+  DEFAULT_LINGUA_URL,
+  fetchLinguaVocab,
+  testLinguaConnection,
+} from '../core/linguaBridge'
 import { playCorrectSound } from '../core/sound'
 import { isSpeechSupported } from '../core/speech'
 import type { HeadwordScale, LanguageId, ScaffoldMode } from '../core/types'
@@ -188,6 +193,7 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
     importBackup,
     resetLanguageProgress,
     getProgress,
+    upsertLinguaInbox,
   } = useAppStore()
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('display')
@@ -195,6 +201,50 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
   const [pendingJson, setPendingJson] = useState<{ name: string; raw: string } | null>(null)
   const [feedback, setFeedback] = useState<{ kind: 'ok' | 'error'; message: string } | null>(null)
   const [confirmResetLang, setConfirmResetLang] = useState<LanguageId | null>(null)
+  const [linguaBusy, setLinguaBusy] = useState(false)
+
+  const linguaCfg = preferences.linguaSync ?? {
+    baseUrl: DEFAULT_LINGUA_URL,
+    token: '',
+    autoWriteBack: true,
+  }
+
+  const updateLinguaSync = (patch: Partial<typeof linguaCfg>) => {
+    updatePreferences({
+      linguaSync: { ...linguaCfg, ...patch },
+    })
+  }
+
+  const handleTestLingua = async () => {
+    setLinguaBusy(true)
+    const res = await testLinguaConnection(linguaCfg)
+    setFeedback({ kind: res.ok ? 'ok' : 'error', message: res.message })
+    setLinguaBusy(false)
+  }
+
+  const handlePullLingua = async () => {
+    setLinguaBusy(true)
+    const res = await fetchLinguaVocab(linguaCfg, undefined, { dueOnly: true, limit: 60 })
+    if (!res.ok) {
+      setFeedback({ kind: 'error', message: res.error })
+    } else {
+      let langCount = 0
+      for (const [langKey, items] of Object.entries(res.byLang)) {
+        if (items && items.length > 0) {
+          upsertLinguaInbox(langKey as LanguageId, items, true)
+          langCount += 1
+        }
+      }
+      setFeedback({
+        kind: 'ok',
+        message:
+          res.total > 0
+            ? `已從 Lingua 同步 ${res.total} 個到期生詞（涵蓋 ${langCount} 個語系），可進入各語言練習或拆詞匯入。`
+            : '目前 Lingua 沒有到期生詞。',
+      })
+    }
+    setLinguaBusy(false)
+  }
 
   const speechAvailable = isSpeechSupported()
 
@@ -640,6 +690,62 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
             {/* Tab 4: Backup & Reset */}
             {activeTab === 'backup' && (
               <div className="space-y-5">
+                <section className="space-y-3 rounded-xl border border-border bg-surface-raised/50 p-4">
+                  <div>
+                    <h3 className="text-sm font-semibold">Lingua 學習飛輪雙向同步</h3>
+                    <p className="text-xs text-muted-foreground">
+                      填入 Lingua 伺服器網址與 Sync Token（僅存於本機瀏覽器，匯出 JSON 時會自動剝離），即可直接拉取到期生詞並將打字／拆詞 SRS 評級寫回 Lingua。
+                    </p>
+                  </div>
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    <label className="space-y-1 text-xs">
+                      <span className="font-medium text-foreground">Lingua 伺服器網址</span>
+                      <input
+                        type="url"
+                        value={linguaCfg.baseUrl}
+                        onChange={(e) => updateLinguaSync({ baseUrl: e.target.value })}
+                        placeholder={DEFAULT_LINGUA_URL}
+                        className="w-full rounded-lg border border-border bg-surface px-2.5 py-1.5 font-mono text-xs text-foreground"
+                      />
+                    </label>
+                    <label className="space-y-1 text-xs">
+                      <span className="font-medium text-foreground">Sync Token（Bearer）</span>
+                      <input
+                        type="password"
+                        value={linguaCfg.token}
+                        onChange={(e) => updateLinguaSync({ token: e.target.value })}
+                        placeholder="留空則僅使用 URL 單向匯入"
+                        className="w-full rounded-lg border border-border bg-surface px-2.5 py-1.5 font-mono text-xs text-foreground"
+                      />
+                    </label>
+                  </div>
+                  <ToggleRow
+                    title="自動雙向回寫 Lingua SM-2"
+                    description="完成來自 Lingua 的生詞評級時，自動更新 Lingua 伺服器的下次複習時間。"
+                    checked={linguaCfg.autoWriteBack}
+                    onToggle={() => updateLinguaSync({ autoWriteBack: !linguaCfg.autoWriteBack })}
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={linguaBusy}
+                      onClick={() => void handleTestLingua()}
+                    >
+                      測試連線
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={linguaBusy || !linguaCfg.token.trim()}
+                      onClick={() => void handlePullLingua()}
+                    >
+                      拉取 Lingua 到期生詞
+                    </Button>
+                  </div>
+                </section>
+
                 <section className="space-y-3">
                   <div>
                     <h3 className="text-sm font-semibold">資料備份與還原（JSON）</h3>

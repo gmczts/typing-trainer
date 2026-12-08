@@ -14,17 +14,17 @@ import { useCallback, useEffect, useState } from 'react'
 import { ALL_LANGUAGE_IDS, type LanguageId } from './types'
 
 export type WorkspaceTab = 'learn' | 'cards' | 'review' | 'lexicon' | 'lab'
-export type DeckKind = 'due' | 'wrong' | 'favorites' | 'sprint'
+export type DeckKind = 'due' | 'wrong' | 'favorites' | 'sprint' | 'lingua'
 
 export type AppRoute =
   | { kind: 'home' }
   | { kind: 'workspace'; lang: LanguageId; tab: WorkspaceTab; focusWordId?: string }
   | { kind: 'practice-level'; lang: LanguageId; level: number; focusWordId?: string }
-  | { kind: 'practice-deck'; lang: LanguageId; deckKind: DeckKind }
+  | { kind: 'practice-deck'; lang: LanguageId; deckKind: DeckKind; payload?: string }
 
 const VALID_LANGS = new Set<string>(ALL_LANGUAGE_IDS)
 const VALID_TABS = new Set<string>(['learn', 'cards', 'review', 'lexicon', 'lab'])
-const VALID_DECKS = new Set<string>(['due', 'wrong', 'favorites', 'sprint'])
+const VALID_DECKS = new Set<string>(['due', 'wrong', 'favorites', 'sprint', 'lingua'])
 
 function isLanguageId(s: string | undefined): s is LanguageId {
   return s !== undefined && VALID_LANGS.has(s)
@@ -60,7 +60,11 @@ export function parseHash(hash: string): AppRoute {
   if (second === 'practice') {
     const third = segments[2]
     if (third === 'deck' && isDeckKind(segments[3])) {
-      return { kind: 'practice-deck', lang, deckKind: segments[3] }
+      const params = new URLSearchParams(queryPart)
+      const payload = params.get('payload') ?? undefined
+      return payload
+        ? { kind: 'practice-deck', lang, deckKind: segments[3], payload }
+        : { kind: 'practice-deck', lang, deckKind: segments[3] }
     }
     const levelNum = Number(third)
     if (Number.isInteger(levelNum) && levelNum >= 1) {
