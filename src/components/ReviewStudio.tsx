@@ -4,6 +4,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Download,
   HelpCircle,
   Keyboard,
   Layers,
@@ -15,9 +16,11 @@ import {
   Volume2,
   X,
 } from 'lucide-react'
+import { exportAnkiCsv, type AnkiExportScope } from '../core/ankiExport'
 import type { DeckKind } from '../core/router'
 import { isSpeechSupported, speakText } from '../core/speech'
-import type { LanguagePlugin, Lexeme } from '../core/types'
+import { formatSrsInterval, previewSrsIntervals } from '../core/srs'
+import type { LanguagePlugin, Lexeme, SrsAlgorithm, SrsQuality, WordSrsRecord } from '../core/types'
 import { shuffle } from '../core/utils'
 import { useAppStore } from '../state/appStore'
 import { Badge } from './ui/badge'
@@ -82,16 +85,20 @@ interface FlashcardSessionProps {
   plugin: LanguagePlugin
   initialWords: Lexeme[]
   favoriteSet: Set<string>
+  srsMap: Record<string, WordSrsRecord>
+  srsAlgorithm: SrsAlgorithm
   speechAvailable: boolean
   speechRate: number
   onToggleFavorite: (wordId: string) => void
-  onRate: (wordId: string, quality: 'again' | 'good') => void
+  onRate: (wordId: string, quality: SrsQuality) => void
 }
 
 function FlashcardSession({
   plugin,
   initialWords,
   favoriteSet,
+  srsMap,
+  srsAlgorithm,
   speechAvailable,
   speechRate,
   onToggleFavorite,
@@ -105,32 +112,41 @@ function FlashcardSession({
   const [order, setOrder] = useState<Lexeme[]>(() => initialWords)
   const [index, setIndex] = useState(0)
   const [flipped, setFlipped] = useState(false)
+  const [nowTs, setNowTs] = useState(() => Date.now())
 
   const current = order[index] ?? null
 
   const prev = useCallback(() => {
     if (order.length === 0) return
     setFlipped(false)
+    setNowTs(Date.now())
     setIndex((i) => (i - 1 + order.length) % order.length)
   }, [order.length])
 
   const next = useCallback(() => {
     if (order.length === 0) return
     setFlipped(false)
+    setNowTs(Date.now())
     setIndex((i) => (i + 1) % order.length)
   }, [order.length])
 
   const rate = useCallback(
-    (quality: 'again' | 'good') => {
+    (quality: SrsQuality) => {
       if (!current) return
       onRate(current.id, quality)
       setFlipped(false)
+      setNowTs(Date.now())
       if (order.length > 1) {
         setIndex((i) => (i + 1) % order.length)
       }
     },
     [current, onRate, order.length],
   )
+
+  const nextIntervals = useMemo(() => {
+    if (!current) return null
+    return previewSrsIntervals(srsMap[current.id], nowTs, srsAlgorithm)
+  }, [current, srsMap, nowTs, srsAlgorithm])
 
   useEffect(() => {
     if (!current) return
@@ -151,11 +167,23 @@ function FlashcardSession({
       } else if (e.key === 'ArrowRight') {
         e.preventDefault()
         next()
+      } else if (e.key === '1') {
+        e.preventDefault()
+        rate('again')
+      } else if (e.key === '2') {
+        e.preventDefault()
+        rate('hard')
+      } else if (e.key === '3') {
+        e.preventDefault()
+        rate('good')
+      } else if (e.key === '4') {
+        e.preventDefault()
+        rate('easy')
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [current, prev, next])
+  }, [current, prev, next, rate])
 
   if (!current) {
     return (
@@ -296,36 +324,70 @@ function FlashcardSession({
         </button>
       </div>
 
-      <div className="mx-auto flex max-w-xl flex-wrap items-center justify-between gap-3">
-        <Button type="button" variant="outline" size="sm" onClick={prev}>
-          <ChevronLeft className="h-4 w-4" />
-          上一張
-        </Button>
-
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => rate('again')}
-            className="border-danger/35 text-danger hover:bg-danger-soft"
-          >
-            <X className="h-4 w-4" />
-            還要再看
-          </Button>
-          <Button
-            type="button"
-            onClick={() => rate('good')}
-            className="bg-teal text-white hover:bg-teal/90"
-          >
-            <Check className="h-4 w-4" />
-            記住了
-          </Button>
+      <div className="mx-auto max-w-xl space-y-3">
+        <div className="grid grid-cols-4 gap-2">
+          {(
+            [
+              {
+                q: 'again' as const,
+                label: '重來',
+                keyHint: '1',
+                cls: 'border-danger/35 text-danger hover:bg-danger-soft',
+              },
+              {
+                q: 'hard' as const,
+                label: '困難',
+                keyHint: '2',
+                cls: 'border-amber/40 text-amber hover:bg-amber-soft',
+              },
+              {
+                q: 'good' as const,
+                label: '記得',
+                keyHint: '3',
+                cls: 'border-teal/40 text-teal hover:bg-teal-soft',
+              },
+              {
+                q: 'easy' as const,
+                label: '簡單',
+                keyHint: '4',
+                cls: 'border-brand/40 text-brand hover:bg-brand-soft',
+              },
+            ]
+          ).map((btn) => (
+            <button
+              key={btn.q}
+              type="button"
+              onClick={() => rate(btn.q)}
+              className={cn(
+                'flex flex-col items-center justify-center rounded-xl border bg-surface px-2 py-2 text-center transition-colors cursor-pointer',
+                btn.cls,
+              )}
+            >
+              <span className="text-xs font-semibold">
+                {btn.label} <span className="font-mono opacity-70">({btn.keyHint})</span>
+              </span>
+              {nextIntervals && (
+                <span className="mt-0.5 font-mono text-[10px] opacity-80">
+                  {formatSrsInterval(nextIntervals[btn.q])}
+                </span>
+              )}
+            </button>
+          ))}
         </div>
 
-        <Button type="button" variant="outline" size="sm" onClick={next}>
-          下一張
-          <ChevronRight className="h-4 w-4" />
-        </Button>
+        <div className="flex items-center justify-between gap-3">
+          <Button type="button" variant="outline" size="sm" onClick={prev}>
+            <ChevronLeft className="h-4 w-4" />
+            上一張
+          </Button>
+          <span className="font-mono text-[11px] text-muted-foreground">
+            排程：{srsAlgorithm === 'fsrs' ? 'FSRS-6' : 'SM-2'}
+          </span>
+          <Button type="button" variant="outline" size="sm" onClick={next}>
+            下一張
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
     </Card>
   )
@@ -545,9 +607,12 @@ function QuizSession({
 }
 
 export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStudioProps) {
-  const { getProgress, getDueIds, toggleFavorite, reviewWordSrs, preferences } = useAppStore()
+  const { getProgress, getDueIds, toggleFavorite, reviewWordSrs, preferences, customDeconstructions } =
+    useAppStore()
   const progress = getProgress(plugin.id)
+  const srsAlgorithm: SrsAlgorithm = preferences.srsAlgorithm ?? 'fsrs'
   const speechAvailable = isSpeechSupported()
+  const [exportNotice, setExportNotice] = useState<string | null>(null)
 
   const wordById = useMemo(() => {
     const map = new Map<string, Lexeme>()
@@ -640,10 +705,34 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
   const sessionKey = `${plugin.id}:${deckSource}:${deckSource === 'lesson' ? selectedLesson : 'all'}`
 
   const handleRate = useCallback(
-    (wordId: string, quality: 'again' | 'good') => {
+    (wordId: string, quality: SrsQuality) => {
       reviewWordSrs(plugin.id, wordId, quality)
     },
     [plugin.id, reviewWordSrs],
+  )
+
+  const handleExportAnki = useCallback(
+    (scope: AnkiExportScope) => {
+      const res = exportAnkiCsv(plugin, progress, {
+        scope,
+        deconstructions: customDeconstructions,
+      })
+      if (res.count === 0) {
+        setExportNotice('目前範圍尚無可匯出的詞條。')
+        return
+      }
+      const blob = new Blob([res.csv], { type: 'text/csv;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = res.filename
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+      setExportNotice(`已匯出 ${res.count} 筆詞條至 ${res.filename}（UTF-8 CSV，可直接匯入 Anki）`)
+    },
+    [plugin, progress, customDeconstructions],
   )
 
   const handleToggleFav = useCallback(
@@ -970,6 +1059,8 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
           plugin={plugin}
           initialWords={sourceWords}
           favoriteSet={favoriteSet}
+          srsMap={progress.srs}
+          srsAlgorithm={srsAlgorithm}
           speechAvailable={speechAvailable}
           speechRate={preferences.speechRate}
           onToggleFavorite={handleToggleFav}
@@ -1020,13 +1111,40 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
               })}
             </div>
 
-            {(wbFilter === 'favorites' || wbFilter === 'wrong') && wordbookList.length > 0 && (
-              <Button type="button" size="sm" onClick={() => onStartDeck(wbFilter)}>
-                <Keyboard className="h-3.5 w-3.5" />
-                打字練習此清單（{wordbookList.length}）
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => handleExportAnki(wbFilter)}
+                disabled={wordbookList.length === 0}
+              >
+                <Download className="h-3.5 w-3.5" />
+                匯出此分類 Anki CSV
               </Button>
-            )}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => handleExportAnki('all-active')}
+              >
+                <Download className="h-3.5 w-3.5" />
+                匯出全已學 Anki
+              </Button>
+              {(wbFilter === 'favorites' || wbFilter === 'wrong') && wordbookList.length > 0 && (
+                <Button type="button" size="sm" onClick={() => onStartDeck(wbFilter)}>
+                  <Keyboard className="h-3.5 w-3.5" />
+                  打字練習此清單（{wordbookList.length}）
+                </Button>
+              )}
+            </div>
           </div>
+
+          {exportNotice && (
+            <div className="rounded-xl border border-teal/35 bg-teal-soft/50 px-3.5 py-2 text-xs text-teal">
+              {exportNotice}
+            </div>
+          )}
 
           {wordbookList.length === 0 ? (
             <Card className="p-10 text-center">

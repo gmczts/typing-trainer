@@ -323,8 +323,27 @@ export interface LanguagePlugin {
 /** Compatibility alias for `LanguagePlugin`. */
 export type LanguageAdapter = LanguagePlugin
 
-/** SM-2-lite review rating. */
+/** Spaced repetition review rating. */
 export type SrsQuality = 'again' | 'hard' | 'good' | 'easy'
+
+/** Supported spaced repetition scheduling algorithms. */
+export type SrsAlgorithm = 'fsrs' | 'sm2'
+
+/** Compact serialized FSRS-6 card state (stored alongside legacy SM-2 fields for lossless switching). */
+export interface FsrsCardState {
+  /** Stability in days */
+  s: number
+  /** Difficulty (1..10) */
+  d: number
+  /** Elapsed days since previous review */
+  el: number
+  /** Scheduled days for current interval */
+  sd: number
+  /** Current learning step index */
+  ls: number
+  /** FSRS card state: 0 New, 1 Learning, 2 Review, 3 Relearning */
+  st: 0 | 1 | 2 | 3
+}
 
 /** Per-word spaced repetition scheduling record. */
 export interface WordSrsRecord {
@@ -338,6 +357,8 @@ export interface WordSrsRecord {
   lastReviewedAt?: number
   /** 0 unseen, 1 learning, 2 familiar, 3 mastered */
   mastery: 0 | 1 | 2 | 3
+  /** Optional FSRS-6 scheduling state */
+  fsrs?: FsrsCardState
 }
 
 /** Stored summary of a completed level. */
@@ -427,6 +448,8 @@ export interface AppPreferences {
   autoExpandNotes: boolean
   /** Disable shake/pop/flip animations regardless of OS setting */
   reduceMotion: boolean
+  /** Spaced repetition scheduler algorithm (default: FSRS-6) */
+  srsAlgorithm?: SrsAlgorithm
   languageOptions: Partial<Record<LanguageId, Record<string, string>>>
   /** Optional Lingua cross-app sync configuration */
   linguaSync?: LinguaSyncConfig
@@ -474,6 +497,7 @@ export function defaultPreferences(theme: Theme = 'light'): AppPreferences {
     showSecondaryPhonetics: true,
     autoExpandNotes: false,
     reduceMotion: false,
+    srsAlgorithm: 'fsrs',
     languageOptions: {},
   }
 }

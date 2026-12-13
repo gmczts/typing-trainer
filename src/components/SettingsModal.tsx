@@ -540,6 +540,40 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
 
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface-raised/50 px-3.5 py-2.5">
                   <div>
+                    <div className="text-sm font-medium">記憶排程演算法（SRS）</div>
+                    <div className="text-xs text-muted-foreground">
+                      FSRS-6 依個人遺忘曲線動態調整間隔；既有 SM-2 進度切換時自動平滑保留
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(
+                      [
+                        { value: 'fsrs' as const, label: 'FSRS-6（推薦）' },
+                        { value: 'sm2' as const, label: 'SM-2（經典）' },
+                      ]
+                    ).map((opt) => {
+                      const active = (preferences.srsAlgorithm ?? 'fsrs') === opt.value
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => updatePreferences({ srsAlgorithm: opt.value })}
+                          className={cn(
+                            'rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer',
+                            active
+                              ? 'bg-primary text-primary-foreground'
+                              : 'bg-surface text-muted-foreground hover:text-foreground border border-border',
+                          )}
+                        >
+                          {opt.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface-raised/50 px-3.5 py-2.5">
+                  <div>
                     <div className="text-sm font-medium">答對自動跳題速度</div>
                     <div className="text-xs text-muted-foreground">控制輸入正確後停留綠光回饋的時間</div>
                   </div>

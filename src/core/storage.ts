@@ -46,10 +46,28 @@ function normalizeScaffoldMode(raw: unknown): ScaffoldMode {
   return 'guided'
 }
 
+function sanitizeFsrsState(raw: unknown): WordSrsRecord['fsrs'] | undefined {
+  if (typeof raw !== 'object' || raw === null) return undefined
+  const f = raw as Record<string, unknown>
+  const s = typeof f.s === 'number' && Number.isFinite(f.s) ? Math.max(0, f.s) : null
+  const d = typeof f.d === 'number' && Number.isFinite(f.d) ? Math.min(10, Math.max(1, f.d)) : null
+  const st = f.st === 0 || f.st === 1 || f.st === 2 || f.st === 3 ? f.st : null
+  if (s === null || d === null || st === null) return undefined
+  return {
+    s,
+    d,
+    el: typeof f.el === 'number' && Number.isFinite(f.el) ? Math.max(0, f.el) : 0,
+    sd: typeof f.sd === 'number' && Number.isFinite(f.sd) ? Math.max(0, Math.floor(f.sd)) : 0,
+    ls: typeof f.ls === 'number' && Number.isFinite(f.ls) ? Math.max(0, Math.floor(f.ls)) : 0,
+    st,
+  }
+}
+
 function sanitizeSrsRecord(raw: unknown, now: number): WordSrsRecord | null {
   if (typeof raw !== 'object' || raw === null) return null
   const r = raw as Partial<WordSrsRecord>
   const mastery = r.mastery === 0 || r.mastery === 1 || r.mastery === 2 || r.mastery === 3 ? r.mastery : 1
+  const fsrs = sanitizeFsrsState(r.fsrs)
   return {
     ease: typeof r.ease === 'number' && Number.isFinite(r.ease) ? Math.max(1.3, r.ease) : 2.5,
     intervalDays: typeof r.intervalDays === 'number' && Number.isFinite(r.intervalDays) ? Math.max(0, r.intervalDays) : 0,
@@ -58,6 +76,7 @@ function sanitizeSrsRecord(raw: unknown, now: number): WordSrsRecord | null {
     dueAt: typeof r.dueAt === 'number' && Number.isFinite(r.dueAt) ? r.dueAt : now,
     lastReviewedAt: typeof r.lastReviewedAt === 'number' && Number.isFinite(r.lastReviewedAt) ? r.lastReviewedAt : undefined,
     mastery,
+    ...(fsrs ? { fsrs } : {}),
   }
 }
 
@@ -168,6 +187,9 @@ function sanitizePreferences(raw: unknown, fallbackTheme: Theme): AppPreferences
     base.headwordScale = p.headwordScale
   }
   base.showExamples = typeof p.showExamples === 'boolean' ? p.showExamples : true
+  if (p.srsAlgorithm === 'fsrs' || p.srsAlgorithm === 'sm2') {
+    base.srsAlgorithm = p.srsAlgorithm
+  }
   base.showSecondaryPhonetics =
     typeof p.showSecondaryPhonetics === 'boolean' ? p.showSecondaryPhonetics : true
   base.autoExpandNotes = typeof p.autoExpandNotes === 'boolean' ? p.autoExpandNotes : false

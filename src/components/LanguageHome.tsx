@@ -6,6 +6,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Compass,
   Keyboard,
   Layers,
   Play,
@@ -20,6 +21,7 @@ import { useAppStore } from '../state/appStore'
 import { DeconstructionStudio } from './DeconstructionStudio'
 import { DictionaryView } from './DictionaryView'
 import { KeymapLabView } from './KeymapLabView'
+import { PlacementModal } from './PlacementModal'
 import { ReviewStudio } from './ReviewStudio'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
@@ -125,6 +127,7 @@ export function LanguageHome({
   const [selectedUnitId, setSelectedUnitId] = useState<string>(
     () => nextLevelUnit?.id ?? plugin.units[0]?.id ?? '',
   )
+  const [placementOpen, setPlacementOpen] = useState(false)
 
   const activeUnit = useMemo(
     () => plugin.units.find((u) => u.id === selectedUnitId) ?? plugin.units[0],
@@ -289,15 +292,26 @@ export function LanguageHome({
                 {dueCount > 0 ? `今日到期複習（${dueCount} 詞）` : '今日無到期複習'}
               </Button>
 
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onStartDeck('sprint')}
-                className="h-10 w-full border-amber/40 text-amber hover:bg-amber-soft hover:text-amber"
-              >
-                <Zap className="h-3.5 w-3.5" />
-                60 秒衝刺
-              </Button>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => onStartDeck('sprint')}
+                  className="h-10 w-full border-amber/40 text-amber hover:bg-amber-soft hover:text-amber"
+                >
+                  <Zap className="h-3.5 w-3.5" />
+                  60 秒衝刺
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setPlacementOpen(true)}
+                  className="h-10 w-full"
+                >
+                  <Compass className="h-3.5 w-3.5" />
+                  快速定級
+                </Button>
+              </div>
             </div>
 
             {/* Compact Stats */}
@@ -555,6 +569,18 @@ export function LanguageHome({
 
       {/* Tab 5: Keymap & Phonology Lab */}
       {activeTab === 'lab' && <KeymapLabView plugin={plugin} />}
+
+      <PlacementModal
+        open={placementOpen}
+        plugin={plugin}
+        onOpenChange={setPlacementOpen}
+        onStartRecommended={(level, unitId) => {
+          if (unitId && plugin.units.some((u) => u.id === unitId)) {
+            setSelectedUnitId(unitId)
+          }
+          onStartLevel(level)
+        }}
+      />
     </main>
   )
 }

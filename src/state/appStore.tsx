@@ -314,7 +314,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     (lang: LanguageId, wordId: string, quality: SrsQuality, now = Date.now()) => {
       updateState((prev) => {
         const cur = prev.progress[lang] ?? emptyProgress()
-        const updatedRecord = reviewSrsRecord(cur.srs[wordId], quality, now)
+        const algo = prev.preferences.srsAlgorithm ?? 'fsrs'
+        const updatedRecord = reviewSrsRecord(cur.srs[wordId], quality, now, algo)
         return {
           ...prev,
           progress: {
@@ -343,7 +344,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       const isoNow = new Date(now).toISOString()
       updateState((prev) => {
         const cur = prev.progress[lang] ?? emptyProgress()
-        const updatedRecord = reviewSrsRecord(cur.srs[wordId], quality, now)
+        const algo = prev.preferences.srsAlgorithm ?? 'fsrs'
+        const updatedRecord = reviewSrsRecord(cur.srs[wordId], quality, now, algo)
         const nextWrongWords = { ...cur.wrongWords }
         if (hadMistake || quality === 'again') {
           nextWrongWords[wordId] = (nextWrongWords[wordId] ?? 0) + 1
@@ -419,7 +421,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         if (q === null) {
           delete nextSrs[wordId]
         } else {
-          const rec = reviewSrsRecord(cur.srs[wordId], q)
+          const algo = prev.preferences.srsAlgorithm ?? 'fsrs'
+          const rec = reviewSrsRecord(cur.srs[wordId], q, Date.now(), algo)
           nextSrs[wordId] = { ...rec, mastery: level }
         }
         return {
@@ -454,9 +457,10 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
 
         const nextSrs = { ...cur.srs }
         const nextMastery = { ...cur.mastery }
+        const algo = prev.preferences.srsAlgorithm ?? 'fsrs'
         for (const id of payload.wordIds) {
           const quality: SrsQuality = wrongSet.has(id) ? 'again' : 'good'
-          const updated = reviewSrsRecord(nextSrs[id], quality, now)
+          const updated = reviewSrsRecord(nextSrs[id], quality, now, algo)
           nextSrs[id] = updated
           nextMastery[id] = updated.mastery
         }
