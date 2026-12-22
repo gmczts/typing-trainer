@@ -1,10 +1,10 @@
 /**
- * Cantonese plugin — SGPB double-pinyin (rime-sg1pb3).
+ * Cantonese plugin — supports two selectable double-pinyin schemes:
+ * 1. `lichen` (default): LichenIME Zero-Conflict Cantonese Double Jyutping (`yue_double_jyutping`),
+ *    strictly 2 keys per syllable (gw→Q · kw→R · ng→V · zero-initial→O) with optional 1–6 tones.
+ * 2. `sgpb`: Legacy SGPB double-pinyin (rime-sg1pb3) with optional 1–9 tones (entering tones 7/8/9).
  *
- * Data: src/data/cantonese-words.json (6,000 items, verbatim copy).
- * Row fields: w, jy (toned Jyutping), py (Mandarin pinyin), sg (toneless
- * SGPB code), sgt (toned SGPB code, 1-6 + entering tones 7/8/9),
- * bd (key breakdown, e.g. "V+O" or "G+A Z+B"), en, ex, exjy, exen, f.
+ * Data: src/data/cantonese-words.json (6,000 items, verbatim copy; IDs `cantonese:0..5999` preserved).
  */
 import sgpbKeymapUrl from '../../assets/sgpb-keymap.png'
 import raw from '../../data/cantonese-words.json'
@@ -22,6 +22,14 @@ import {
   type LinguisticNote,
   type TypingSegment,
 } from '../../core/types'
+import {
+  buildLichenCantoneseKeyCards,
+  buildLichenCantoneseKeyboardProfile,
+  buildLichenCantoneseKeymapGroups,
+  encodeWordLichenCantonese,
+  type CantoneseInputScheme,
+  type LichenCantoneseExampleSource,
+} from './lichenDouble'
 
 export interface CantoneseRow {
   w: string
@@ -87,10 +95,10 @@ function unitIdForLevel(level: number): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* Lexeme construction                                                 */
+/* Precomputed per-scheme typing targets (LichenIME & SGPB)            */
 /* ------------------------------------------------------------------ */
 
-function buildSegments(w: string, bd: string): TypingSegment[] {
+function buildSgpbSegments(w: string, bd: string): TypingSegment[] {
   const chars = [...w]
   const tokens = bd.trim().split(/\s+/).filter(Boolean)
   return tokens.map((tok, i) => {
@@ -106,32 +114,52 @@ function buildSegments(w: string, bd: string): TypingSegment[] {
   })
 }
 
-const ENTERING_TONE_LABELS: Record<string, string> = {
-  '7': '7 陰入（對應粵拼 1 聲 -p/-t/-k）',
-  '8': '8 中入（對應粵拼 3 聲 -p/-t/-k）',
-  '9': '9 陽入（對應粵拼 6 聲 -p/-t/-k）',
+const lichenTypingByIndex: Lexeme['typing'][] = rows.map((row) =>
+  encodeWordLichenCantonese(row.w, row.jy),
+)
+
+const sgpbTypingByIndex: Lexeme['typing'][] = rows.map((row) => ({
+  canonical: row.sg,
+  displayAnswer: row.sg,
+  strictAnswer: row.sgt,
+  breakdown: row.bd,
+  segments: buildSgpbSegments(row.w, row.bd),
+}))
+
+function activeSchemeOf(options?: Record<string, string>): CantoneseInputScheme {
+  return options?.inputScheme === 'sgpb' ? 'sgpb' : 'lichen'
 }
 
-function buildLinguisticNote(row: CantoneseRow): LinguisticNote | undefined {
-  const isSingleKeyShortcut = row.sg.length === 1 && [...row.w].length === 1
+export function resolveCantoneseTyping(
+  word: Lexeme,
+  options?: Record<string, string>,
+): Lexeme['typing'] {
+  if (activeSchemeOf(options) === 'sgpb') {
+    return sgpbTypingByIndex[word.index] ?? word.typing
+  }
+  return lichenTypingByIndex[word.index] ?? word.typing
+}
+
+const ENTERING_TONE_LABELS: Record<string, string> = {
+  '7': '7 陰入（粵拼 1 聲 -p/-t/-k）',
+  '8': '8 中入（粵拼 3 聲 -p/-t/-k）',
+  '9': '9 陽入（粵拼 6 聲 -p/-t/-k）',
+}
+
+function buildLinguisticNote(
+  row: CantoneseRow,
+  lichenTyping: Lexeme['typing'],
+): LinguisticNote | undefined {
+  const syls = row.jy.trim().split(/\s+/).filter(Boolean)
+  const hasZeroInitOrNasal = syls.some((s) => /^(m|ng|[aeiouy])[1-6]?$/i.test(s))
   const enteringDigits = [...new Set(row.sgt.match(/[789]/g) ?? [])]
 
-  if (isSingleKeyShortcut && enteringDigits.length > 0) {
-    const toneDesc = enteringDigits.map((d) => ENTERING_TONE_LABELS[d]).join('、')
-    return {
-      kind: 'tone',
-      badge: '單鍵簡碼 · 入聲',
-      title: `${row.w} → ${row.sg.toUpperCase()}（帶調 ${row.sgt}）`,
-      body: `「${row.w}」（${row.jy}）為單鍵簡碼字，無需聲母鍵，直接按 ${row.sg.toUpperCase()} 即可；帶調模式須使用入聲數字 ${toneDesc}。`,
-    }
-  }
-
-  if (isSingleKeyShortcut) {
+  if (hasZeroInitOrNasal && [...row.w].length === 1) {
     return {
       kind: 'usage',
-      badge: '單鍵簡碼',
-      title: `${row.w} → ${row.sg.toUpperCase()}（帶調 ${row.sgt}）`,
-      body: `「${row.w}」（${row.jy}）屬零聲母或自成音節的單鍵簡碼字，在 SGPB 雙拼中只需按單鍵 ${row.sg.toUpperCase()}。`,
+      badge: '零聲母 O 引導',
+      title: `${row.w}（${row.jy}）→ ${lichenTyping.breakdown ?? lichenTyping.canonical.toUpperCase()}`,
+      body: `LichenIME 粵語雙拼中，零聲母與獨立鼻音字一律以 O 引導（如唔 om、五 ov、愛 ol、安 oh），維持每字固定兩鍵零衝突。`,
     }
   }
 
@@ -139,9 +167,9 @@ function buildLinguisticNote(row: CantoneseRow): LinguisticNote | undefined {
     const toneDesc = enteringDigits.map((d) => ENTERING_TONE_LABELS[d]).join('；')
     return {
       kind: 'tone',
-      badge: `入聲 ${enteringDigits.join('/')}`,
-      title: `九聲帶調：${row.sgt}`,
-      body: `SGPB 九聲模式以 7／8／9 區分入聲塞音韻尾（-p／-t／-k）：${toneDesc}。`,
+      badge: `入聲韻尾`,
+      title: `LichenIME：${lichenTyping.strictAnswer}｜SGPB 九聲：${row.sgt}`,
+      body: `本詞含入聲塞音韻尾（-p／-t／-k）：LichenIME 粵雙直接沿用粵拼 1／3／6 聲；若切換至 SGPB 九聲模式則使用 ${toneDesc}。`,
     }
   }
 
@@ -151,6 +179,7 @@ function buildLinguisticNote(row: CantoneseRow): LinguisticNote | undefined {
 function toLexeme(row: CantoneseRow, index: number): Lexeme {
   const level = Math.floor(index / WORDS_PER_LEVEL) + 1
   const positionInLevel = (index % WORDS_PER_LEVEL) + 1
+  const lichenTyping = lichenTypingByIndex[index]
   return {
     id: `cantonese:${index}`,
     index,
@@ -177,15 +206,20 @@ function toLexeme(row: CantoneseRow, index: number): Lexeme {
           translation: row.exen ?? undefined,
         }
       : undefined,
-    linguisticNote: buildLinguisticNote(row),
-    typing: {
-      canonical: row.sg,
-      displayAnswer: row.sg,
-      strictAnswer: row.sgt,
-      breakdown: row.bd,
-      segments: buildSegments(row.w, row.bd),
-    },
-    searchText: [row.w, row.jy, row.py, row.sg, row.sgt, row.en, row.ex ?? '', row.exjy ?? '']
+    linguisticNote: buildLinguisticNote(row, lichenTyping),
+    typing: lichenTyping,
+    searchText: [
+      row.w,
+      row.jy,
+      row.py,
+      lichenTyping.canonical,
+      lichenTyping.strictAnswer ?? '',
+      row.sg,
+      row.sgt,
+      row.en,
+      row.ex ?? '',
+      row.exjy ?? '',
+    ]
       .join(' ')
       .toLowerCase(),
   }
@@ -194,7 +228,7 @@ function toLexeme(row: CantoneseRow, index: number): Lexeme {
 const words: Lexeme[] = rows.map(toLexeme)
 
 /* ------------------------------------------------------------------ */
-/* Live evaluation & matching (toneless + 9-tone 1–9)                  */
+/* Live evaluation & matching (toneless + toned across both schemes)   */
 /* ------------------------------------------------------------------ */
 
 function commonPrefixLength(a: string, b: string): number {
@@ -210,9 +244,10 @@ export function cantoneseEvaluate(
   options?: Record<string, string>,
 ): EvaluationResult {
   const toneMode = options?.toneMode ?? 'toneless'
+  const activeTyping = resolveCantoneseTyping(word, options)
   const v = input.trim().toLowerCase().replace(/\s+/g, '')
-  const canonical = word.typing.canonical
-  const strict = word.typing.strictAnswer ?? canonical
+  const canonical = activeTyping.canonical
+  const strict = activeTyping.strictAnswer ?? canonical
 
   if (toneMode === 'toned') {
     if (v.length === 0) {
@@ -247,7 +282,7 @@ export function cantoneseEvaluate(
     }
   }
 
-  // Toneless mode: accept canonical (sg) as primary target, and also allow exact/prefix toned sgt (1–9)
+  // Toneless mode: accept canonical as primary target, and also allow exact/prefix toned strictAnswer
   if (v.length === 0) {
     return {
       status: 'prefix',
@@ -289,7 +324,6 @@ export function cantoneseEvaluate(
     }
   }
 
-  // Also check if user typed toned digits mixed into a full word matching sgt
   const stripped = v.replace(/[1-9]/g, '')
   if (stripped !== v && stripped === canonical && v === strict) {
     return {
@@ -317,16 +351,16 @@ export function cantoneseMatches(
 }
 
 /* ------------------------------------------------------------------ */
-/* Keymap & Keyboard Profile — derived from the dataset                */
+/* Keymaps, Keyboard Profiles & 26-Key Flashcards (LichenIME + SGPB)   */
 /* ------------------------------------------------------------------ */
 
-const INITIALS: [string, string][] = [
+const SGPB_INITIALS: [string, string][] = [
   ['b', 'b'], ['c', 'c'], ['d', 'd'], ['f', 'f'], ['g', 'g'], ['h', 'h'],
   ['j', 'j'], ['k', 'k'], ['l', 'l'], ['m', 'm'], ['n', 'n'], ['p', 'p'],
   ['r', 'gw'], ['s', 's'], ['t', 't'], ['u', 'kw'], ['v', 'ng'], ['w', 'w'], ['z', 'z'],
 ]
 
-const FINAL_GROUPS: { title: string; subtitle: string; finals: [string, string][] }[] = [
+const SGPB_FINAL_GROUPS: { title: string; subtitle: string; finals: [string, string][] }[] = [
   {
     title: '韻母 · a 韻',
     subtitle: 'aa / aai / aau / an / aan / aam / aak',
@@ -366,40 +400,40 @@ const FINAL_GROUPS: { title: string; subtitle: string; finals: [string, string][
   },
 ]
 
-const initialMap = new Map(INITIALS)
-const finalMap = new Map<string, string>()
-for (const g of FINAL_GROUPS) {
-  for (const [k, s] of g.finals) finalMap.set(k, s)
+const sgpbInitialMap = new Map(SGPB_INITIALS)
+const sgpbFinalMap = new Map<string, string>()
+for (const g of SGPB_FINAL_GROUPS) {
+  for (const [k, s] of g.finals) sgpbFinalMap.set(k, s)
 }
 
-const keyboardCaps: Record<string, KeyboardKeyCap> = {}
+const sgpbKeyboardCaps: Record<string, KeyboardKeyCap> = {}
 for (const key of 'abcdefghijklmnopqrstuvwxyz') {
-  keyboardCaps[key] = {
-    top: initialMap.get(key),
-    bottom: finalMap.get(key),
+  sgpbKeyboardCaps[key] = {
+    top: sgpbInitialMap.get(key),
+    bottom: sgpbFinalMap.get(key),
   }
 }
 
-const keyboardProfile: KeyboardProfile = {
+const sgpbKeyboardProfile: KeyboardProfile = {
   kind: 'qwerty-dual',
-  caps: keyboardCaps,
+  caps: sgpbKeyboardCaps,
   referenceImageUrl: sgpbKeymapUrl,
   referenceImageAlt: 'SGPB 粵語雙拼完整鍵位圖',
-  legend: '鍵帽上行＝聲母（gw→R · kw→U · ng→V）｜下行＝韻母家族',
+  legend: 'SGPB 雙拼 · 上行聲母（gw→R · kw→U · ng→V）｜下行韻母家族',
 }
 
-const keymapGroups: KeymapGroup[] = [
+const sgpbKeymapGroups: KeymapGroup[] = [
   {
-    title: '聲母',
+    title: '聲母（SGPB）',
     subtitle: '鍵位即聲母本身，例外：gw → R，kw → U，ng → V（零聲母與單鍵簡碼無需按聲母鍵）',
-    keys: INITIALS.map(([key, sound]) => ({
+    keys: SGPB_INITIALS.map(([key, sound]) => ({
       key,
       label: sound,
       sounds: [sound],
       note: '聲母',
     })),
   },
-  ...FINAL_GROUPS.map((g) => ({
+  ...SGPB_FINAL_GROUPS.map((g) => ({
     title: g.title,
     subtitle: g.subtitle,
     keys: g.finals.map(([key, sound]) => ({
@@ -411,18 +445,14 @@ const keymapGroups: KeymapGroup[] = [
   })),
 ]
 
-/* ------------------------------------------------------------------ */
-/* Key-memory cards: initial + final + single-key shortcut examples    */
-/* ------------------------------------------------------------------ */
-
-function buildKeyCards(): KeyCard[] {
+function buildSgpbKeyCards(): KeyCard[] {
   const singleChar = rows.filter((r) => [...r.w].length === 1)
   const shortcutCount = singleChar.filter((r) => r.sg.length === 1).length
 
   return 'abcdefghijklmnopqrstuvwxyz'.split('').map((key) => {
     const upper = key.toUpperCase()
-    const initSound = initialMap.get(key)
-    const finSound = finalMap.get(key)
+    const initSound = sgpbInitialMap.get(key)
+    const finSound = sgpbFinalMap.get(key)
 
     const roles: string[] = []
     if (initSound) roles.push(`聲母 ${initSound}`)
@@ -471,18 +501,61 @@ function buildKeyCards(): KeyCard[] {
   })
 }
 
+const lichenSingleCharExamples: LichenCantoneseExampleSource[] = rows
+  .map((r, idx) => ({
+    w: r.w,
+    jy: r.jy,
+    code: lichenTypingByIndex[idx].canonical,
+    breakdown: lichenTypingByIndex[idx].breakdown ?? '',
+  }))
+  .filter((r) => [...r.w].length === 1)
+
+const lichenKeyboardProfile: KeyboardProfile = buildLichenCantoneseKeyboardProfile()
+const lichenKeymapGroups: KeymapGroup[] = buildLichenCantoneseKeymapGroups()
+const lichenKeyCards: KeyCard[] = buildLichenCantoneseKeyCards(lichenSingleCharExamples)
+const sgpbKeyCards: KeyCard[] = buildSgpbKeyCards()
+
+function resolveCantoneseKeyboardProfile(options?: Record<string, string>): KeyboardProfile {
+  return activeSchemeOf(options) === 'sgpb' ? sgpbKeyboardProfile : lichenKeyboardProfile
+}
+
+function resolveCantoneseKeymapGroups(options?: Record<string, string>): KeymapGroup[] {
+  return activeSchemeOf(options) === 'sgpb' ? sgpbKeymapGroups : lichenKeymapGroups
+}
+
+function resolveCantoneseKeyCards(options?: Record<string, string>): KeyCard[] {
+  return activeSchemeOf(options) === 'sgpb' ? sgpbKeyCards : lichenKeyCards
+}
+
 /* ------------------------------------------------------------------ */
 /* Practice options & plugin export                                    */
 /* ------------------------------------------------------------------ */
 
 const options: LanguageOptionDef[] = [
   {
+    id: 'inputScheme',
+    label: '雙拼方案',
+    defaultValue: 'lichen',
+    choices: [
+      {
+        value: 'lichen',
+        label: 'LichenIME 粵語雙拼',
+        description: '每字兩鍵零衝突（gw→Q · kw→R · ng→V · 零聲母→O）',
+      },
+      {
+        value: 'sgpb',
+        label: 'SGPB 雙拼',
+        description: 'rime-sg1pb3 方案（gw→R · kw→U · ng→V · 含九聲入聲 7–9）',
+      },
+    ],
+  },
+  {
     id: 'toneMode',
     label: '聲調模式',
     defaultValue: 'toneless',
     choices: [
       { value: 'toneless', label: '無調', description: '僅輸入聲母與韻母鍵位' },
-      { value: 'toned', label: '帶調 1–9', description: '每字後補上聲調數字 1–6，入聲用 7–9' },
+      { value: 'toned', label: '帶調', description: 'LichenIME 補 1–6 粵拼聲調；SGPB 補 1–9（含入聲 7–9）' },
     ],
   },
 ]
@@ -491,8 +564,8 @@ export const cantoneseAdapter: LanguagePlugin = {
   id: 'cantonese',
   name: '粵語',
   nativeEmblem: '粵',
-  englishName: 'Cantonese · SGPB 雙拼',
-  tagline: '6,000 個常用詞 · SGPB 雙拼 · 粵拼九聲',
+  englishName: 'Cantonese · LichenIME 粵語雙拼',
+  tagline: '6,000 個常用詞 · LichenIME 粵語雙拼／SGPB · 粵拼聲調',
   color: '#c9381f',
   speechLang: 'zh-HK',
   isStub: false,
@@ -506,12 +579,16 @@ export const cantoneseAdapter: LanguagePlugin = {
     lang: 'en',
   },
   options,
-  defaultOptions: { toneMode: 'toneless' },
+  defaultOptions: { inputScheme: 'lichen', toneMode: 'toneless' },
   evaluate: cantoneseEvaluate,
   matches: cantoneseMatches,
-  keyboardProfile,
-  keymapGroups,
-  keyCards: buildKeyCards(),
+  keyboardProfile: lichenKeyboardProfile,
+  keymapGroups: lichenKeymapGroups,
+  keyCards: lichenKeyCards,
+  resolveTyping: resolveCantoneseTyping,
+  resolveKeyboardProfile: resolveCantoneseKeyboardProfile,
+  resolveKeymapGroups: resolveCantoneseKeymapGroups,
+  resolveKeyCards: resolveCantoneseKeyCards,
 }
 
 export const cantonesePlugin = cantoneseAdapter

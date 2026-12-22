@@ -17,7 +17,7 @@ export const MULTILINGUAL_DECONSTRUCTIONS: Partial<Record<LanguageId, WordDecons
       primitiveScene:
         '從空手到捲起袖子真正動手，不論是煮菜、工作還是扮演角色，把事情具體做出來，在粵語日常裡最常落到「做」字上。',
       explanation: {
-        etymology: '粵語讀陽去聲 zou6（SGPB 雙拼 Z+U），同時承接英文 make 與 do 的廣義行動核心。',
+        etymology: '粵語讀陽去聲 zou6（LichenIME 粵雙 Z+B · SGPB Z+U），同時承接英文 make 與 do 的廣義行動核心。',
         contrast: {
           refWord: '搞',
           lead: '「做」著重親手執行與產出，「搞」偏向張羅、處理或把麻煩擺平。',
@@ -48,7 +48,7 @@ export const MULTILINGUAL_DECONSTRUCTIONS: Partial<Record<LanguageId, WordDecons
       primitiveScene:
         '別人還沒說出口，你腦袋裡已經亮著那顆紅點——這件事早就裝在裡面、心裡有底，這就是粵語裡俐落的一聲「知」。',
       explanation: {
-        etymology: '粵語讀陰平聲 zi1（SGPB 雙拼 Z+I），口語單用「知」比書面「知道」更自然道地。',
+        etymology: '粵語讀陰平聲 zi1（LichenIME 粵雙 Z+I · SGPB Z+I），口語單用「知」比書面「知道」更自然道地。',
         contrast: {
           refWord: '估',
           lead: '「估」是還在猜想推敲，「知」是已經確認裝進腦袋裡。',
@@ -79,7 +79,7 @@ export const MULTILINGUAL_DECONSTRUCTIONS: Partial<Record<LanguageId, WordDecons
       primitiveScene:
         '伸手抓住袋子或物件的提把，向上一提拿到自己身邊。比普通「拿」多了一份「提在手上帶走」的真實手感，這就是粵語高頻詞「拎」。',
       explanation: {
-        etymology: '粵語讀陰平 ling1（SGPB 雙拼 L+B），日常幾乎完全取代書面的「提」與「拿取」。',
+        etymology: '粵語讀陰平 ling1（LichenIME 粵雙 L+Y · SGPB L+B），日常幾乎完全取代書面的「提」與「拿取」。',
         contrast: {
           refWord: '俾',
           lead: '「拎」是朝自己提過來，「俾」是往外遞給別人。',
@@ -110,7 +110,7 @@ export const MULTILINGUAL_DECONSTRUCTIONS: Partial<Record<LanguageId, WordDecons
       primitiveScene:
         '轉過頭把視線投向螢幕、書頁或遠處風景，粵語不用「看」，而是用極富畫面感的「睇」字囊括所有「注視、閱讀與看法」。',
       explanation: {
-        etymology: '《說文》本有「睇」字（小視、斜視），粵語保留古音讀陰上 tai2（SGPB 雙拼 T+F），成為日常最核心的視覺動詞。',
+        etymology: '《說文》本有「睇」字（小視、斜視），粵語保留古音讀陰上 tai2（LichenIME 粵雙 T+W · SGPB T+F），成為日常最核心的視覺動詞。',
         contrast: {
           refWord: '見到',
           lead: '「睇」是主動把視線放過去，「見到」是畫面真正進了眼睛。',
