@@ -4,7 +4,11 @@
  *    strictly 2 keys per syllable (gw→Q · kw→R · ng→V · zero-initial→O) with optional 1–6 tones.
  * 2. `sgpb`: Legacy SGPB double-pinyin (rime-sg1pb3) with optional 1–9 tones (entering tones 7/8/9).
  *
- * Data: src/data/cantonese-words.json (6,000 items, verbatim copy; IDs `cantonese:0..5999` preserved).
+ * Data: src/data/cantonese-words.json (10,500 items, compact columnar JSON built via
+ * scripts/build-cantonese-vocab.py; indices 0..5999 locked verbatim).
+ * Columns: w, jy (toned Jyutping), py (Mandarin pinyin), sg (toneless
+ * SGPB code), sgt (toned SGPB code, 1-6 + entering tones 7/8/9),
+ * bd (key breakdown, e.g. "V+O" or "G+A Z+B"), en, ex, exjy, exen.
  */
 import sgpbKeymapUrl from '../../assets/sgpb-keymap.png'
 import raw from '../../data/cantonese-words.json'
@@ -42,56 +46,64 @@ export interface CantoneseRow {
   ex: string | null
   exjy: string | null
   exen: string | null
-  f: number
 }
 
-const data = raw as unknown as { items: CantoneseRow[] }
-const rows = data.items
+interface CantonesePayload {
+  units: { id: string; title: string; subtitle: string; from: number; count: number }[]
+  keys: string[]
+  items: string[][]
+}
+
+const payload = raw as unknown as CantonesePayload
+const COL = {
+  w: payload.keys.indexOf('w'),
+  jy: payload.keys.indexOf('jy'),
+  py: payload.keys.indexOf('py'),
+  sg: payload.keys.indexOf('sg'),
+  sgt: payload.keys.indexOf('sgt'),
+  bd: payload.keys.indexOf('bd'),
+  en: payload.keys.indexOf('en'),
+  ex: payload.keys.indexOf('ex'),
+  exjy: payload.keys.indexOf('exjy'),
+  exen: payload.keys.indexOf('exen'),
+}
+
+const rows: CantoneseRow[] = payload.items.map((r) => ({
+  w: r[COL.w] ?? '',
+  jy: r[COL.jy] ?? '',
+  py: r[COL.py] ?? '',
+  sg: r[COL.sg] ?? '',
+  sgt: r[COL.sgt] ?? '',
+  bd: r[COL.bd] ?? '',
+  en: r[COL.en] ?? '',
+  ex: r[COL.ex] || null,
+  exjy: r[COL.exjy] || null,
+  exen: r[COL.exen] || null,
+}))
 
 /* ------------------------------------------------------------------ */
-/* Curriculum units — frequency bands across 6,000 words (600 levels)  */
+/* Curriculum units — frequency bands from columnar payload            */
 /* ------------------------------------------------------------------ */
 
-const UNITS: CurriculumUnit[] = [
-  {
-    id: 'core-500',
-    title: '核心 500',
-    subtitle: '最高頻粵語日常字詞（第 1–50 關）',
-    levelStart: 1,
-    levelEnd: 50,
-    count: Math.min(500, rows.length),
-  },
-  {
-    id: 'common-1500',
-    title: '常用 1,500',
-    subtitle: '生活口語與常見短語（第 51–150 關）',
-    levelStart: 51,
-    levelEnd: 150,
-    count: Math.max(0, Math.min(1500, rows.length) - 500),
-  },
-  {
-    id: 'intermediate-3000',
-    title: '進階 3,000',
-    subtitle: '進階詞彙與雙字複合詞（第 151–300 關）',
-    levelStart: 151,
-    levelEnd: 300,
-    count: Math.max(0, Math.min(3000, rows.length) - 1500),
-  },
-  {
-    id: 'advanced-6000',
-    title: '高階 6,000',
-    subtitle: '完整詞庫高階覆蓋（第 301–600 關）',
-    levelStart: 301,
-    levelEnd: Math.ceil(rows.length / WORDS_PER_LEVEL),
-    count: Math.max(0, rows.length - 3000),
-  },
-]
-
-function unitIdForLevel(level: number): string {
-  for (const u of UNITS) {
-    if (level >= u.levelStart && level <= u.levelEnd) return u.id
+const UNITS: CurriculumUnit[] = payload.units.map((u) => {
+  const levelStart = Math.floor(u.from / WORDS_PER_LEVEL) + 1
+  const lastIndex = Math.max(u.from, u.from + u.count - 1)
+  const levelEnd = Math.floor(lastIndex / WORDS_PER_LEVEL) + 1
+  return {
+    id: u.id,
+    title: u.title,
+    subtitle: u.subtitle,
+    levelStart,
+    levelEnd,
+    count: u.count,
   }
-  return UNITS[UNITS.length - 1]?.id ?? 'core-500'
+})
+
+function unitIdForIndex(index: number): string {
+  for (const u of payload.units) {
+    if (index >= u.from && index < u.from + u.count) return u.id
+  }
+  return payload.units[payload.units.length - 1]?.id ?? 'core-500'
 }
 
 /* ------------------------------------------------------------------ */
@@ -185,7 +197,7 @@ function toLexeme(row: CantoneseRow, index: number): Lexeme {
     index,
     level,
     positionInLevel,
-    unitId: unitIdForLevel(level),
+    unitId: unitIdForIndex(index),
     script: {
       text: row.w,
       lang: 'zh-HK',
@@ -565,7 +577,7 @@ export const cantoneseAdapter: LanguagePlugin = {
   name: '粵語',
   nativeEmblem: '粵',
   englishName: 'Cantonese · LichenIME 粵語雙拼',
-  tagline: '6,000 個常用詞 · LichenIME 粵語雙拼／SGPB · 粵拼聲調',
+  tagline: '10,500 個常用詞 · LichenIME 粵語雙拼／SGPB · 粵拼聲調',
   color: '#c9381f',
   speechLang: 'zh-HK',
   isStub: false,

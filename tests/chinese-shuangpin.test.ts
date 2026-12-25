@@ -9,7 +9,7 @@ import {
 const SCHEMES: ShuangpinSchemeId[] = ['flypy', 'zrm', 'mspy', 'sogou']
 
 describe('Chinese Shuangpin (雙拼) 4-scheme engine', () => {
-  it('encodes all 6,000 HSK words cleanly across all 4 schemes (24,000 encodings)', () => {
+  it('encodes all 10,500 HSK words cleanly across all 4 schemes (42,000 encodings)', () => {
     for (const scheme of SCHEMES) {
       const validChars = scheme === 'mspy' ? /^[a-z;]+$/ : /^[a-z]+$/
       for (const word of chineseAdapter.words) {

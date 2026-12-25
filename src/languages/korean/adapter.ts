@@ -1,11 +1,10 @@
 /**
  * Korean language plugin — KS X 5002 두벌식 (2-bulsik) Hangul typing.
  *
- * Data: src/data/korean-words.json (6,000 items, verbatim).
- * Row fields: w (Hangul), rom (Revised Romanization), zh (Chinese meaning
- * or null — 459 top-up words have English only), en, pos (품사),
- * ex (Korean example or null), exzh (example Chinese translation or null),
- * f (frequency position).
+ * Data: src/data/korean-words.json (10,500 items, compact columnar JSON built via
+ * scripts/build-korean-vocab.py; indices 0..5999 locked verbatim).
+ * Columns: w (Hangul), rom (Revised Romanization), zh (Chinese meaning
+ * or empty), en, pos (품사), ex (Korean example or empty), exzh (example Chinese or empty).
  */
 import raw from '../../data/korean-words.json'
 import { decomposeToKeystrokes, type HangulKeystroke } from '../../core/hangul'
@@ -31,11 +30,34 @@ export interface KoreanRow {
   pos: string
   ex: string | null
   exzh: string | null
-  f: number
 }
 
-const data = raw as unknown as { items: KoreanRow[] }
-const rows = data.items
+interface KoreanPayload {
+  units: { id: string; title: string; subtitle: string; from: number; count: number }[]
+  keys: string[]
+  items: string[][]
+}
+
+const payload = raw as unknown as KoreanPayload
+const COL = {
+  w: payload.keys.indexOf('w'),
+  rom: payload.keys.indexOf('rom'),
+  zh: payload.keys.indexOf('zh'),
+  en: payload.keys.indexOf('en'),
+  pos: payload.keys.indexOf('pos'),
+  ex: payload.keys.indexOf('ex'),
+  exzh: payload.keys.indexOf('exzh'),
+}
+
+const rows: KoreanRow[] = payload.items.map((r) => ({
+  w: r[COL.w] ?? '',
+  rom: r[COL.rom] ?? '',
+  zh: r[COL.zh] || null,
+  en: r[COL.en] ?? '',
+  pos: r[COL.pos] ?? '명',
+  ex: r[COL.ex] || null,
+  exzh: r[COL.exzh] || null,
+}))
 
 /* -------------------------------------------------------------------------- */
 /* Part-of-speech translation (all 21 raw POS tags in korean-words.json)      */
@@ -70,41 +92,28 @@ function translatePos(rawPos: string): string {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Curriculum units (frequency bands)                                         */
+/* Curriculum units (frequency & TOPIK bands from columnar payload)           */
 /* -------------------------------------------------------------------------- */
 
-const BAND_DEFS = [
-  { id: 'core-500', title: '核心 500', subtitle: '最高頻基礎核心詞彙', levelStart: 1, levelEnd: 50 },
-  { id: 'common-1500', title: '常用 1,500', subtitle: '日常會話與閱讀高頻詞', levelStart: 51, levelEnd: 150 },
-  { id: 'intermediate-3000', title: '進階 3,000', subtitle: '中級主題與書面語詞彙', levelStart: 151, levelEnd: 300 },
-  { id: 'advanced-6000', title: '高階 6,000', subtitle: '進階閱讀與精準表達詞彙', levelStart: 301, levelEnd: 600 },
-] as const
-
-function unitIdForLevel(level: number): string {
-  for (const band of BAND_DEFS) {
-    if (level >= band.levelStart && level <= band.levelEnd) return band.id
+const units: CurriculumUnit[] = payload.units.map((u) => {
+  const levelStart = Math.floor(u.from / WORDS_PER_LEVEL) + 1
+  const lastIndex = Math.max(u.from, u.from + u.count - 1)
+  const levelEnd = Math.floor(lastIndex / WORDS_PER_LEVEL) + 1
+  return {
+    id: u.id,
+    title: u.title,
+    subtitle: u.subtitle,
+    levelStart,
+    levelEnd,
+    count: u.count,
   }
-  return BAND_DEFS[BAND_DEFS.length - 1].id
-}
+})
 
-function buildUnits(totalWords: number): CurriculumUnit[] {
-  const maxLevel = Math.ceil(totalWords / WORDS_PER_LEVEL)
-  const units: CurriculumUnit[] = []
-  for (const band of BAND_DEFS) {
-    if (band.levelStart > maxLevel) break
-    const levelEnd = Math.min(band.levelEnd, maxLevel)
-    const startIdx = (band.levelStart - 1) * WORDS_PER_LEVEL
-    const endIdx = Math.min(levelEnd * WORDS_PER_LEVEL, totalWords)
-    units.push({
-      id: band.id,
-      title: band.title,
-      subtitle: band.subtitle,
-      levelStart: band.levelStart,
-      levelEnd,
-      count: Math.max(0, endIdx - startIdx),
-    })
+function unitIdForIndex(index: number): string {
+  for (const u of payload.units) {
+    if (index >= u.from && index < u.from + u.count) return u.id
   }
-  return units
+  return payload.units[payload.units.length - 1]?.id ?? 'core-500'
 }
 
 /* -------------------------------------------------------------------------- */
@@ -152,7 +161,7 @@ function toLexeme(row: KoreanRow, index: number): Lexeme {
     index,
     level,
     positionInLevel,
-    unitId: unitIdForLevel(level),
+    unitId: unitIdForIndex(index),
     script: {
       text: row.w,
       lang: 'ko',
@@ -188,7 +197,6 @@ function toLexeme(row: KoreanRow, index: number): Lexeme {
 }
 
 const words: Lexeme[] = rows.map(toLexeme)
-const units: CurriculumUnit[] = buildUnits(rows.length)
 
 /* -------------------------------------------------------------------------- */
 /* Evaluation (keystroke-level prefix alignment & next-key hint)              */
@@ -384,7 +392,7 @@ export const koreanAdapter: LanguagePlugin = {
   name: '韓文',
   nativeEmblem: '한',
   englishName: 'Korean · 두벌식',
-  tagline: '6,000 個常用詞 · 兩套式韓文鍵盤 · 字母拆解',
+  tagline: '10,500 個常用詞 · 兩套式韓文鍵盤 · 字母拆解',
   color: '#2556b8',
   speechLang: 'ko-KR',
   isStub: false,

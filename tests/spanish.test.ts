@@ -4,10 +4,10 @@ import { META_BY_ID } from '../src/languages/meta'
 import { normalizeSpanish, spanishAdapter } from '../src/languages/spanish/adapter'
 
 describe('Spanish plugin (Acentos & Minimal Pairs)', () => {
-  it('loads all 6,000 words across 600 levels and matches meta.ts', () => {
+  it('loads all 10,500 unique words across 1,050 levels and matches meta.ts', () => {
     expect(spanishAdapter.isStub).toBe(false)
-    expect(spanishAdapter.words).toHaveLength(6000)
-    expect(levelCountFor(spanishAdapter.words.length)).toBe(600)
+    expect(spanishAdapter.words).toHaveLength(10500)
+    expect(levelCountFor(spanishAdapter.words.length)).toBe(1050)
 
     const meta = META_BY_ID.spanish
     expect(meta.name).toBe(spanishAdapter.name)
@@ -20,7 +20,23 @@ describe('Spanish plugin (Acentos & Minimal Pairs)', () => {
     expect(meta.wordCount).toBe(spanishAdapter.words.length)
 
     const unitTotal = spanishAdapter.units.reduce((sum, u) => sum + u.count, 0)
-    expect(unitTotal).toBe(6000)
+    expect(unitTotal).toBe(10500)
+
+    const seen = new Set<string>()
+    const dirtyTagRe = /\[[^\]]+\]|<[^>]+>/
+    for (let i = 0; i < spanishAdapter.words.length; i++) {
+      const w = spanishAdapter.words[i]!
+      expect(w.id).toBe(`spanish:${i}`)
+      expect(seen.has(w.script.text)).toBe(false)
+      seen.add(w.script.text)
+      expect(w.glosses.primary?.length).toBeGreaterThan(0)
+      if (i >= 6000) {
+        expect(dirtyTagRe.test(w.glosses.primary ?? '')).toBe(false)
+      }
+      expect(spanishAdapter.matches(w.script.text, w, { accentMode: 'strict' })).toBe(true)
+    }
+    expect(spanishAdapter.words[0].script.text).toBe('de')
+    expect(spanishAdapter.words[5999].script.text).toBe('inquietante')
   })
 
   it('has accurate accentGuide for u using real ú/ü examples (NOT fácil)', () => {
@@ -33,10 +49,10 @@ describe('Spanish plugin (Acentos & Minimal Pairs)', () => {
     expect(uEntry!.note).toMatch(/ü/)
   })
 
-  it('auto-detects all 37 minimal-pair groups with linguisticNote', () => {
+  it('auto-detects all 57 expanded accent minimal-pair groups with linguisticNote', () => {
     const notedWords = spanishAdapter.words.filter((w) => w.linguisticNote?.kind === 'minimal-pair')
     const distinctNormGroups = new Set(notedWords.map((w) => normalizeSpanish(w.script.text)))
-    expect(distinctNormGroups.size).toBe(37)
+    expect(distinctNormGroups.size).toBe(57)
 
     for (const pair of [
       ['tú', 'tu'],

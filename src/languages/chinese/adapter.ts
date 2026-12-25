@@ -1,9 +1,11 @@
 /**
- * Chinese plugin — HSK 1–7 vocabulary with toneless & numbered-tone (1–4) pinyin.
+ * Chinese plugin — HSK 1–9 vocabulary with toneless & numbered-tone (1–4) pinyin
+ * plus 4 Shuangpin schemes.
  *
- * Data: src/data/chinese-words.json (6,000 items, verbatim copy).
- * Row fields: w (hanzi), py (toned pinyin), pyPlain (toneless, spaceless, ü→v),
- * pos (part of speech, optional), ko, en, lv (1–7).
+ * Data: src/data/chinese-words.json (10,500 items, compact columnar JSON built via
+ * scripts/build-chinese-vocab.py; indices 0..5999 locked verbatim).
+ * Columns: w (hanzi), py (toned pinyin), pyPlain (toneless, spaceless, ü→v),
+ * pos (part of speech, optional), ko, en, lv (1–8).
  */
 import raw from '../../data/chinese-words.json'
 import {
@@ -37,8 +39,32 @@ export interface ChineseRow {
   lv: number
 }
 
-const data = raw as unknown as { items: ChineseRow[] }
-const rows = data.items
+interface ChinesePayload {
+  units: { id: string; title: string; subtitle: string; from: number; count: number }[]
+  keys: string[]
+  items: (string | number)[][]
+}
+
+const payload = raw as unknown as ChinesePayload
+const COL = {
+  w: payload.keys.indexOf('w'),
+  py: payload.keys.indexOf('py'),
+  pyPlain: payload.keys.indexOf('pyPlain'),
+  pos: payload.keys.indexOf('pos'),
+  ko: payload.keys.indexOf('ko'),
+  en: payload.keys.indexOf('en'),
+  lv: payload.keys.indexOf('lv'),
+}
+
+const rows: ChineseRow[] = payload.items.map((r) => ({
+  w: String(r[COL.w] ?? ''),
+  py: String(r[COL.py] ?? ''),
+  pyPlain: String(r[COL.pyPlain] ?? ''),
+  pos: r[COL.pos] ? String(r[COL.pos]) : null,
+  ko: r[COL.ko] ? String(r[COL.ko]) : null,
+  en: r[COL.en] ? String(r[COL.en]) : null,
+  lv: Number(r[COL.lv] ?? 1),
+}))
 
 /* ------------------------------------------------------------------ */
 /* Tone maps & Mandarin syllable inventory for exact numbered pinyin   */
@@ -208,44 +234,35 @@ export function stripTones(s: string): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* Semantic HSK 1–7 curriculum units computed dynamically from row.lv  */
+/* Semantic HSK 1–9 curriculum units from columnar payload             */
 /* ------------------------------------------------------------------ */
 
-const HSK_SUBTITLES: Record<number, string> = {
-  1: '入門基礎詞彙（150 詞）',
-  2: '初級日常交流詞彙',
-  3: '初進階生活與學習詞彙',
-  4: '中級常用書面與口語詞彙',
-  5: '中高級閱讀與表達詞彙',
-  6: '高級語篇與抽象詞彙',
-  7: '高等進階與專業詞彙',
+const UNITS: CurriculumUnit[] = payload.units.map((u) => {
+  const levelStart = Math.floor(u.from / WORDS_PER_LEVEL) + 1
+  const lastIndex = Math.max(u.from, u.from + u.count - 1)
+  const levelEnd = Math.floor(lastIndex / WORDS_PER_LEVEL) + 1
+  return {
+    id: u.id,
+    title: u.title,
+    subtitle: u.subtitle,
+    levelStart,
+    levelEnd,
+    count: u.count,
+  }
+})
+
+function unitIdForIndex(index: number): string {
+  for (const u of payload.units) {
+    if (index >= u.from && index < u.from + u.count) return u.id
+  }
+  return payload.units[payload.units.length - 1]?.id ?? 'hsk-1'
 }
 
-function buildUnits(): CurriculumUnit[] {
-  const bounds = new Map<number, { firstIdx: number; lastIdx: number; count: number }>()
-  rows.forEach((row, idx) => {
-    const entry = bounds.get(row.lv)
-    if (!entry) {
-      bounds.set(row.lv, { firstIdx: idx, lastIdx: idx, count: 1 })
-    } else {
-      entry.lastIdx = idx
-      entry.count += 1
-    }
-  })
-
-  return [...bounds.entries()]
-    .sort((a, b) => a[0] - b[0])
-    .map(([lv, b]) => ({
-      id: `hsk-${lv}`,
-      title: `HSK ${lv}`,
-      subtitle: HSK_SUBTITLES[lv],
-      levelStart: Math.floor(b.firstIdx / WORDS_PER_LEVEL) + 1,
-      levelEnd: Math.floor(b.lastIdx / WORDS_PER_LEVEL) + 1,
-      count: b.count,
-    }))
+function levelBadgeFor(lv: number): string {
+  if (lv === 8) return 'HSK 7–9'
+  if (lv === 9) return '高頻進階'
+  return `HSK ${lv}`
 }
-
-const UNITS = buildUnits()
 
 /* ------------------------------------------------------------------ */
 /* Lexeme construction                                                 */
@@ -262,7 +279,7 @@ function toLexeme(row: ChineseRow, index: number): Lexeme {
     index,
     level,
     positionInLevel,
-    unitId: `hsk-${row.lv}`,
+    unitId: unitIdForIndex(index),
     script: {
       text: row.w,
       lang: 'zh-CN',
@@ -270,7 +287,7 @@ function toLexeme(row: ChineseRow, index: number): Lexeme {
     phonetics: {
       primary: row.py,
       primaryKind: '漢語拼音',
-      secondary: `HSK ${row.lv}`,
+      secondary: levelBadgeFor(row.lv),
       secondaryKind: '級別',
     },
     glosses: {
@@ -608,8 +625,8 @@ export const chineseAdapter: LanguagePlugin = {
   id: 'chinese',
   name: '中文',
   nativeEmblem: '拼',
-  englishName: 'Chinese · HSK 1–7',
-  tagline: '6,000 詞 · HSK 1→7 · 全拼與雙拼',
+  englishName: 'Chinese · HSK 1–9',
+  tagline: '10,500 詞 · HSK 1→9 · 全拼與雙拼',
   color: '#0f6b64',
   speechLang: 'zh-CN',
   isStub: false,

@@ -1,10 +1,10 @@
 /**
  * Spanish language plugin — relaxed or strict accent matching with automatic
- * accent minimal-pair detection across all 6,000 words.
+ * accent minimal-pair detection across all 10,500 words.
  *
- * Data: src/data/spanish-words.json (6,000 items, verbatim).
- * Row fields: w, zh (Chinese meaning or null), en, ex (or null),
- * exzh (or null), exen (or null), f.
+ * Data: src/data/spanish-words.json (10,500 items, compact columnar JSON built via
+ * scripts/build-spanish-vocab.py; indices 0..5999 locked verbatim).
+ * Columns: w, zh, en, ex, exzh, exen.
  */
 import raw from '../../data/spanish-words.json'
 import {
@@ -28,12 +28,34 @@ export interface SpanishRow {
   ex: string | null
   exzh: string | null
   exen: string | null
-  f: number
 }
 
-const data = raw as unknown as { items: SpanishRow[]; _stub?: boolean }
-const rows = data.items
-const isStub = data._stub === true
+interface SpanishPayload {
+  units: { id: string; title: string; subtitle: string; from: number; count: number }[]
+  keys: string[]
+  items: string[][]
+  _stub?: boolean
+}
+
+const payload = raw as unknown as SpanishPayload
+const COL = {
+  w: payload.keys.indexOf('w'),
+  zh: payload.keys.indexOf('zh'),
+  en: payload.keys.indexOf('en'),
+  ex: payload.keys.indexOf('ex'),
+  exzh: payload.keys.indexOf('exzh'),
+  exen: payload.keys.indexOf('exen'),
+}
+
+const rows: SpanishRow[] = payload.items.map((r) => ({
+  w: r[COL.w] ?? '',
+  zh: r[COL.zh] || null,
+  en: r[COL.en] ?? '',
+  ex: r[COL.ex] || null,
+  exzh: r[COL.exzh] || null,
+  exen: r[COL.exen] || null,
+}))
+const isStub = payload._stub === true
 
 /**
  * Strip diacritics for accent-insensitive comparison:
@@ -48,41 +70,28 @@ export function normalizeSpanish(s: string): string {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Curriculum units (frequency bands)                                         */
+/* Curriculum units (frequency bands from columnar payload)                   */
 /* -------------------------------------------------------------------------- */
 
-const BAND_DEFS = [
-  { id: 'core-500', title: '核心 500', subtitle: '最高頻基礎核心詞彙', levelStart: 1, levelEnd: 50 },
-  { id: 'common-1500', title: '常用 1,500', subtitle: '日常會話與閱讀高頻詞', levelStart: 51, levelEnd: 150 },
-  { id: 'intermediate-3000', title: '進階 3,000', subtitle: '中級主題與書面語詞彙', levelStart: 151, levelEnd: 300 },
-  { id: 'advanced-6000', title: '高階 6,000', subtitle: '進階閱讀與精準表達詞彙', levelStart: 301, levelEnd: 600 },
-] as const
-
-function unitIdForLevel(level: number): string {
-  for (const band of BAND_DEFS) {
-    if (level >= band.levelStart && level <= band.levelEnd) return band.id
+const units: CurriculumUnit[] = payload.units.map((u) => {
+  const levelStart = Math.floor(u.from / WORDS_PER_LEVEL) + 1
+  const lastIndex = Math.max(u.from, u.from + u.count - 1)
+  const levelEnd = Math.floor(lastIndex / WORDS_PER_LEVEL) + 1
+  return {
+    id: u.id,
+    title: u.title,
+    subtitle: u.subtitle,
+    levelStart,
+    levelEnd,
+    count: u.count,
   }
-  return BAND_DEFS[BAND_DEFS.length - 1].id
-}
+})
 
-function buildUnits(totalWords: number): CurriculumUnit[] {
-  const maxLevel = Math.ceil(totalWords / WORDS_PER_LEVEL)
-  const units: CurriculumUnit[] = []
-  for (const band of BAND_DEFS) {
-    if (band.levelStart > maxLevel) break
-    const levelEnd = Math.min(band.levelEnd, maxLevel)
-    const startIdx = (band.levelStart - 1) * WORDS_PER_LEVEL
-    const endIdx = Math.min(levelEnd * WORDS_PER_LEVEL, totalWords)
-    units.push({
-      id: band.id,
-      title: band.title,
-      subtitle: band.subtitle,
-      levelStart: band.levelStart,
-      levelEnd,
-      count: Math.max(0, endIdx - startIdx),
-    })
+function unitIdForIndex(index: number): string {
+  for (const u of payload.units) {
+    if (index >= u.from && index < u.from + u.count) return u.id
   }
-  return units
+  return payload.units[payload.units.length - 1]?.id ?? 'core-500'
 }
 
 /* -------------------------------------------------------------------------- */
@@ -147,7 +156,7 @@ function toLexeme(row: SpanishRow, index: number): Lexeme {
     index,
     level,
     positionInLevel,
-    unitId: unitIdForLevel(level),
+    unitId: unitIdForIndex(index),
     script: {
       text: row.w,
       lang: 'es',
@@ -184,7 +193,6 @@ function toLexeme(row: SpanishRow, index: number): Lexeme {
 }
 
 const words: Lexeme[] = rows.map(toLexeme)
-const units: CurriculumUnit[] = buildUnits(rows.length)
 
 /* -------------------------------------------------------------------------- */
 /* Evaluation (relaxed vs strict accent modes + soft orthographic reminder)   */
@@ -344,7 +352,7 @@ export const spanishAdapter: LanguagePlugin = {
   englishName: 'Spanish · Acentos',
   tagline: isStub
     ? '試行版詞庫（55 詞）· 重音寬鬆／嚴格切換'
-    : '6,000 個常用詞 · 重音寬鬆／嚴格切換 · 最小對立對',
+    : '10,500 個常用詞 · 重音寬鬆／嚴格切換 · 最小對立對',
   color: '#b07410',
   speechLang: 'es-ES',
   isStub,

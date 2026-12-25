@@ -5,10 +5,10 @@ import { koreanAdapter } from '../src/languages/korean/adapter'
 import { META_BY_ID } from '../src/languages/meta'
 
 describe('Korean plugin (KS X 5002 두벌식)', () => {
-  it('loads all 6,000 words across 600 levels and matches meta.ts', () => {
+  it('loads all 10,500 unique words across 1,050 levels and matches meta.ts', () => {
     expect(koreanAdapter.isStub).toBe(false)
-    expect(koreanAdapter.words).toHaveLength(6000)
-    expect(levelCountFor(koreanAdapter.words.length)).toBe(600)
+    expect(koreanAdapter.words).toHaveLength(10500)
+    expect(levelCountFor(koreanAdapter.words.length)).toBe(1050)
 
     const meta = META_BY_ID.korean
     expect(meta.name).toBe(koreanAdapter.name)
@@ -21,7 +21,19 @@ describe('Korean plugin (KS X 5002 두벌식)', () => {
     expect(meta.wordCount).toBe(koreanAdapter.words.length)
 
     const unitTotal = koreanAdapter.units.reduce((sum, u) => sum + u.count, 0)
-    expect(unitTotal).toBe(6000)
+    expect(unitTotal).toBe(10500)
+
+    const seen = new Set<string>()
+    for (let i = 0; i < koreanAdapter.words.length; i++) {
+      const w = koreanAdapter.words[i]!
+      expect(w.id).toBe(`korean:${i}`)
+      expect(seen.has(w.script.text)).toBe(false)
+      seen.add(w.script.text)
+      expect(w.glosses.primary?.length).toBeGreaterThan(0)
+      expect(koreanAdapter.matches(w.script.text, w)).toBe(true)
+    }
+    expect(koreanAdapter.words[0].script.text).toBe('것')
+    expect(koreanAdapter.words[5999].script.text).toBe('식도')
   })
 
   it('uses authentic 26-key KS X 5002 layout with NO comma/period/slash keys', () => {

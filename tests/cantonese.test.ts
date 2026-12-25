@@ -6,10 +6,10 @@ import { encodeLichenCantoneseSyllable } from '../src/languages/cantonese/lichen
 import { META_BY_ID } from '../src/languages/meta'
 
 describe('Cantonese plugin (LichenIME 粵語雙拼 & SGPB 雙拼)', () => {
-  it('loads all 6,000 words across 600 levels and matches meta.ts', () => {
+  it('loads all 10,500 unique words across 1,050 levels and matches meta.ts', () => {
     expect(cantoneseAdapter.isStub).toBe(false)
-    expect(cantoneseAdapter.words).toHaveLength(6000)
-    expect(levelCountFor(cantoneseAdapter.words.length)).toBe(600)
+    expect(cantoneseAdapter.words).toHaveLength(10500)
+    expect(levelCountFor(cantoneseAdapter.words.length)).toBe(1050)
 
     const meta = META_BY_ID.cantonese
     expect(meta.name).toBe(cantoneseAdapter.name)
@@ -23,18 +23,31 @@ describe('Cantonese plugin (LichenIME 粵語雙拼 & SGPB 雙拼)', () => {
 
     expect(cantoneseAdapter.words[0].level).toBe(1)
     expect(cantoneseAdapter.words[0].positionInLevel).toBe(1)
-    expect(cantoneseAdapter.words[5999].level).toBe(600)
-    expect(cantoneseAdapter.words[5999].positionInLevel).toBe(10)
+    expect(cantoneseAdapter.words[5999].script.text).toBe('家政')
+    expect(cantoneseAdapter.words[10499].level).toBe(1050)
+    expect(cantoneseAdapter.words[10499].positionInLevel).toBe(10)
+
+    const seen = new Set<string>()
+    for (let i = 0; i < cantoneseAdapter.words.length; i++) {
+      const w = cantoneseAdapter.words[i]!
+      expect(w.id).toBe(`cantonese:${i}`)
+      expect(seen.has(w.script.text)).toBe(false)
+      seen.add(w.script.text)
+      expect(w.typing.canonical).toMatch(/^[a-z]+$/)
+      expect(w.typing.strictAnswer).toMatch(/^[a-z1-9]+$/)
+      expect(w.glosses.primary?.length).toBeGreaterThan(0)
+      expect(cantoneseAdapter.matches(w.typing.canonical, w)).toBe(true)
+    }
   })
 
-  it('has frequency curriculum units summing to 6,000 words', () => {
+  it('has frequency curriculum units summing to 10,500 words', () => {
     const total = cantoneseAdapter.units.reduce((sum, u) => sum + u.count, 0)
-    expect(total).toBe(6000)
+    expect(total).toBe(10500)
     expect(cantoneseAdapter.units[0].levelStart).toBe(1)
-    expect(cantoneseAdapter.units[cantoneseAdapter.units.length - 1].levelEnd).toBe(600)
+    expect(cantoneseAdapter.units[cantoneseAdapter.units.length - 1].levelEnd).toBe(1050)
   })
 
-  it('encodes all 6,000 Cantonese words cleanly in LichenIME Double Jyutping (2 keys/char)', () => {
+  it('encodes all 10,500 Cantonese words cleanly in LichenIME Double Jyutping (2 keys/char)', () => {
     for (const word of cantoneseAdapter.words) {
       const typing = resolveCantoneseTyping(word, { inputScheme: 'lichen' })
       expect(typing.canonical.length).toBeGreaterThanOrEqual(2)
