@@ -12,7 +12,9 @@ export type LanguageId =
   | 'korean'
   | 'korean-grammar'
   | 'spanish'
+  | 'spanish-grammar'
   | 'german'
+  | 'german-grammar'
   | 'japanese'
   | 'japanese-vocab'
   | 'chinese'
@@ -24,7 +26,9 @@ export const ALL_LANGUAGE_IDS: readonly LanguageId[] = [
   'korean',
   'korean-grammar',
   'spanish',
+  'spanish-grammar',
   'german',
+  'german-grammar',
   'japanese',
   'japanese-vocab',
   'chinese',
@@ -518,7 +522,9 @@ export function emptyStorageV2(theme: Theme = 'light'): StorageSchemaV2 {
       korean: emptyProgress(),
       'korean-grammar': emptyProgress(),
       spanish: emptyProgress(),
+      'spanish-grammar': emptyProgress(),
       german: emptyProgress(),
+      'german-grammar': emptyProgress(),
       japanese: emptyProgress(),
       'japanese-vocab': emptyProgress(),
       chinese: emptyProgress(),

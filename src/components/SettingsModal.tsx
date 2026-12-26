@@ -140,6 +140,16 @@ const LANGUAGE_DEFAULT_SPECS: LangDefaultOptionSpec[] = [
     ],
   },
   {
+    lang: 'spanish-grammar',
+    optionId: 'accentMode',
+    label: '西文文法重音判定',
+    defaultValue: 'relaxed',
+    choices: [
+      { value: 'relaxed', label: '寬鬆（免重音）' },
+      { value: 'strict', label: '嚴格（須含重音／ñ）' },
+    ],
+  },
+  {
     lang: 'german',
     optionId: 'umlautMode',
     label: '德語拼寫判定',
@@ -147,6 +157,16 @@ const LANGUAGE_DEFAULT_SPECS: LangDefaultOptionSpec[] = [
     choices: [
       { value: 'relaxed', label: '寬鬆（支援 ae/oe/ue/ss）' },
       { value: 'strict', label: '嚴格（變音／ß／名詞大寫）' },
+    ],
+  },
+  {
+    lang: 'german-grammar',
+    optionId: 'umlautMode',
+    label: '德語文法拼寫判定',
+    defaultValue: 'relaxed',
+    choices: [
+      { value: 'relaxed', label: '寬鬆（支援 ae/oe/ue/ss）' },
+      { value: 'strict', label: '嚴格（須含變音／ß）' },
     ],
   },
   {

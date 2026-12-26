@@ -17,7 +17,11 @@ const loaders: Record<LanguageId, () => Promise<LanguagePlugin>> = {
   'korean-grammar': async () =>
     (await import('./korean-grammar/adapter')).koreanGrammarAdapter,
   spanish: async () => (await import('./spanish/adapter')).spanishAdapter,
+  'spanish-grammar': async () =>
+    (await import('./spanish-grammar/adapter')).spanishGrammarAdapter,
   german: async () => (await import('./german/adapter')).germanAdapter,
+  'german-grammar': async () =>
+    (await import('./german-grammar/adapter')).germanGrammarAdapter,
   japanese: async () => (await import('./japanese/adapter')).japaneseAdapter,
   'japanese-vocab': async () =>
     (await import('./japanese-vocab/adapter')).japaneseVocabAdapter,

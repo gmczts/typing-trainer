@@ -18,27 +18,39 @@ const EMBLEM_FALLBACK: Record<LanguageId, string> = {
   korean: '한',
   'korean-grammar': '문',
   spanish: 'Ñ',
+  'spanish-grammar': '¿',
   german: 'ß',
+  'german-grammar': '§',
   japanese: 'あ',
   'japanese-vocab': '語',
   chinese: '拼',
 }
 
-type LangCategory = 'all' | 'active' | 'sinitic' | 'european' | 'jk'
+type LangCategory = 'all' | 'active' | 'grammar' | 'sinitic' | 'european' | 'jk'
 type SortMode = 'smart' | 'default'
 
 const CATEGORY_TABS: readonly { id: LangCategory; label: string }[] = [
   { id: 'all', label: '全部' },
   { id: 'active', label: '進行中' },
+  { id: 'grammar', label: '文法專區' },
   { id: 'sinitic', label: '漢語方言' },
   { id: 'european', label: '歐語' },
   { id: 'jk', label: '日韓' },
 ] as const
 
-const LANG_GROUP: Record<LanguageId, Exclude<LangCategory, 'all' | 'active'>> = {
+const GRAMMAR_IDS = new Set<LanguageId>([
+  'japanese',
+  'korean-grammar',
+  'spanish-grammar',
+  'german-grammar',
+])
+
+const LANG_GROUP: Record<LanguageId, Exclude<LangCategory, 'all' | 'active' | 'grammar'>> = {
   english: 'european',
   spanish: 'european',
+  'spanish-grammar': 'european',
   german: 'european',
+  'german-grammar': 'european',
   cantonese: 'sinitic',
   wu: 'sinitic',
   chinese: 'sinitic',
@@ -81,7 +93,7 @@ export function HomeScreen({ onSelect, onQuickReview }: HomeScreenProps) {
       const masteredCount = Object.values(prog.mastery).filter((m) => m >= 2).length
       const dueCount = getDueIds(meta.id).length
       const started = completedCount > 0 || prog.totalAnswered > 0
-      const shortcutKey = idx === 9 ? '0' : String(idx + 1)
+      const shortcutKey = idx < 9 ? String(idx + 1) : idx === 9 ? '0' : null
       return {
         meta,
         idx,
@@ -100,6 +112,7 @@ export function HomeScreen({ onSelect, onQuickReview }: HomeScreenProps) {
     const filtered = enriched.filter((item) => {
       if (category === 'all') return true
       if (category === 'active') return item.started || item.dueCount > 0
+      if (category === 'grammar') return GRAMMAR_IDS.has(item.meta.id)
       return LANG_GROUP[item.meta.id] === category
     })
 
@@ -226,9 +239,11 @@ export function HomeScreen({ onSelect, onQuickReview }: HomeScreenProps) {
                       aria-hidden="true"
                     >
                       {getEmblem(meta)}
-                      <span className="absolute -bottom-1 -right-1 hidden h-4 min-w-4 items-center justify-center rounded border border-border-strong bg-surface px-1 font-mono text-[9px] font-semibold text-muted-foreground sm:inline-flex">
-                        {shortcutKey}
-                      </span>
+                      {shortcutKey && (
+                        <span className="absolute -bottom-1 -right-1 hidden h-4 min-w-4 items-center justify-center rounded border border-border-strong bg-surface px-1 font-mono text-[9px] font-semibold text-muted-foreground sm:inline-flex">
+                          {shortcutKey}
+                        </span>
+                      )}
                     </div>
 
                     {/* Metadata & Progress */}

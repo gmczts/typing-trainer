@@ -1115,4 +1115,256 @@ export const MULTILINGUAL_DECONSTRUCTIONS: Partial<Record<LanguageId, WordDecons
       source: 'builtin',
     },
   ],
+  'german-grammar': [
+    {
+      wordId: 'german-grammar:80',
+      word: 'weil + ... + Verb（句尾）',
+      languageId: 'german-grammar',
+      tagline: 'weil = 把原因打包成從句，把變位動詞「踢到最後面」',
+      diagram: { presetId: 'grammar-origin', caption: 'denn（並列連接詞，不改變語序）' },
+      formula: { parts: ['主句', 'weil + 主語 + … + 動詞（句尾）'], result: '原因從句' },
+      primitiveScene:
+        '說完一件事之後，開一個括號把背後的原因裝進去——在德語裡，一看到 weil，就要在腦中預留最後一個位子給變位動詞收尾。',
+      explanation: {
+        etymology: '原為名詞 Weile（一段時間），後語法化為標準原因從屬連接詞。',
+        contrast: {
+          refWord: 'denn',
+          lead: '「weil」將動詞推至句尾（Nebensatz），且可放句首；「denn」不改語序（Hauptsatz），但只能放在主句之後。',
+          body: 'Ich bleibe zu Hause, weil ich krank bin. ↔ Ich bleibe zu Hause, denn ich bin krank.',
+        },
+        reminder: {
+          lead: '若把 weil 從句擺在句首，後面主句須立刻「動詞對動詞」倒裝（Weil ich krank bin, bleibe ich zu Hause）。',
+        },
+      },
+      clozeItems: [
+        { scene: '請假', before: 'Ich bleibe zu Hause, ', blank: 'weil', after: ' ich krank bin.', translation: '我待在家裡，因為我生病了。' },
+        { scene: '遲到', before: 'Er kommt spät, ', blank: 'weil', after: ' der Zug Verspätung hat.', translation: '他遲到了，因為火車誤點。' },
+        { scene: '學習', before: 'Sie lernt Deutsch, ', blank: 'weil', after: ' sie in Wien studieren will.', translation: '她學德語，因為她想去維也納留學。' },
+      ],
+      punchline: {
+        target: 'Nach „weil“ wandert das konjugierte Verb immer ans Ende.',
+        native: '看到 weil，變位動詞立刻站到從句最後一格。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'german-grammar:88',
+      word: 'um ... zu + Infinitiv',
+      languageId: 'german-grammar',
+      tagline: 'um ... zu = 主語相同時，拉出一條直射目標的目的箭頭',
+      diagram: { presetId: 'go', caption: 'damit（主語不同時改用完整目的從句）' },
+      formula: { parts: ['主句動作', 'um + 賓語 + zu + 原形動詞'], result: '為了……（同主語）' },
+      primitiveScene:
+        '前半句是「你現在做的事」，um ... zu 像把弓箭拉滿、直接瞄準你自己的最終目的——因為前後都是同一個人，連主語都省下來直接放原形動詞。',
+      explanation: {
+        etymology: 'um 表圍繞目標，zu 引導不定詞；可分離動詞須把 zu 夾在字首與詞幹中間（um früh aufzustehen）。',
+        contrast: {
+          refWord: 'damit',
+          lead: '前後主語「相同」用精簡的 um ... zu + 原形；前後主語「不同」必須改用 damit + 完整從句。',
+          body: 'Ich lerne, um die Prüfung zu bestehen.（同主語）↔ Ich spreche langsam, damit du mich verstehst.（異主語）。',
+        },
+        reminder: {
+          lead: '逗號不可漏寫，且 um ... zu 結構內絕不再出現額外主語。',
+        },
+      },
+      clozeItems: [
+        { scene: '留學', before: 'Ich lerne Deutsch, ', blank: 'um zu', after: ' studieren.', translation: '我學德語是為了留學。' },
+        { scene: '運動', before: 'Er läuft täglich, ', blank: 'um zu', after: ' entspannen.', translation: '他每天跑步以放鬆身心。' },
+        { scene: '存錢', before: 'Wir sparen Geld, ', blank: 'um zu', after: ' reisen.', translation: '我們存錢為了去旅行。' },
+      ],
+      punchline: {
+        target: 'Gleiches Subjekt → um ... zu + Infinitiv; verschiedenes Subjekt → damit.',
+        native: '同主語用 um ... zu，換主語改用 damit。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'german-grammar:110',
+      word: 'würde + Infinitiv（Konjunktiv II）',
+      languageId: 'german-grammar',
+      tagline: 'würde = 打開平行假設世界，或替請求披上一層禮貌柔光',
+      diagram: { presetId: 'grammar-try', caption: 'wäre / hätte / könnte（高頻動詞優先用原生虛擬形）' },
+      formula: { parts: ['würde（第二位）', '動詞原形（句尾）'], result: '第二虛擬式（將會／想要）' },
+      primitiveScene:
+        '把現實的直白陳述輕輕退後一步：無論是假設「如果我有時間，我就會去」，還是客氣地說「我可以請教一下嗎」，würde 都是德語最萬用的虛擬式引擎。',
+      explanation: {
+        etymology: 'werden 的第二虛擬式形式（würde / würdest / würde / würden），構成標準分析型 Konjunktiv II。',
+        contrast: {
+          refWord: 'wäre / hätte',
+          lead: '一般動詞用 würde + 原形；但 sein（wäre）、haben（hätte）與情態動詞（könnte/müsste）絕不套 würde，直接用原生虛擬形。',
+          body: 'Ich würde gern nach München fahren.（禮貌願望）｜Wenn ich frei hätte, würde ich kochen.（非現實假設）。',
+        },
+        reminder: {
+          lead: '標準德語中，wenn 條件從句與主句不要重複塞太多 würde，能用 wäre/hätte/könnte 就直接用。',
+        },
+      },
+      clozeItems: [
+        { scene: '願望', before: 'Ich ', blank: 'würde', after: ' gern ein Jahr in Berlin leben.', translation: '我很想在柏林住一年。' },
+        { scene: '假設', before: 'An deiner Stelle ', blank: 'würde', after: ' ich das Angebot annehmen.', translation: '如果我是你，我會接受這個提議。' },
+        { scene: '提問', before: 'Was ', blank: 'würde', after: ' ohne Strom passieren?', translation: '如果沒有電會發生什麼事？' },
+      ],
+      punchline: {
+        target: '„würde + Infinitiv“ macht Bitten höflich und Wünsche denkbar.',
+        native: 'würde 讓請求變溫和，也讓假設世界立體起來。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'german-grammar:122',
+      word: 'trotz + Genitiv',
+      languageId: 'german-grammar',
+      tagline: 'trotz = 頂著阻力照樣往前走（名詞化讓步結構）',
+      diagram: { presetId: 'turn', caption: 'obwohl（接完整讓步從句）' },
+      formula: { parts: ['trotz', '第二格名詞片語（des / der）'], result: '儘管……（介系詞結構）' },
+      primitiveScene:
+        '大雨傾盆、時間緊迫，但這股阻力攔不住你——trotz 把整個「雖然……」的讓步條件濃縮成俐落的一組名詞片語。',
+      explanation: {
+        etymology: '源自名詞 Trotz（倔強、反抗），書面語嚴格支配第二格（Genitiv）：trotz des Regens、trotz der Kälte。',
+        contrast: {
+          refWord: 'obwohl',
+          lead: '「trotz」是介系詞，後面接第二格名詞；「obwohl」是從屬連接詞，後面接含動詞的完整從句。',
+          body: 'Trotz des Regens gehen wir spazieren. ↔ Obwohl es regnet, gehen wir spazieren.',
+        },
+        reminder: {
+          lead: 'TestDaF 與 B2–C1 寫作高頻考點：把 obwohl 從句名詞化成 trotz + Genitiv 能立刻提升書面精煉度。',
+        },
+      },
+      clozeItems: [
+        { scene: '天氣', before: '', blank: 'trotz', after: ' des starken Regens gehen wir spazieren.', translation: '儘管下著大雨，我們還是去散步。' },
+        { scene: '堅持', before: 'Er arbeitet ', blank: 'trotz', after: ' seiner Müdigkeit weiter.', translation: '儘管很疲倦，他仍繼續工作。' },
+        { scene: '困難', before: 'Das Projekt gelang ', blank: 'trotz', after: ' aller Probleme.', translation: '儘管困難重重，這個專案依然成功了。' },
+      ],
+      punchline: {
+        target: '„trotz + Genitiv“ verdichtet einen ganzen obwohl-Satz in eine Nominalphrase.',
+        native: 'trotz + 第二格，把整句 obwohl 讓步從句濃縮成精煉書面語。',
+      },
+      source: 'builtin',
+    },
+  ],
+  'spanish-grammar': [
+    {
+      wordId: 'spanish-grammar:0',
+      word: 'ser vs. estar（本質 vs. 狀態）',
+      languageId: 'spanish-grammar',
+      tagline: 'ser 畫「身分標籤」，estar 拍「當下快照與座標」',
+      diagram: { presetId: 'grammar-state', caption: '同一形容詞配 ser / estar 會徹底變義' },
+      formula: { parts: ['ser（本質／身分／時間）', 'estar（位置／狀態／進行式）'], result: '西語雙「是」系統' },
+      primitiveScene:
+        '看一個人或一座城市：寫在身分證上的本質屬性（高矮、國籍、職業）交給 ser；拍一張此刻的快照（在這裡、累了、開著門、正在下雨）交給 estar。',
+      explanation: {
+        etymology: 'ser 源自拉丁語 esse / sedēre（存在／坐定）；estar 源自 stāre（站立於某處／處於某狀態）。',
+        contrast: {
+          refWord: '形容詞變義',
+          lead: 'ser listo（聰明）vs. estar listo（準備好）；ser aburrido（無聊的人／事）vs. estar aburrido（感到無聊）。',
+          body: '注意唯一常考例外：活動／派對「舉辦地點」用 ser（La fiesta es en mi casa），實體「地理位置」一律用 estar（Madrid está en España）。',
+        },
+        reminder: {
+          lead: '凡是現在進行式（estar + gerundio）與結果狀態（está cerrado 關著的）一律用 estar。',
+        },
+      },
+      clozeItems: [
+        { scene: '對比', before: 'En español hay que distinguir ', blank: 'ser estar', after: ' según esencia o estado.', translation: '在西語中須依本質或狀態區分 ser 與 estar。' },
+        { scene: '身分', before: 'Para profesión y nacionalidad usamos ', blank: 'ser', after: '.', translation: '表達職業與國籍時使用 ser。' },
+        { scene: '位置', before: 'Para ubicación y estado actual usamos ', blank: 'estar', after: '.', translation: '表達地理位置與當下狀態時使用 estar。' },
+      ],
+      punchline: {
+        target: 'Ser define qué es algo; estar muestra dónde y cómo está ahora.',
+        native: 'ser 定義它是什麼，estar 拍下它此刻在哪裡、怎麼樣。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'spanish-grammar:56',
+      word: 'acabar de + Infinitivo',
+      languageId: 'spanish-grammar',
+      tagline: 'acabar de = 動作的尾音「才剛剛落地」',
+      diagram: { presetId: 'break', caption: '只用現在式或過去未完成式（絕不用簡單過去式）' },
+      formula: { parts: ['acabar（現在／未完）', 'de + 原形動詞'], result: '剛剛才做完……' },
+      primitiveScene:
+        '門剛關上、咖啡剛泡好、人剛踏進家門——事情的餘溫還在空氣裡，西語不靠副詞堆砌，直接用 acabar de + 原形動詞一錘定音。',
+      explanation: {
+        etymology: 'acabar 原義為「結束、完成」，加上 de + 原形形成西班牙語最高頻的完成體貌動詞短語（Perífrasis）。',
+        contrast: {
+          refWord: 'acabar（單獨用）',
+          lead: 'acabar de + 原形表示「剛做完（have just done）」；單獨用 acabar 才表「結束（to finish）」。',
+          body: 'Acabo de llegar.（我剛到）｜Acababa de salir cuando llamaste.（你打來時我剛出門）。',
+        },
+        reminder: {
+          lead: '表「剛剛」時，acabar 僅用現在式（acabo de）或過去未完成式（acababa de），不可誤用簡單過去式 acabé de。',
+        },
+      },
+      clozeItems: [
+        { scene: '剛抵達', before: 'No te preocupes, ', blank: 'acabar de', after: ' → Acabo de llegar.', translation: '別擔心，我剛剛才到。' },
+        { scene: '消息', before: 'El patrón para "have just done" es ', blank: 'acabar de', after: ' + infinitivo.', translation: '表達「剛剛做完」的句型是 acabar de + 原形。' },
+        { scene: '閱讀', before: 'Ella usa ', blank: 'acabar de', after: ' para decir que recién terminó el libro.', translation: '她用 acabar de 表示剛看完那本書。' },
+      ],
+      punchline: {
+        target: '„Acabar de + infinitivo“ captura el instante exacto justo después de la acción.',
+        native: 'acabar de 鎖住動作才剛結束、餘溫尚存的那一瞬間。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'spanish-grammar:107',
+      word: 'ojalá (que) + Subjuntivo',
+      languageId: 'spanish-grammar',
+      tagline: 'ojalá = 雙手合十許願，百分之百啟動虛擬式',
+      diagram: { presetId: 'grammar-try', caption: '接現在虛擬式（有可能）vs. 過去虛擬式（難實現／反事實）' },
+      formula: { parts: ['ojalá (que)', 'Subjuntivo（虛擬式）'], result: '但願……／真希望……' },
+      primitiveScene:
+        '抬頭許下一個還沒發生的願望：「真希望明天別下雨」「但願我有更多時間」——語氣完全落在主觀願望而非客觀事實，因此後面永遠只接虛擬式。',
+      explanation: {
+        etymology: '源自阿拉伯語 in shāʾ Allāh（若真主願意），在安達盧斯時期融入西班牙語，成為最具辨識度的虛擬式標記。',
+        contrast: {
+          refWord: 'espero que',
+          lead: 'ojalá 本身就是感嘆副詞，不需主語變位，後面的 que 可加可不加；espero que 則須隨主語變位且不可省略 que。',
+          body: 'Ojalá llueva mañana.（可能實現，現在虛擬式）｜Ojalá tuviera más tiempo.（反事實遺憾，過去未完成虛擬式）。',
+        },
+        reminder: {
+          lead: 'ojalá 永遠不會接陳述式（Indicativo），且重音落在最後音節 á 上。',
+        },
+      },
+      clozeItems: [
+        { scene: '祝願', before: '', blank: 'ojalá', after: ' tengas mucha suerte en el examen.', translation: '祝你考試非常順利。' },
+        { scene: '天氣', before: '', blank: 'ojalá', after: ' no llueva este fin de semana.', translation: '但願這個週末別下雨。' },
+        { scene: '遺憾', before: '', blank: 'ojalá', after: ' hubiera sabido eso antes.', translation: '要是我早點知道那件事就好了。' },
+      ],
+      punchline: {
+        target: 'Detrás de „ojalá“ siempre vive el subjuntivo: nunca un hecho, siempre un deseo.',
+        native: 'ojalá 後面永遠住著虛擬式——因為它說的是願望，不是事實。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'spanish-grammar:120',
+      word: 'por vs. para（原因 vs. 目的）',
+      languageId: 'spanish-grammar',
+      tagline: 'por 看背後的推力與路徑，para 看前方的終點與對象',
+      diagram: { presetId: 'go', caption: '一組方向相反的因果／目的箭頭' },
+      formula: { parts: ['por（起因／交換／經過）', 'para（目的／對象／期限）'], result: '西語雙介系詞核心軸' },
+      primitiveScene:
+        '想像你站在一條時間與空間的軸線上：回頭看「為什麼做、經過哪裡、花多少錢換的」用 por；抬頭望向前方「為了達成什麼、要交給誰、幾點前截止」用 para。',
+      explanation: {
+        etymology: '拉丁語 per（經過）與 pro（為了）合併演化成 por，而 pro + ad 演化成指向終點的 para。',
+        contrast: {
+          refWord: '同一動詞換介詞',
+          lead: 'Trabajo por mi familia（因為家人／為了支撐家計，起因）；Este regalo es para mi familia（給家人的，收件對象）。',
+          body: 'Gracias por tu ayuda（因幫助致謝）｜Estudio para aprobar（為通過而讀）｜Para el lunes（週一前截止）。',
+        },
+        reminder: {
+          lead: '問「為什麼（起因）」選 por；問「為了什麼目的／給誰／何時截止」選 para。',
+        },
+      },
+      clozeItems: [
+        { scene: '辨析', before: 'La pareja clave de causa y finalidad es ', blank: 'por para', after: '.', translation: '表達原因與目的的核心介系詞對是 por 與 para。' },
+        { scene: '致謝', before: 'Muchas gracias ', blank: 'por', after: ' tu paciencia.', translation: '非常感謝你的耐心。' },
+        { scene: '期限', before: 'Necesito el informe ', blank: 'para', after: ' mañana.', translation: '我明天前需要這份報告。' },
+      ],
+      punchline: {
+        target: 'Por mira hacia atrás al motivo y al camino; para apunta hacia adelante a la meta.',
+        native: 'por 往回看起因與路徑，para 往前指目標、對象與期限。',
+      },
+      source: 'builtin',
+    },
+  ],
 }

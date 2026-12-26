@@ -54,8 +54,10 @@ export function pluginLangToLingua(lang: LanguageId): string {
     case 'japanese-vocab':
       return 'ja'
     case 'spanish':
+    case 'spanish-grammar':
       return 'es'
     case 'german':
+    case 'german-grammar':
       return 'de'
     case 'chinese':
     case 'cantonese':
@@ -143,8 +145,10 @@ function defaultScriptLang(lang: LanguageId): string {
     case 'korean-grammar':
       return 'ko'
     case 'spanish':
+    case 'spanish-grammar':
       return 'es'
     case 'german':
+    case 'german-grammar':
       return 'de'
     case 'japanese':
     case 'japanese-vocab':

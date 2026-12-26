@@ -1,0 +1,4029 @@
+{
+  "units": [
+    {
+      "id": "a1",
+      "title": "CEFR A1",
+      "subtitle": "基礎句型、冠詞性數、ser/estar 與現在式（第 1–5 課）",
+      "from": 0,
+      "count": 50
+    },
+    {
+      "id": "a2",
+      "title": "CEFR A2",
+      "subtitle": "過去時態對比、直接／間接受詞代詞與常用動詞短語（第 6–10 課）",
+      "from": 50,
+      "count": 50
+    },
+    {
+      "id": "b1",
+      "title": "CEFR B1",
+      "subtitle": "現在虛擬式、命令式、por/para 辨析與未來條件式（第 11–15 課）",
+      "from": 100,
+      "count": 50
+    },
+    {
+      "id": "b2",
+      "title": "CEFR B2",
+      "subtitle": "過去虛擬式、條件句、se 的多元用法與進階連接詞（第 16–20 課）",
+      "from": 150,
+      "count": 50
+    },
+    {
+      "id": "c1-c2",
+      "title": "CEFR C1–C2",
+      "subtitle": "高階虛擬式轉折、書面修辭結構與精準語篇標記（第 21–24 課）",
+      "from": 200,
+      "count": 40
+    }
+  ],
+  "items": [
+    {
+      "id": "es-a1-001",
+      "form": "ser vs. estar（本質 vs. 狀態）",
+      "target": "ser estar",
+      "alts": [
+        "ser",
+        "estar"
+      ],
+      "lv": "A1",
+      "cat": "核心動詞與句型",
+      "struct": "ser + 本質／職業／國籍／時間｜estar + 位置／狀態／進行式",
+      "zh": "是／在（區分本質屬性與當下狀態位置）",
+      "en": "to be (essence/identity vs. state/location)",
+      "note": "形容詞接 ser 與 estar 常變義：ser listo（聰明）vs. estar listo（準備好）。",
+      "ex": "Madrid es grande y está en el centro de España.",
+      "exzh": "馬德里很大，位於西班牙中部。"
+    },
+    {
+      "id": "es-a1-002",
+      "form": "hay vs. estar（存在有無 vs. 具體位置）",
+      "target": "hay estar",
+      "alts": [
+        "hay",
+        "estar"
+      ],
+      "lv": "A1",
+      "cat": "核心動詞與句型",
+      "struct": "hay + 不定冠詞／數字／泛指名詞｜定冠詞／專有名詞 + está/están",
+      "zh": "有（存在）vs. 在（特定對象的位置）",
+      "en": "there is/are vs. to be located",
+      "note": "hay 為無人稱單數，永不變複數且不接定冠詞；詢問特定地點用 dónde está。",
+      "ex": "Hay una farmacia cerca, y la farmacia está en la esquina.",
+      "exzh": "附近有一家藥局，那家藥局就在轉角處。"
+    },
+    {
+      "id": "es-a1-003",
+      "form": "el / la / los / las（定冠詞性數一致）",
+      "target": "el la",
+      "alts": [
+        "el",
+        "la",
+        "los",
+        "las"
+      ],
+      "lv": "A1",
+      "cat": "冠詞與名詞性數",
+      "struct": "el（陽單）/ la（陰單）/ los（陽複）/ las（陰複）+ 名詞",
+      "zh": "定冠詞「這／那」（特指或泛指整類事物）",
+      "en": "definite articles (the)",
+      "note": "重音 a-/ha- 開頭的陰性單數名詞前改用 el（如 el agua），但複數仍恢復 las aguas。",
+      "ex": "El libro está sobre la mesa y las llaves están aquí.",
+      "exzh": "書在桌子上，鑰匙在這裡。"
+    },
+    {
+      "id": "es-a1-004",
+      "form": "un / una / unos / unas（不定冠詞）",
+      "target": "un una",
+      "alts": [
+        "un",
+        "una",
+        "unos",
+        "unas"
+      ],
+      "lv": "A1",
+      "cat": "冠詞與名詞性數",
+      "struct": "un（陽單）/ una（陰單）/ unos（陽複）/ unas（陰複）+ 名詞",
+      "zh": "不定冠詞「一個／一些／大約」",
+      "en": "indefinite articles (a/an/some)",
+      "note": "談職業時原則上省略不定冠詞（Soy médico），加形容詞修飾時則補回（Soy un buen médico）。",
+      "ex": "Compré un cuaderno azul y unas plumas negras.",
+      "exzh": "我買了一本藍色筆記本和幾支黑筆。"
+    },
+    {
+      "id": "es-a1-005",
+      "form": "名詞性數變化規則（-o/-a 與 -s/-es）",
+      "target": "los las",
+      "alts": [
+        "unos unas"
+      ],
+      "lv": "A1",
+      "cat": "冠詞與名詞性數",
+      "struct": "母音結尾 + -s｜子音結尾 + -es｜-z 結尾改 -ces",
+      "zh": "名詞陰陽性與複數形態變化",
+      "en": "noun gender and pluralization rules",
+      "note": "常見例外須單獨記憶：el día、el mapa、el problema 為陽性；la mano、la foto 為陰性。",
+      "ex": "Las ciudades grandes tienen muchos museos y luces.",
+      "exzh": "大城市裡有許多博物館和燈光。"
+    },
+    {
+      "id": "es-a1-006",
+      "form": "al / del（縮合冠詞 a + el / de + el）",
+      "target": "al del",
+      "alts": [
+        "al",
+        "del"
+      ],
+      "lv": "A1",
+      "cat": "冠詞與名詞性數",
+      "struct": "a + el → al｜de + el → del（僅限陽性單數定冠詞）",
+      "zh": "往……／屬於……（強制縮合形式）",
+      "en": "contractions al (to the) and del (of/from the)",
+      "note": "若定冠詞屬於專有名詞本身（如 El Salvador），書面語通常不縮合：viajo a El Salvador。",
+      "ex": "Vamos al parque después del trabajo.",
+      "exzh": "下班後我們去公園吧。"
+    },
+    {
+      "id": "es-a1-007",
+      "form": "形容詞前置減尾（buen / mal / gran / primer）",
+      "target": "buen gran",
+      "alts": [
+        "buen",
+        "gran",
+        "mal",
+        "primer"
+      ],
+      "lv": "A1",
+      "cat": "冠詞與名詞性數",
+      "struct": "bueno/malo/primero/tercero + 陽單名詞 → 去 -o｜grande + 單數名詞 → gran",
+      "zh": "形容詞前置時的語音縮短（apócope）",
+      "en": "adjective apocopation before singular nouns",
+      "note": "gran 同時用於陽性與陰性單數名詞前，表「偉大的」；置於名詞後 grande 則表「體積大」。",
+      "ex": "Es un buen amigo y una gran oportunidad para todos.",
+      "exzh": "他是位好朋友，這對大家也是個大好機會。"
+    },
+    {
+      "id": "es-a1-008",
+      "form": "tener + 名詞（年齡與生理狀態）",
+      "target": "tener años",
+      "alts": [
+        "tener frío",
+        "tener hambre",
+        "tener sueño"
+      ],
+      "lv": "A1",
+      "cat": "核心動詞與句型",
+      "struct": "tener + 數字 + años｜tener + hambre / sed / frío / calor / miedo / razón",
+      "zh": "幾歲／感到餓、冷、熱、怕、有道理",
+      "en": "idiomatic tener expressions (age & physical states)",
+      "note": "西語表達年齡與冷熱飢渴不用 ser/estar，一律用 tener + 名詞，程度修飾用 mucho 而非 muy。",
+      "ex": "Tengo veinticinco años y ahora tengo mucha hambre.",
+      "exzh": "我二十五歲，現在肚子很餓。"
+    },
+    {
+      "id": "es-a1-009",
+      "form": "hacer + 天氣現象（無人稱氣候表達）",
+      "target": "hace calor",
+      "alts": [
+        "hace frío",
+        "hace sol",
+        "hace viento"
+      ],
+      "lv": "A1",
+      "cat": "核心動詞與句型",
+      "struct": "hace + calor / frío / sol / viento / buen tiempo（恆用第三人稱單數）",
+      "zh": "天氣炎熱／寒冷／晴朗／刮風",
+      "en": "impersonal hacer for weather",
+      "note": "形容具體降雨雪改用動詞 llover/nevar 或 estar nublado，不可說 *hace lluvia。",
+      "ex": "Hoy hace buen tiempo, aunque por la noche hace frío.",
+      "exzh": "今天天氣很好，不過晚上會有點冷。"
+    },
+    {
+      "id": "es-a1-010",
+      "form": "主詞代詞與 tú / usted 禮貌層級",
+      "target": "usted ustedes",
+      "alts": [
+        "usted",
+        "ustedes"
+      ],
+      "lv": "A1",
+      "cat": "核心動詞與句型",
+      "struct": "usted + 第三人稱單數動詞｜ustedes + 第三人稱複數動詞",
+      "zh": "您／諸位（正式尊稱與拉美通用複數）",
+      "en": "subject pronouns and formal usted/ustedes",
+      "note": "西班牙本土非正式複數用 vosotros，拉丁美洲則不論親疏一律使用 ustedes。",
+      "ex": "¿Habla usted español o prefiere hablar en inglés?",
+      "exzh": "請問您說西班牙語，還是比較習慣說英語？"
+    },
+    {
+      "id": "es-a1-011",
+      "form": "直陳式現在式規則變化（-ar / -er / -ir）",
+      "target": "hablo como vivo",
+      "alts": [
+        "hablo",
+        "como",
+        "vivo"
+      ],
+      "lv": "A1",
+      "cat": "現在式與核心動詞",
+      "struct": "-ar: -o/-as/-a/-amos/-áis/-an｜-er/-ir: -o/-es/-e/-emos(-imos)/-éis(-ís)/-en",
+      "zh": "現在習慣、客觀事實與當下動作",
+      "en": "present indicative regular conjugations",
+      "note": "因動詞詞尾已標明人稱，主詞代詞通常省略，僅在對比或強調時說出。",
+      "ex": "Estudio español todos los días y vivo cerca del metro.",
+      "exzh": "我每天都學西班牙語，而且住在捷運站附近。"
+    },
+    {
+      "id": "es-a1-012",
+      "form": "字根母音變化 e > ie（querer / pensar / empezar）",
+      "target": "quiero pienso",
+      "alts": [
+        "quiero",
+        "pienso",
+        "empiezo"
+      ],
+      "lv": "A1",
+      "cat": "現在式與核心動詞",
+      "struct": "重音落於字根時 e → ie（nosotros / vosotros 不變）",
+      "zh": "靴形動詞 e > ie 變位",
+      "en": "stem-changing verbs e > ie",
+      "note": "稱為「靴形動詞」，一二三人稱單數與第三人稱複數變化，nosotros/vosotros 保持原母音。",
+      "ex": "Quiero aprender más y pienso empezar un curso nuevo.",
+      "exzh": "我想學更多，並打算開始一門新課程。"
+    },
+    {
+      "id": "es-a1-013",
+      "form": "字根母音變化 o > ue（poder / dormir / volver）",
+      "target": "puedo duermo",
+      "alts": [
+        "puedo",
+        "duermo",
+        "vuelvo"
+      ],
+      "lv": "A1",
+      "cat": "現在式與核心動詞",
+      "struct": "重音落於字根時 o → ue（jugar 為 u → ue；nosotros / vosotros 不變）",
+      "zh": "靴形動詞 o > ue（及 jugar u > ue）變位",
+      "en": "stem-changing verbs o > ue (and jugar u > ue)",
+      "note": "jugar 是西語唯一的 u > ue 動詞（juego/jugamos）；poder 後直接接原形動詞。",
+      "ex": "No puedo dormir bien cuando vuelvo tarde a casa.",
+      "exzh": "晚回家的時候我總是睡不好。"
+    },
+    {
+      "id": "es-a1-014",
+      "form": "字根母音變化 e > i（pedir / servir / repetir）",
+      "target": "pido sirvo",
+      "alts": [
+        "pido",
+        "sirvo",
+        "repito"
+      ],
+      "lv": "A1",
+      "cat": "現在式與核心動詞",
+      "struct": "限 -ir 動詞：重音落於字根時 e → i（nosotros / vosotros 不變）",
+      "zh": "第三組靴形動詞 e > i 變位",
+      "en": "stem-changing verbs e > i (-ir verbs)",
+      "note": "僅發生於 -ir 動詞；同類高頻詞還包含 seguir（sigo）、vestir（visto）與 competir。",
+      "ex": "Siempre pido café solo y el camarero lo sirve rápido.",
+      "exzh": "我總是點黑咖啡，服務生上菜很快。"
+    },
+    {
+      "id": "es-a1-015",
+      "form": "第一人稱 -go 動詞（hacer / poner / salir / traer）",
+      "target": "hago pongo salgo",
+      "alts": [
+        "hago",
+        "pongo",
+        "salgo",
+        "traigo"
+      ],
+      "lv": "A1",
+      "cat": "現在式與核心動詞",
+      "struct": "yo 形式以 -go 結尾，其餘人稱多依規則變化（tener/venir 兼有 e > ie）",
+      "zh": "第一人稱單數 -go 不規則變化",
+      "en": "yo-go irregular verbs in present indicative",
+      "note": "高頻成員含 hacer→hago、poner→pongo、salir→salgo、valer→valgo、traer→traigo、oír→oigo。",
+      "ex": "Hago la cena temprano y salgo a caminar después.",
+      "exzh": "我早早做好晚餐，之後出門散步。"
+    },
+    {
+      "id": "es-a1-016",
+      "form": "gustar 類動詞結構（me / te / le gusta[n]）",
+      "target": "me gusta",
+      "alts": [
+        "me gustan",
+        "te gusta",
+        "le gusta"
+      ],
+      "lv": "A1",
+      "cat": "現在式與核心動詞",
+      "struct": "(A + 人) + me/te/le/nos/os/les + gusta (+ 單數/原形) / gustan (+ 複數)",
+      "zh": "喜歡（某事物令某人喜愛）",
+      "en": "gustar-type backward verb construction",
+      "note": "真正的文法主詞是「被喜愛的事物」，因此複數名詞須配 gustan，接動詞原形一律用單數 gusta。",
+      "ex": "Me gusta leer novelas y me gustan mucho las películas clásicas.",
+      "exzh": "我喜歡讀小說，也非常喜歡經典電影。"
+    },
+    {
+      "id": "es-a1-017",
+      "form": "encantar / interesar / doler（同 gustar 句型）",
+      "target": "me encanta",
+      "alts": [
+        "me interesa",
+        "me duele",
+        "me duelen"
+      ],
+      "lv": "A1",
+      "cat": "現在式與核心動詞",
+      "struct": "間接受詞代詞 + encanta(n) / interesa(n) / duele(n) / importa(n) + 主詞",
+      "zh": "非常喜愛／感興趣／身體某處疼痛",
+      "en": "verbs functioning like gustar (encantar, interesar, doler)",
+      "note": "encantar 本身已帶「極度喜歡」義，不可再加 mucho；doler 配身體部位通常用定冠詞而非所有格。",
+      "ex": "Me encanta la música jazz, pero hoy me duele la cabeza.",
+      "exzh": "我超愛爵士樂，但我今天頭痛。"
+    },
+    {
+      "id": "es-a1-018",
+      "form": "反身動詞（llamarse / levantarse / acostarse）",
+      "target": "me llamo",
+      "alts": [
+        "me levanto",
+        "me acuesto",
+        "se ducha"
+      ],
+      "lv": "A1",
+      "cat": "現在式與核心動詞",
+      "struct": "me / te / se / nos / os / se + 變位動詞（主詞與受詞為同一人）",
+      "zh": "日常起居與反身動作（叫作／起床／就寢）",
+      "en": "reflexive verbs for daily routine",
+      "note": "反身代詞置於變位動詞之前；若前有原形動詞結構，亦可後附（Voy a levantarme temprano）。",
+      "ex": "Me levanto a las siete, me ducho y desayuno rápido.",
+      "exzh": "我七點起床、沖澡，然後快速吃早餐。"
+    },
+    {
+      "id": "es-a1-019",
+      "form": "ir a + Infinitivo（近期未來計畫）",
+      "target": "ir a",
+      "alts": [
+        "voy a",
+        "vamos a"
+      ],
+      "lv": "A1",
+      "cat": "現在式與核心動詞",
+      "struct": "ir（現在式變位）+ a + 動詞原形",
+      "zh": "打算／將要去做某事",
+      "en": "periphrastic near future (going to)",
+      "note": "口語中最常用的未來表達，強調已有具體計畫或眼看就要發生的事。",
+      "ex": "Este fin de semana vamos a visitar a nuestros abuelos.",
+      "exzh": "這個週末我們要去探望祖父母。"
+    },
+    {
+      "id": "es-a1-020",
+      "form": "estar + Gerundio（現在進行式）",
+      "target": "estar hablando",
+      "alts": [
+        "estoy estudiando",
+        "está lloviendo"
+      ],
+      "lv": "A1",
+      "cat": "現在式與核心動詞",
+      "struct": "estar（變位）+ 副動詞（-ar → -ando；-er/-ir → -iendo）",
+      "zh": "正在做某事（當下持續進行）",
+      "en": "present progressive tense",
+      "note": "注意不規則副動詞：leer→leyendo、dormir→durmiendo、pedir→pidiendo；ir/venir 極少用進行式。",
+      "ex": "Ahora estoy preparando un informe y está lloviendo afuera.",
+      "exzh": "我現在正在準備一份報告，外面正下著雨。"
+    },
+    {
+      "id": "es-a1-021",
+      "form": "tener que + Infinitivo（個人必須義務）",
+      "target": "tener que",
+      "alts": [
+        "tengo que",
+        "tienes que"
+      ],
+      "lv": "A1",
+      "cat": "情態與指示所有格",
+      "struct": "tener（變位）+ que + 動詞原形",
+      "zh": "（某人）必須／不得不做某事",
+      "en": "personal obligation (to have to)",
+      "note": "針對特定主詞的明確義務，可套用於各種時態（tuve que、tendré que）。",
+      "ex": "Mañana tengo que entregar el proyecto antes del mediodía.",
+      "exzh": "明天中午之前我必須交出這個專案。"
+    },
+    {
+      "id": "es-a1-022",
+      "form": "hay que + Infinitivo（泛指必要義務）",
+      "target": "hay que",
+      "lv": "A1",
+      "cat": "情態與指示所有格",
+      "struct": "hay que + 動詞原形（無人稱，不可加特定主詞）",
+      "zh": "應該／必須（泛指一般規則或大家）",
+      "en": "impersonal obligation (one must / it is necessary to)",
+      "note": "若要指明是「你必須」，改用 tienes que，切勿在 hay que 前後強加主詞。",
+      "ex": "Para hablar bien un idioma, hay que practicar todos los días.",
+      "exzh": "要把一門語言說好，每天都得練習。"
+    },
+    {
+      "id": "es-a1-023",
+      "form": "poder + Infinitivo（能力與請求許可）",
+      "target": "poder",
+      "alts": [
+        "puedo",
+        "puedes",
+        "puede"
+      ],
+      "lv": "A1",
+      "cat": "情態與指示所有格",
+      "struct": "poder（o > ue 變位）+ 動詞原形",
+      "zh": "能夠／可以（表能力、可能或禮貌請求）",
+      "en": "modal verb poder (can / may)",
+      "note": "「會某項學來的技能」常以 saber + 原形替代（Sé nadar），poder 偏重當下條件是否允許。",
+      "ex": "¿Puedes abrir la ventana, por favor? Hace mucho calor.",
+      "exzh": "可以請你開一下窗戶嗎？這裡好熱。"
+    },
+    {
+      "id": "es-a1-024",
+      "form": "querer / necesitar + Infinitivo（意願與需求）",
+      "target": "querer necesitar",
+      "alts": [
+        "querer",
+        "necesitar"
+      ],
+      "lv": "A1",
+      "cat": "情態與指示所有格",
+      "struct": "querer / necesitar + 動詞原形（主詞相同時不加 que）",
+      "zh": "想要／需要做某事",
+      "en": "expressing desire and necessity (same subject)",
+      "note": "主詞一致時直接接原形動詞；若希望「別人」做某事，則進入 B1 的 querer que + 虛擬式。",
+      "ex": "Necesito descansar un poco y quiero tomar un té caliente.",
+      "exzh": "我需要休息一下，想喝杯熱茶。"
+    },
+    {
+      "id": "es-a1-025",
+      "form": "指示形容詞與代詞（este / ese / aquel）",
+      "target": "este ese aquel",
+      "alts": [
+        "este",
+        "ese",
+        "aquel"
+      ],
+      "lv": "A1",
+      "cat": "情態與指示所有格",
+      "struct": "este（近說話者）/ ese（近聽者）/ aquel（遠離雙方）+ 性數一致",
+      "zh": "這個／那個／遠方那個（三層空間距離）",
+      "en": "demonstratives (three-way distance distinction)",
+      "note": "陽性複數形態不規則：estos、esos、aquellos（非 *estes/*eses）；現代正字法已不強制加重音符。",
+      "ex": "Este café está caliente, ese es tuyo y aquel edificio es antiguo.",
+      "exzh": "這杯咖啡是熱的，那杯是你的，遠處那棟建築很古老。"
+    },
+    {
+      "id": "es-a1-026",
+      "form": "中性指示代詞（esto / eso / aquello）",
+      "target": "esto eso aquello",
+      "alts": [
+        "esto",
+        "eso",
+        "aquello"
+      ],
+      "lv": "A1",
+      "cat": "情態與指示所有格",
+      "struct": "esto / eso / aquello（無複數、無陰陽性，不接名詞）",
+      "zh": "這件事／那件事／當初那件事",
+      "en": "neuter demonstratives for abstract ideas or unknown objects",
+      "note": "用於指稱未知物品、抽象概念或整句話，永不放在名詞前面修飾名詞。",
+      "ex": "¿Qué es esto? Eso que dijiste ayer me pareció muy interesante.",
+      "exzh": "這是什麼？你昨天說的那件事我覺得很有趣。"
+    },
+    {
+      "id": "es-a1-027",
+      "form": "前置所有格形容詞（mi / tu / su / nuestro）",
+      "target": "mi tu su",
+      "alts": [
+        "nuestro",
+        "vuestro"
+      ],
+      "lv": "A1",
+      "cat": "情態與指示所有格",
+      "struct": "mi(s) / tu(s) / su(s) / nuestro(a/os/as) / vuestro(a/os/as) + 名詞",
+      "zh": "我的／你的／他的／我們的",
+      "en": "unstressed possessive adjectives",
+      "note": "性數必須與「被擁有的事物」一致而非擁有者；nuestro/vuestro 有四種性數變化，mi/tu/su 僅分單複數。",
+      "ex": "Mi casa es pequeña, pero nuestros vecinos son muy amables.",
+      "exzh": "我家不大，但我們的鄰居非常親切。"
+    },
+    {
+      "id": "es-a1-028",
+      "form": "後置重讀所有格（mío / tuyo / suyo）",
+      "target": "mío tuyo suyo",
+      "alts": [
+        "mío",
+        "tuyo",
+        "suyo"
+      ],
+      "lv": "A1",
+      "cat": "情態與指示所有格",
+      "struct": "名詞 + mío/tuyo/suyo｜el/la + mío/tuyo/suyo（名詞化代詞）",
+      "zh": "我的／你的／他的（強調或獨立作代詞）",
+      "en": "stressed possessive adjectives and pronouns",
+      "note": "常接在不定冠詞結構後（un amigo mío「我的一位朋友」），或與定冠詞連用作「我的那個」。",
+      "ex": "Ese abrigo es mío y una compañera tuya dejó estas notas.",
+      "exzh": "那件大衣是我的，你的一位同事留下了這些筆記。"
+    },
+    {
+      "id": "es-a1-029",
+      "form": "muy vs. mucho（程度副詞 vs. 數量詞）",
+      "target": "muy mucho",
+      "alts": [
+        "muy",
+        "mucho"
+      ],
+      "lv": "A1",
+      "cat": "情態與指示所有格",
+      "struct": "muy + 形容詞／副詞｜mucho/a/os/as + 名詞｜動詞 + mucho",
+      "zh": "很／非常 vs. 很多",
+      "en": "muy (very) vs. mucho (much/many/a lot)",
+      "note": "muy 永不變形且不可單獨作答；比較級 mejor/peor/más/menos 前一律用 mucho（mucho mejor）。",
+      "ex": "Esta película es muy buena y tiene muchos efectos especiales.",
+      "exzh": "這部電影非常好看，而且有很多特效。"
+    },
+    {
+      "id": "es-a1-030",
+      "form": "también vs. tampoco（肯定「也」vs. 否定「也不」）",
+      "target": "también tampoco",
+      "alts": [
+        "también",
+        "tampoco"
+      ],
+      "lv": "A1",
+      "cat": "情態與指示所有格",
+      "struct": "肯定附和用 también｜否定附和用 tampoco（不可說 *también no）",
+      "zh": "也 vs. 也不",
+      "en": "also/too vs. neither/either",
+      "note": "tampoco 置於動詞前時省略 no（Yo tampoco voy）；置於動詞後則須配 no（No voy tampoco）。",
+      "ex": "A mí también me gusta viajar, pero tampoco me gusta volar de noche.",
+      "exzh": "我也喜歡旅行，不過我也不喜歡搭夜班飛機。"
+    },
+    {
+      "id": "es-a1-031",
+      "form": "no + 動詞（基本否定句位置）",
+      "target": "no tengo",
+      "alts": [
+        "no quiero",
+        "no es"
+      ],
+      "lv": "A1",
+      "cat": "否定與基礎介系詞",
+      "struct": "no + (受詞代詞) + 變位動詞",
+      "zh": "不／沒有（基本否定結構）",
+      "en": "basic verbal negation with no",
+      "note": "no 必須緊貼在變位動詞（或前置受詞代詞）前面，絕不插入主詞與 no 之間的其他助動詞。",
+      "ex": "No tengo tiempo hoy, pero mañana te llamo sin falta.",
+      "exzh": "我今天沒時間，但明天一定打電話給你。"
+    },
+    {
+      "id": "es-a1-032",
+      "form": "pero vs. sino（轉折「但是」vs. 更正「而是」）",
+      "target": "pero sino",
+      "alts": [
+        "pero",
+        "sino"
+      ],
+      "lv": "A1",
+      "cat": "否定與基礎介系詞",
+      "struct": "肯定或補充轉折用 pero｜前句否定、後句直接取代用 sino（接變位動詞用 sino que）",
+      "zh": "但是 vs. 而是",
+      "en": "pero (but) vs. sino (but rather)",
+      "note": "若前後兩句各有獨立變位動詞且為更正關係，必須用 sino que（No llamó, sino que vino）。",
+      "ex": "No vivo en Barcelona, sino en Valencia, pero viajo allí seguido.",
+      "exzh": "我不是住在巴塞隆納，而是住在瓦倫西亞，但我常去那裡。"
+    },
+    {
+      "id": "es-a1-033",
+      "form": "y / e 與 o / u（語音異化連接詞）",
+      "target": "e u",
+      "alts": [
+        "y",
+        "o"
+      ],
+      "lv": "A1",
+      "cat": "否定與基礎介系詞",
+      "struct": "i-/hi- 發音開頭前 y → e（hie- 雙母音除外）｜o-/ho- 開頭前 o → u",
+      "zh": "和／或（避免同母音碰撞的變體）",
+      "en": "euphonic conjunctions y→e and o→u",
+      "note": "注意 agua y hielo 因為 hie- 發 [je] 輔音滑音，故維持 y 不改 e；padres e hijos 則必改 e。",
+      "ex": "Estudiamos geografía e historia durante siete u ocho semanas.",
+      "exzh": "我們讀了七到八週的地理與歷史。"
+    },
+    {
+      "id": "es-a1-034",
+      "form": "介系詞 a 與人稱受詞 a personal",
+      "target": "a la",
+      "alts": [
+        "a las",
+        "veo a"
+      ],
+      "lv": "A1",
+      "cat": "否定與基礎介系詞",
+      "struct": "動詞 + a + 特定人物直接受詞｜ir/llegar + a + 地點｜a las + 時間點",
+      "zh": "往／在某時刻／標記特定人稱受詞",
+      "en": "preposition a and the personal a",
+      "note": "當直接受詞是具體人物或視同家人的寵物時，必須加 a personal（tener 表擁有時一般例外）。",
+      "ex": "A las ocho voy a recoger a mi hermana al aeropuerto.",
+      "exzh": "八點我要去機場接我妹妹。"
+    },
+    {
+      "id": "es-a1-035",
+      "form": "介系詞 de（所屬、材質、來源與分類）",
+      "target": "de",
+      "alts": [
+        "del",
+        "de la"
+      ],
+      "lv": "A1",
+      "cat": "否定與基礎介系詞",
+      "struct": "名詞 A + de + 名詞 B（西語無 's 所有格，一律用 de 倒置）",
+      "zh": "……的／來自／由……製成",
+      "en": "preposition de (possession, origin, material)",
+      "note": "表達材質、內容物或來源地時，de 後方通常不加冠詞：mesa de madera、taza de café。",
+      "ex": "El reloj de mi padre es de acero y viene de Suiza.",
+      "exzh": "我父親的手錶是鋼製的，來自瑞士。"
+    },
+    {
+      "id": "es-a1-036",
+      "form": "介系詞 en（空間位置、時間範圍與交通）",
+      "target": "en",
+      "alts": [
+        "en casa",
+        "en tren"
+      ],
+      "lv": "A1",
+      "cat": "否定與基礎介系詞",
+      "struct": "en + 地點內部或表面｜en + 月份／季節／年份｜en + 交通工具",
+      "zh": "在……裡／上／搭乘某交通工具",
+      "en": "preposition en (in, on, at, by transport)",
+      "note": "西語不細分英文 in 與 on，桌面上和房間內都用 en；唯一例外是走路用 a pie、騎馬用 a caballo。",
+      "ex": "En verano viajamos en tren y nos alojamos en un hotel céntrico.",
+      "exzh": "夏天我們搭火車旅行，住在市中心的飯店。"
+    },
+    {
+      "id": "es-a1-037",
+      "form": "介系詞 con / sin 與特殊形式 conmigo / contigo",
+      "target": "con sin",
+      "alts": [
+        "conmigo",
+        "contigo"
+      ],
+      "lv": "A1",
+      "cat": "否定與基礎介系詞",
+      "struct": "con + yo → conmigo｜con + tú → contigo｜sin + 名詞／原形動詞",
+      "zh": "和……一起／沒有……",
+      "en": "con/sin and fused forms conmigo/contigo",
+      "note": "切勿寫成 *con mí 或 *con ti；sin 後接泛指名詞時通常省略不定冠詞（sin azúcar）。",
+      "ex": "¿Quieres venir conmigo al cine? No puedo salir sin paraguas.",
+      "exzh": "你想跟我一起去看電影嗎？我沒帶傘不能出門。"
+    },
+    {
+      "id": "es-a1-038",
+      "form": "desde ... hasta ...（時間與空間的起訖點）",
+      "target": "desde hasta",
+      "alts": [
+        "desde",
+        "hasta"
+      ],
+      "lv": "A1",
+      "cat": "否定與基礎介系詞",
+      "struct": "desde + 起點 + hasta + 終點（口語常與 de ... a ... 互換）",
+      "zh": "從……到……（強調連續跨度）",
+      "en": "from ... until/to (spatial and temporal range)",
+      "note": "搭配具體鐘點時，desde las / hasta las 保留定冠詞；de nueve a cinco 則常省冠詞。",
+      "ex": "La biblioteca abre desde las nueve hasta las ocho de la tarde.",
+      "exzh": "圖書館從早上九點開放到晚上八點。"
+    },
+    {
+      "id": "es-a1-039",
+      "form": "介系詞 entre（在兩者之間與主格代詞例外）",
+      "target": "entre",
+      "alts": [
+        "entre tú y yo"
+      ],
+      "lv": "A1",
+      "cat": "否定與基礎介系詞",
+      "struct": "entre + A y B｜entre + 複數名詞（接人稱代詞保留主格 tú / yo）",
+      "zh": "在……之間／由……共同完成",
+      "en": "preposition entre (between/among)",
+      "note": "一般介系詞後接 mí/ti，但 entre 與 según 是著名例外，必須說 entre tú y yo。",
+      "ex": "Entre tú y yo, esta tienda está justo entre el banco y la estación.",
+      "exzh": "私下跟你說，這家店就在銀行和車站正中間。"
+    },
+    {
+      "id": "es-a1-040",
+      "form": "al + Infinitivo（當……的時候／一……就）",
+      "target": "al llegar",
+      "alts": [
+        "al entrar",
+        "al salir"
+      ],
+      "lv": "A1",
+      "cat": "否定與基礎介系詞",
+      "struct": "al + 動詞原形（可等價替換 cuando + 變位動詞）",
+      "zh": "當……時／一……就……（同時或緊接發生）",
+      "en": "al + infinitive (upon doing / when)",
+      "note": "精煉俐落的時間結構，亦可用於因果語境（Al no tener coche, voy en autobús）。",
+      "ex": "Al llegar a casa, me quité los zapatos y puse música.",
+      "exzh": "一回到家，我便脫下鞋子並放起音樂。"
+    },
+    {
+      "id": "es-a1-041",
+      "form": "qué vs. cuál（定義選擇疑問詞辨析）",
+      "target": "qué cuál",
+      "alts": [
+        "qué",
+        "cuál"
+      ],
+      "lv": "A1",
+      "cat": "疑問詞與易混動詞",
+      "struct": "¿Qué + ser?（問定義）｜¿Cuál + ser?（問名稱／特定項目）｜¿Qué + 名詞?",
+      "zh": "什麼 vs. 哪一個",
+      "en": "qué (what/definition) vs. cuál (which/specific item)",
+      "note": "西班牙標準用法中，名詞前多用 ¿Qué libro?，但在拉美常見 ¿Cuál libro?；問電話或地址一律用 ¿Cuál es...?",
+      "ex": "¿Qué es esto y cuál es tu número de teléfono?",
+      "exzh": "這是什麼？還有你的電話號碼是多少？"
+    },
+    {
+      "id": "es-a1-042",
+      "form": "quién / quiénes（詢問人物與介系詞前置）",
+      "target": "quién",
+      "alts": [
+        "quiénes"
+      ],
+      "lv": "A1",
+      "cat": "疑問詞與易混動詞",
+      "struct": "¿(介系詞) + Quién / Quiénes + 動詞?（隨單複數一致）",
+      "zh": "誰／哪些人",
+      "en": "interrogative quién/quiénes (who)",
+      "note": "介系詞必須放在疑問詞最前方（¿Con quién hablas?），不可像英文那樣把介系詞留在句尾。",
+      "ex": "¿Quién viene a la cena y con quién vas a sentarte?",
+      "exzh": "誰會來吃晚餐？你打算跟誰坐在一起？"
+    },
+    {
+      "id": "es-a1-043",
+      "form": "dónde / adónde / de dónde（位置與去向疑問）",
+      "target": "dónde adónde",
+      "alts": [
+        "dónde",
+        "adónde",
+        "de dónde"
+      ],
+      "lv": "A1",
+      "cat": "疑問詞與易混動詞",
+      "struct": "dónde（靜態位置）｜adónde（移動方向）｜de dónde（出發點與籍貫）",
+      "zh": "在哪裡／去哪裡／從哪裡來",
+      "en": "where / where to / where from",
+      "note": "所有直接與間接疑問詞都必須標記重音符號（tilde），以區分關係詞 donde。",
+      "ex": "¿De dónde eres y adónde vas de vacaciones este año?",
+      "exzh": "你是哪裡人？今年度假要去哪裡？"
+    },
+    {
+      "id": "es-a1-044",
+      "form": "cuándo / cuánto（時間與數量疑問詞）",
+      "target": "cuándo cuánto",
+      "alts": [
+        "cuándo",
+        "cuánto",
+        "cuántos"
+      ],
+      "lv": "A1",
+      "cat": "疑問詞與易混動詞",
+      "struct": "¿Cuándo + 動詞?｜¿Cuánto/a/os/as + 名詞?（修飾名詞時性數一致）",
+      "zh": "何時／多少",
+      "en": "when vs. how much / how many",
+      "note": "cuánto 修飾動詞時不變形（¿Cuánto cuesta?）；修飾名詞時隨名詞變四形（¿Cuántas personas?）。",
+      "ex": "¿Cuándo empieza la clase y cuántos estudiantes hay?",
+      "exzh": "課程什麼時候開始？有多少位學生？"
+    },
+    {
+      "id": "es-a1-045",
+      "form": "cómo / por qué（方式與原因疑問詞）",
+      "target": "cómo por qué",
+      "alts": [
+        "cómo",
+        "por qué"
+      ],
+      "lv": "A1",
+      "cat": "疑問詞與易混動詞",
+      "struct": "¿Cómo + 動詞?（如何／長相性格）｜¿Por qué + 動詞?（為何；回答用 porque）",
+      "zh": "如何／怎麼樣／為什麼",
+      "en": "how vs. why (por qué vs. porque)",
+      "note": "區分四胞胎：por qué（為何）、porque（因為）、el porqué（原因名詞）、por que（介詞+關係詞）。",
+      "ex": "¿Cómo se llama tu pueblo y por qué te mudaste aquí?",
+      "exzh": "你的家鄉叫什麼名字？你為什麼搬到這裡？"
+    },
+    {
+      "id": "es-a1-046",
+      "form": "saber vs. conocer（知道技能 vs. 認識熟悉）",
+      "target": "saber conocer",
+      "alts": [
+        "saber",
+        "conocer"
+      ],
+      "lv": "A1",
+      "cat": "疑問詞與易混動詞",
+      "struct": "saber + 資訊／從句／原形動詞（技能）｜conocer + 人／地點／事物（熟悉）",
+      "zh": "知道／會（技能）vs. 認識／熟悉",
+      "en": "saber (facts/skills) vs. conocer (people/places)",
+      "note": "saber 第一人稱現在式為 sé，conocer 為 conozco；認識某人要記得加 a personal。",
+      "ex": "Sé tocar la guitarra y conozco bien el barrio antiguo.",
+      "exzh": "我會彈吉他，而且很熟悉老城區。"
+    },
+    {
+      "id": "es-a1-047",
+      "form": "pedir vs. preguntar（點餐索取 vs. 提問詢問）",
+      "target": "pedir preguntar",
+      "alts": [
+        "pedir",
+        "preguntar"
+      ],
+      "lv": "A1",
+      "cat": "疑問詞與易混動詞",
+      "struct": "pedir + 物品／幫忙／點餐（e > i）｜preguntar + 問題／疑問句（詢問資訊）",
+      "zh": "請求／點餐 vs. 提問／打聽",
+      "en": "pedir (to ask for/order) vs. preguntar (to ask a question)",
+      "note": "不可用 *pedir una pregunta，說「問問題」用 hacer una pregunta 或 preguntar；「問某人」用 preguntar a。",
+      "ex": "Voy a pedir la cuenta y preguntar dónde está la parada.",
+      "exzh": "我要去結帳，順便問一下公車站牌在哪裡。"
+    },
+    {
+      "id": "es-a1-048",
+      "form": "ir vs. venir / llevar vs. traer（去來與帶去帶來）",
+      "target": "ir venir",
+      "alts": [
+        "llevar traer",
+        "llevar",
+        "traer"
+      ],
+      "lv": "A1",
+      "cat": "疑問詞與易混動詞",
+      "struct": "ir / llevar（朝離開說話者的方向）｜venir / traer（朝說話者所在地移動）",
+      "zh": "去／帶去 vs. 來／帶來（嚴格以說話者為中心）",
+      "en": "speaker-centered motion verbs (ir/venir, llevar/traer)",
+      "note": "不同於英文「I'm coming!」，回應他人呼喚「我馬上過去」時西語必說 ¡Ya voy! 而非 *¡Ya vengo!。",
+      "ex": "¡Ya voy! Te llevo el informe y mañana te traigo los libros.",
+      "exzh": "我馬上過去！我把報告帶過去給你，明天再帶書過來。"
+    },
+    {
+      "id": "es-a1-049",
+      "form": "頻率副詞（siempre / a menudo / a veces / nunca）",
+      "target": "siempre nunca",
+      "alts": [
+        "a menudo",
+        "a veces",
+        "casi nunca"
+      ],
+      "lv": "A1",
+      "cat": "疑問詞與易混動詞",
+      "struct": "siempre > casi siempre > a menudo > a veces > casi nunca > nunca",
+      "zh": "總是／經常／有時／從不（頻率階層）",
+      "en": "adverbs of frequency",
+      "note": "nunca 置於動詞前不加 no（Nunca bebo café）；置於動詞後則必須補 no（No bebo café nunca）。",
+      "ex": "Casi siempre desayuno fruta, pero nunca tomo refrescos.",
+      "exzh": "我幾乎每天早餐都吃水果，但從來不喝汽水。"
+    },
+    {
+      "id": "es-a1-050",
+      "form": "時間表達（Es la una / Son las ... / A las ...）",
+      "target": "son las",
+      "alts": [
+        "es la una",
+        "a las"
+      ],
+      "lv": "A1",
+      "cat": "疑問詞與易混動詞",
+      "struct": "一點用單數 Es la una｜其餘整點用複數 Son las + 數字｜在幾點用 a la / a las",
+      "zh": "幾點鐘／在幾點（時間與鐘點句型）",
+      "en": "telling time and scheduling (ser + la/las)",
+      "note": "過半小時後常用減法表示（Son las cuatro menos cuarto「三點四十五分」），拉美亦常用 faltan quince para las cuatro。",
+      "ex": "Ahora son las tres y media; la reunión empieza a las cuatro.",
+      "exzh": "現在三點半，會議四點開始。"
+    },
+    {
+      "id": "es-a2-001",
+      "form": "Pretérito perfecto compuesto（現在完成過去式）",
+      "target": "he hecho",
+      "alts": [
+        "ha estado",
+        "hemos visto"
+      ],
+      "lv": "A2",
+      "cat": "過去時態體系",
+      "struct": "haber（he/has/ha/hemos/habéis/han）+ 過去分詞（-ado / -ido）",
+      "zh": "已經做了……（與現在相連的過去經歷）",
+      "en": "present perfect indicative",
+      "note": "搭配 hoy、esta semana、este mes、alguna vez、todavía no 等未結束時間標記；過去分詞永不變性數。",
+      "ex": "Esta semana he trabajado mucho y todavía no he descansado.",
+      "exzh": "這週我工作得很辛苦，到現在都還沒休息。"
+    },
+    {
+      "id": "es-a2-002",
+      "form": "不規則過去分詞（hecho / dicho / escrito / visto）",
+      "target": "dicho escrito",
+      "alts": [
+        "hecho",
+        "visto",
+        "abierto",
+        "puesto"
+      ],
+      "lv": "A2",
+      "cat": "過去時態體系",
+      "struct": "hacer→hecho｜decir→dicho｜escribir→escrito｜ver→visto｜abrir→abierto｜volver→vuelto",
+      "zh": "高頻不規則過去分詞核心組",
+      "en": "irregular past participles",
+      "note": "同根複合動詞亦遵循相同不規則變化：deshacer→deshecho、describir→descrito、devolver→devuelto。",
+      "ex": "¿Has visto la nota que te he dejado escrita sobre la mesa?",
+      "exzh": "你看到我寫好留在桌上的字條了嗎？"
+    },
+    {
+      "id": "es-a2-003",
+      "form": "Pretérito indefinido 規則變化（點過去式）",
+      "target": "hablé comí viví",
+      "alts": [
+        "hablé",
+        "comí",
+        "viví"
+      ],
+      "lv": "A2",
+      "cat": "過去時態體系",
+      "struct": "-ar: -é/-aste/-ó/-amos/-asteis/-aron｜-er/-ir: -í/-iste/-ió/-imos/-isteis/-ieron",
+      "zh": "過去已完結的單次動作（簡單過去式）",
+      "en": "preterite indicative (regular forms)",
+      "note": "搭配 ayer、anoche、el año pasado、en 2020 等明確已結束時間點；注意重音標記區分 hablo 與 habló。",
+      "ex": "Ayer estudié dos horas, cené temprano y dormí muy bien.",
+      "exzh": "昨天我讀了兩小時書，早早吃了晚餐，睡得很香。"
+    },
+    {
+      "id": "es-a2-004",
+      "form": "Pretérito indefinido 強不規則字根（tuve / hice / fui）",
+      "target": "tuve hice fui",
+      "alts": [
+        "tuve",
+        "hice",
+        "estuve",
+        "fui"
+      ],
+      "lv": "A2",
+      "cat": "過去時態體系",
+      "struct": "字根變化（tuv-/estuv-/hic-/pud-/pus-/sup-/vin-/dij-）+ -e/-iste/-o/-imos/-isteis/-ieron",
+      "zh": "強不規則點過去式（無重音詞尾組）",
+      "en": "strong irregular preterite stems",
+      "note": "強不規則組的第一、三人稱單數詞尾皆不加重音符；ser 與 ir 的點過去式完全同形（fui/fuiste/fue）。",
+      "ex": "La semana pasada fui a Sevilla, tuve una reunión e hice nuevos amigos.",
+      "exzh": "上週我去了塞維亞，開了一場會，還交了新朋友。"
+    },
+    {
+      "id": "es-a2-005",
+      "form": "Pretérito imperfecto（過去未完成式：背景與習慣）",
+      "target": "hablaba comía",
+      "alts": [
+        "era",
+        "iba",
+        "veía"
+      ],
+      "lv": "A2",
+      "cat": "過去時態體系",
+      "struct": "-ar: -aba/-abas/-aba/-ábamos/-aban｜-er/-ir: -ía/-ías/-ía/-íamos/-ían",
+      "zh": "過去習慣、持續狀態與場景描寫",
+      "en": "imperfect indicative (habitual past & background)",
+      "note": "全西語僅有三個不規則未完成過去式動詞：ser（era）、ir（iba）、ver（veía）。",
+      "ex": "Cuando era niño, siempre jugaba en el parque y veía dibujos animados.",
+      "exzh": "小時候我總是在公園玩耍，還會看卡通。"
+    },
+    {
+      "id": "es-a2-006",
+      "form": "Indefinido vs. Imperfecto（敘事主線 vs. 背景）",
+      "target": "llovía salí",
+      "alts": [
+        "estaba llegó",
+        "hacía fuimos"
+      ],
+      "lv": "A2",
+      "cat": "過去時態體系",
+      "struct": "背景環境／進行中狀態用 Imperfecto｜突發事件／推動情節用 Indefinido",
+      "zh": "過去敘事雙時態分工（背景 vs. 事件）",
+      "en": "preterite vs. imperfect in narrative",
+      "note": "把故事想像成舞台：Imperfecto 佈置燈光與佈景，Indefinido 則是主角一步步登場的動作。",
+      "ex": "Llovía mucho cuando salí de la oficina y tomé un taxi.",
+      "exzh": "我離開辦公室搭上計程車時，外面正下著大雨。"
+    },
+    {
+      "id": "es-a2-007",
+      "form": "acabar de + Infinitivo",
+      "target": "acabar de",
+      "lv": "A2",
+      "cat": "過去時態體系",
+      "struct": "acabar（現在式／過去未完成式）+ de + 動詞原形",
+      "zh": "剛剛才做完某事",
+      "en": "to have just done something",
+      "note": "現在式表「剛才」（acabo de llegar），過去未完成式表「當時剛做完」（acababa de salir）；極少用於點過去式。",
+      "ex": "Acabo de terminar la clase y ahora voy a almorzar.",
+      "exzh": "我剛上完課，現在要去吃午餐。"
+    },
+    {
+      "id": "es-a2-008",
+      "form": "Indefinido vs. Perfecto（時間邊界對比）",
+      "target": "ayer hoy",
+      "alts": [
+        "esta semana",
+        "el año pasado"
+      ],
+      "lv": "A2",
+      "cat": "過去時態體系",
+      "struct": "未結束時間（hoy / este año）→ Perfecto｜已結束時間（ayer / el lunes pasado）→ Indefinido",
+      "zh": "完成式與點過去式的時間標記對立",
+      "en": "present perfect vs. preterite time markers",
+      "note": "此對立在西班牙半島最為嚴謹；拉丁美洲與加納利群島在日常口語中即使配 hoy 也常使用 Indefinido。",
+      "ex": "Ayer compré pan en el mercado, y hoy he comprado fruta fresca.",
+      "exzh": "昨天我在市場買了麵包，今天又買了新鮮水果。"
+    },
+    {
+      "id": "es-a2-009",
+      "form": "estar（Imperfecto）+ Gerundio（過去進行式）",
+      "target": "estaba leyendo",
+      "alts": [
+        "estaba comiendo",
+        "estaban hablando"
+      ],
+      "lv": "A2",
+      "cat": "過去時態體系",
+      "struct": "estaba / estabas / estaban + 副動詞（常接 cuando + Indefinido 打斷動作）",
+      "zh": "過去某刻正在做某事（常被另一事件打斷）",
+      "en": "past progressive interrupted by preterite",
+      "note": "若用 estuvo + 副動詞，則強調過去一段已完全封閉的時間內持續進行（Estuvo lloviendo todo el día）。",
+      "ex": "Estaba leyendo un artículo cuando sonó el teléfono.",
+      "exzh": "我正讀著一篇文章時，電話響了。"
+    },
+    {
+      "id": "es-a2-010",
+      "form": "saber / conocer / poder 在點過去式中的語意轉變",
+      "target": "supe pude",
+      "alts": [
+        "supe",
+        "pude",
+        "conocí",
+        "quise"
+      ],
+      "lv": "A2",
+      "cat": "過去時態體系",
+      "struct": "supe（得知）｜conocí（初次結識）｜no pude（試了但沒做到）｜no quise（拒絕）",
+      "zh": "狀態動詞轉入點過去式產生的動作義",
+      "en": "meaning shifts of stative verbs in the preterite",
+      "note": "Imperfecto 保留靜態背景（sabía「原本就知道」），Indefinido 聚焦於轉折點或成敗結果（supe「後來得知」）。",
+      "ex": "Ayer supe la noticia y por fin conocí a la directora del centro.",
+      "exzh": "昨天我得知了這個消息，並終於認識了中心主任。"
+    },
+    {
+      "id": "es-a2-011",
+      "form": "volver a + Infinitivo（再次做某事）",
+      "target": "volver a",
+      "lv": "A2",
+      "cat": "動詞短語與時間跨度",
+      "struct": "volver（o > ue）+ a + 動詞原形（切勿再重複加 otra vez）",
+      "zh": "再次／重新做某事",
+      "en": "to do something again",
+      "note": "西語表達「再做一次」最地道的方式就是 volver a + 原形，比句尾貼 otra vez 更自然精練。",
+      "ex": "Después del descanso, volvimos a repasar las reglas de acentuación.",
+      "exzh": "休息過後，我們又重新複習了重音規則。"
+    },
+    {
+      "id": "es-a2-012",
+      "form": "dejar de + Infinitivo（停止／戒除某事）",
+      "target": "dejar de",
+      "lv": "A2",
+      "cat": "動詞短語與時間跨度",
+      "struct": "dejar + de + 動詞原形（否定形式 no dejar de 表「別忘了／不停地」）",
+      "zh": "停止做某事／戒掉某習慣",
+      "en": "to stop / quit doing something",
+      "note": "no dejar de + 原形有兩層實用義：表勸告「務必去看」（No dejes de visitarlo）或「不停地」（No deja de llover）。",
+      "ex": "Mi tío dejó de fumar hace tres años y ahora corre maratones.",
+      "exzh": "我舅舅三年前戒了菸，現在都在跑馬拉松。"
+    },
+    {
+      "id": "es-a2-013",
+      "form": "empezar a / comenzar a + Infinitivo（開始做某事）",
+      "target": "empezar a",
+      "alts": [
+        "comenzar a"
+      ],
+      "lv": "A2",
+      "cat": "動詞短語與時間跨度",
+      "struct": "empezar / comenzar（e > ie）+ a + 動詞原形",
+      "zh": "開始做某事",
+      "en": "to start / begin doing something",
+      "note": "別忘記介系詞 a；注意第一人稱點過去式與虛擬式須拼寫調整 z → c（empecé、comencemos）。",
+      "ex": "Empezamos a estudiar español juntos el otoño pasado.",
+      "exzh": "去年秋天我們開始一起學西班牙語。"
+    },
+    {
+      "id": "es-a2-014",
+      "form": "terminar de + Infinitivo（完成某項動作）",
+      "target": "terminar de",
+      "lv": "A2",
+      "cat": "動詞短語與時間跨度",
+      "struct": "terminar + de + 動詞原形（否定 no terminar de 表「始終未能完全」）",
+      "zh": "做完／結束某件事",
+      "en": "to finish doing something",
+      "note": "no terminar de convencer 是極高頻中級表達，意思是「始終沒能讓我完全信服」。",
+      "ex": "Cuando termines de cenar, ayúdame a recoger la cocina.",
+      "exzh": "你吃完晚餐後，幫我收拾一下廚房。"
+    },
+    {
+      "id": "es-a2-015",
+      "form": "seguir / continuar + Gerundio（繼續／仍然做）",
+      "target": "seguir",
+      "alts": [
+        "continuar"
+      ],
+      "lv": "A2",
+      "cat": "動詞短語與時間跨度",
+      "struct": "seguir（e > i）/ continuar + 副動詞｜seguir + sin + 原形（仍然還沒）",
+      "zh": "繼續做某事／依然處於某狀態",
+      "en": "to keep / continue doing something",
+      "note": "否定形式不可說 *seguir no haciendo，而必須轉為 seguir sin + 原形（Sigo sin entenderlo）。",
+      "ex": "Aunque ya es tarde, Elena sigue trabajando en su diseño.",
+      "exzh": "雖然天色已晚，艾蓮娜仍在繼續處理她的設計。"
+    },
+    {
+      "id": "es-a2-016",
+      "form": "llevar + 時間 + Gerundio（持續至今的時長）",
+      "target": "llevar",
+      "alts": [
+        "llevo años",
+        "lleva meses"
+      ],
+      "lv": "A2",
+      "cat": "動詞短語與時間跨度",
+      "struct": "llevar（現在式／過未完）+ 時間段 + 副動詞（不可單用過去式事件）",
+      "zh": "做某事已經持續了多久",
+      "en": "to have been doing something for [duration]",
+      "note": "此結構本身就表達持續到參照點，因此不能用點過去式 *llevé；口語頻率極高。",
+      "ex": "Llevo dos años viviendo en Taipéi y me encanta la ciudad.",
+      "exzh": "我住在臺北已經兩年了，非常喜歡這座城市。"
+    },
+    {
+      "id": "es-a2-017",
+      "form": "llevar + 時間 + sin + Infinitivo（多久沒做某事）",
+      "target": "llevar sin",
+      "alts": [
+        "llevo sin"
+      ],
+      "lv": "A2",
+      "cat": "動詞短語與時間跨度",
+      "struct": "llevar + 時間段 + sin + 動詞原形",
+      "zh": "已經有多久沒有做某事",
+      "en": "to have gone [duration] without doing something",
+      "note": "這是 llevar + 時間 + 副動詞的專屬否定結構，切勿寫成 *llevo dos meses no viéndolo。",
+      "ex": "Llevamos casi un mes sin vernos por culpa del trabajo.",
+      "exzh": "因為工作的關係，我們快一個月沒見面了。"
+    },
+    {
+      "id": "es-a2-018",
+      "form": "hace + 時間（……以前）",
+      "target": "hace",
+      "alts": [
+        "hace poco",
+        "hace dos años"
+      ],
+      "lv": "A2",
+      "cat": "動詞短語與時間跨度",
+      "struct": "點過去式動詞 + hace + 時間段（或置於句首 Hace + 時間 + que + 點過去式）",
+      "zh": "在……時間之前",
+      "en": "ago (time elapsed since a past event)",
+      "note": "hace 恆為單數，即使接複數時間名詞（hace cinco días）也絕不寫 *hacen。",
+      "ex": "Nos conocimos en un congreso hace exactamente cuatro años.",
+      "exzh": "我們正好是在四年前的一場研討會上認識的。"
+    },
+    {
+      "id": "es-a2-019",
+      "form": "hace + 時間 + que + 現在式（持續至今多久）",
+      "target": "hace que",
+      "alts": [
+        "desde hace"
+      ],
+      "lv": "A2",
+      "cat": "動詞短語與時間跨度",
+      "struct": "Hace + 時間 + que + 現在式｜現在式 + desde hace + 時間",
+      "zh": "已經做某事多久了（動作仍在持續）",
+      "en": "for [duration] up to now (since)",
+      "note": "若動詞在句首，必須用 desde hace（Estudio español desde hace un año），不可省去 desde。",
+      "ex": "Hace tres meses que practico piano todas las tardes.",
+      "exzh": "我每天傍晚練習鋼琴已經三個月了。"
+    },
+    {
+      "id": "es-a2-020",
+      "form": "soler + Infinitivo（向來習慣做某事）",
+      "target": "soler",
+      "alts": [
+        "suelo",
+        "solía"
+      ],
+      "lv": "A2",
+      "cat": "動詞短語與時間跨度",
+      "struct": "soler（o > ue，僅常用現在式與過去未完成式）+ 動詞原形",
+      "zh": "通常／習慣於做某事",
+      "en": "to usually / tend to do something",
+      "note": "soler 是不完全動詞，因語義表達反覆習慣，幾乎不用於未來式、命令式或點過去式。",
+      "ex": "Los domingos solemos desayunar tarde y leer el periódico.",
+      "exzh": "星期天我們通常會晚點吃早餐，順便看報紙。"
+    },
+    {
+      "id": "es-a2-021",
+      "form": "直接受詞代詞（lo / la / los / las）",
+      "target": "lo la los las",
+      "alts": [
+        "lo",
+        "la",
+        "los",
+        "las"
+      ],
+      "lv": "A2",
+      "cat": "受詞代詞與反身語態",
+      "struct": "lo（陽單）/ la（陰單）/ los（陽複）/ las（陰複）+ 變位動詞",
+      "zh": "直接受詞代詞（取代已提及的人事物）",
+      "en": "direct object pronouns",
+      "note": "標準規範中指人陽單用 lo，西班牙中部口語常見 leísmo（以 le 指男性單數人稱受詞），寫作仍宜守 lo。",
+      "ex": "¿Compraste las entradas? Sí, las compré esta mañana por internet.",
+      "exzh": "你買門票了嗎？對，我今天早上在網路上買好了。"
+    },
+    {
+      "id": "es-a2-022",
+      "form": "間接受詞代詞（me / te / le / nos / os / les）",
+      "target": "me te le",
+      "alts": [
+        "nos",
+        "les"
+      ],
+      "lv": "A2",
+      "cat": "受詞代詞與反身語態",
+      "struct": "me / te / le / nos / os / les + 變位動詞（不分陰陽性）",
+      "zh": "間接受詞代詞（動作的接收對象：給……）",
+      "en": "indirect object pronouns",
+      "note": "le 與 les 不分性別；為消除歧義，句尾常補 a él / a ella / a usted。",
+      "ex": "Le envié un mensaje a Marta para confirmar la hora.",
+      "exzh": "我傳了訊息給瑪塔確認時間。"
+    },
+    {
+      "id": "es-a2-023",
+      "form": "雙受詞代詞與 le / les → se 音變",
+      "target": "se lo",
+      "alts": [
+        "se la",
+        "se los",
+        "se las"
+      ],
+      "lv": "A2",
+      "cat": "受詞代詞與反身語態",
+      "struct": "間接受詞在前 + 直接受詞在後｜le/les + lo/la/los/las → se + lo/la/los/las",
+      "zh": "雙代詞並用順序與強制音變（se lo）",
+      "en": "double object pronouns (le/les becomes se)",
+      "note": "口訣「先間接後直接，雙 L 碰撞前變 se」；se 在此不表反身，僅為避免 *le lo 拗口。",
+      "ex": "¿Ya le diste el regalo a tu madre? Sí, se lo di ayer.",
+      "exzh": "你把禮物給你媽媽了嗎？對，我昨天給她了。"
+    },
+    {
+      "id": "es-a2-024",
+      "form": "受詞代詞於動詞短語中的雙位規則",
+      "target": "dármelo",
+      "alts": [
+        "dándomelo",
+        "voy a verlo"
+      ],
+      "lv": "A2",
+      "cat": "受詞代詞與反身語態",
+      "struct": "代詞可置於變位動詞前（Te lo voy a dar）或連寫於原形／副動詞後（Voy a dártelo）",
+      "zh": "代詞前置或後附於原形／副動詞",
+      "en": "pronoun placement with infinitives and gerunds",
+      "note": "代詞後附使音節增加時，常需補寫重音符號以維持原本重音位置（如 dar→dármelo、leyendo→leyéndolo）。",
+      "ex": "Estoy preparándote un café; te lo llevo en un minuto.",
+      "exzh": "我正在幫你泡咖啡，一分鐘後端給你。"
+    },
+    {
+      "id": "es-a2-025",
+      "form": "介系詞後人稱代詞（para mí / para ti / sí）",
+      "target": "para mí",
+      "alts": [
+        "para ti",
+        "a mí",
+        "de ti"
+      ],
+      "lv": "A2",
+      "cat": "受詞代詞與反身語態",
+      "struct": "介系詞 + mí / ti / él / ella / usted / nosotros / ellos / sí（反身）",
+      "zh": "介系詞後接重讀人稱代詞",
+      "en": "prepositional object pronouns",
+      "note": "mí 必加重音符以區別所有格 mi；ti 絕不加重音符（沒有同形異義詞）。",
+      "ex": "Este paquete es para ti, pero la carta es para mí.",
+      "exzh": "這個包裹是給你的，但那封信是給我的。"
+    },
+    {
+      "id": "es-a2-026",
+      "form": "間接受詞重複強調（A mí me ... / Le di a ...）",
+      "target": "a mí me",
+      "alts": [
+        "a ella le",
+        "a nosotros nos"
+      ],
+      "lv": "A2",
+      "cat": "受詞代詞與反身語態",
+      "struct": "A + 具體名詞／代詞 + 對應間接受詞代詞 + 動詞（兩者同時出現）",
+      "zh": "間接受詞複指結構（強調或常規必用）",
+      "en": "redundant indirect object pronoun doubling",
+      "note": "句中已寫出 a Juan，動詞前仍幾乎必須保留 le（Le regalé un libro a Juan），絕不可省略代詞。",
+      "ex": "A mí me parece una buena idea, y a Luis le conviene el horario.",
+      "exzh": "對我來說這是個好主意，這個時段也方便路易斯。"
+    },
+    {
+      "id": "es-a2-027",
+      "form": "前置受詞強制複指（El libro lo leí ayer）",
+      "target": "el libro lo",
+      "alts": [
+        "a Juan lo",
+        "la carta la"
+      ],
+      "lv": "A2",
+      "cat": "受詞代詞與反身語態",
+      "struct": "直接受詞提前至句首作話題 → 動詞前必須補上對應 lo / la / los / las",
+      "zh": "話題前置時的直接受詞代詞複指",
+      "en": "clitic doubling with topicalized direct objects",
+      "note": "一般語序不重複直接受詞，但一旦把直接受詞挪到動詞前面強調，複指代詞就變成強制規則。",
+      "ex": "Esas fotos las tomamos en Granada durante el viaje de primavera.",
+      "exzh": "那些照片是我們春天旅行時在格拉納達拍的。"
+    },
+    {
+      "id": "es-a2-028",
+      "form": "互相動詞（nos / os / se 相互動作）",
+      "target": "nos vemos",
+      "alts": [
+        "se abrazan",
+        "nos ayudamos"
+      ],
+      "lv": "A2",
+      "cat": "受詞代詞與反身語態",
+      "struct": "複數代詞 nos / os / se + 動詞（可補 mutuamente / el uno al otro 消除歧義）",
+      "zh": "互相做某事（彼此見面、幫助、聯絡）",
+      "en": "reciprocal verbs (each other)",
+      "note": "外表與反身動詞相同，但僅用於複數主詞；常見搭配如 conocerse、escribirse、entenderse。",
+      "ex": "Nos escribimos cada semana y nos ayudamos cuando hace falta.",
+      "exzh": "我們每週都會互相寫信，有需要時彼此幫忙。"
+    },
+    {
+      "id": "es-a2-029",
+      "form": "代詞式變義動詞（ir vs. irse / quedar vs. quedarse）",
+      "target": "ir irse",
+      "alts": [
+        "irse",
+        "quedarse",
+        "dormirse"
+      ],
+      "lv": "A2",
+      "cat": "受詞代詞與反身語態",
+      "struct": "ir（去某地）vs. irse（離開）｜dormir（睡覺）vs. dormirse（入睡）｜quedar（約定）vs. quedarse（留下）",
+      "zh": "加掛反身代詞引發的動詞語意分化",
+      "en": "pronominal verbs with meaning change",
+      "note": "許多日常動詞加上 se 後聚焦於狀態轉變或離開起點，如 acordar（協議）vs. acordarse de（記得）。",
+      "ex": "Me voy ahora mismo, pero tú puedes quedarte un rato más.",
+      "exzh": "我現在就走，不過你可以再多留一會兒。"
+    },
+    {
+      "id": "es-a2-030",
+      "form": "parecer（看起來像／覺得：me parece que）",
+      "target": "me parece",
+      "alts": [
+        "me parece que",
+        "parece"
+      ],
+      "lv": "A2",
+      "cat": "受詞代詞與反身語態",
+      "struct": "parecer + 形容詞／名詞｜me/te/le parece + 形容詞 / que + 陳述句",
+      "zh": "看起來像／（某人）覺得……",
+      "en": "parecer (to seem / to think in one's opinion)",
+      "note": "肯定形式 me parece que 接直陳式；一旦否定（no me parece que），在 B1 即會觸發虛擬式。",
+      "ex": "Me parece que esta solución es práctica y parece muy sencilla.",
+      "exzh": "我覺得這個解法很實用，而且看起來非常簡單。"
+    },
+    {
+      "id": "es-a2-031",
+      "form": "優劣比較級（más / menos ... que）",
+      "target": "más que",
+      "alts": [
+        "menos que"
+      ],
+      "lv": "A2",
+      "cat": "比較與不定否定",
+      "struct": "más / menos + 形容詞／副詞／名詞 + que（接數字時改用 más/menos de）",
+      "zh": "比……更／較少（不平等比較）",
+      "en": "comparatives of superiority and inferiority",
+      "note": "接數字前必用 de（Tengo más de veinte libros），但否定句 no ... más que 表示「只不過／僅有」。",
+      "ex": "Este tren es más rápido que el autobús y tarda menos de una hora.",
+      "exzh": "這班火車比公車快，而且花不到一小時。"
+    },
+    {
+      "id": "es-a2-032",
+      "form": "同等比較級（tan + 形容詞／副詞 + como）",
+      "target": "tan como",
+      "alts": [
+        "tan"
+      ],
+      "lv": "A2",
+      "cat": "比較與不定否定",
+      "struct": "tan + 形容詞／副詞 + como（tan 不變性數）",
+      "zh": "和……一樣（性質或程度相同）",
+      "en": "comparative of equality with adjectives/adverbs",
+      "note": "切勿將英文 as...as 誤譯成 *como...como，前半必須用 tan，後半才接 como。",
+      "ex": "Tu hermano habla tan claro como un locutor de radio.",
+      "exzh": "你哥哥說話跟廣播主持人一樣清晰。"
+    },
+    {
+      "id": "es-a2-033",
+      "form": "數量同等比較（tanto/a/os/as + 名詞 + como）",
+      "target": "tanto como",
+      "alts": [
+        "tantos como",
+        "tanta como"
+      ],
+      "lv": "A2",
+      "cat": "比較與不定否定",
+      "struct": "tanto/tanta/tantos/tantas + 名詞 + como｜動詞 + tanto como",
+      "zh": "和……一樣多（數量或動作程度相等）",
+      "en": "comparative of equality with nouns and verbs",
+      "note": "修飾名詞時 tanto 須隨名詞變四形；修飾動詞時維持不變形 tanto como（Trabaja tanto como tú）。",
+      "ex": "En esta librería hay tantos libros de arte como de historia.",
+      "exzh": "這家書店裡的藝術書和歷史書一樣多。"
+    },
+    {
+      "id": "es-a2-034",
+      "form": "不規則比較級（mejor / peor / mayor / menor）",
+      "target": "mejor peor",
+      "alts": [
+        "mayor menor",
+        "mejor",
+        "peor"
+      ],
+      "lv": "A2",
+      "cat": "比較與不定否定",
+      "struct": "bueno→mejor｜malo→peor｜grande→mayor（年長/重大）｜pequeño→menor（年幼/次要）",
+      "zh": "更好／更差／更年長／更年幼",
+      "en": "irregular comparatives",
+      "note": "不可說 *más mejor 或 *más peor；指純粹物理尺寸大小仍用 más grande / más pequeño。",
+      "ex": "Mi hermana mayor cocina mejor que yo, pero esta mesa es más grande.",
+      "exzh": "我姊姊做菜比我好吃，不過這張桌子比較大。"
+    },
+    {
+      "id": "es-a2-035",
+      "form": "相對最高級（el / la más ... de）",
+      "target": "el más de",
+      "alts": [
+        "la más de",
+        "el menos de"
+      ],
+      "lv": "A2",
+      "cat": "比較與不定否定",
+      "struct": "el / la / los / las (+ 名詞) + más / menos + 形容詞 + de + 範圍",
+      "zh": "在……之中最……（相對最高級）",
+      "en": "relative superlative (the most ... in/of)",
+      "note": "範圍前一律用介系詞 de 而非 *en（el edificio más alto de la ciudad，不可說 *en la ciudad）。",
+      "ex": "Es el restaurante más tranquilo del barrio y el menos caro.",
+      "exzh": "這是這區最安靜也最不貴的餐廳。"
+    },
+    {
+      "id": "es-a2-036",
+      "form": "絕對最高級（-ísimo / -ísima）",
+      "target": "buenísimo",
+      "alts": [
+        "altísimo",
+        "muchísimo",
+        "riquísimo"
+      ],
+      "lv": "A2",
+      "cat": "比較與不定否定",
+      "struct": "形容詞／副詞去尾母音 + -ísimo/a/os/as（表示極致程度）",
+      "zh": "非常／極其……（絕對最高級詞綴）",
+      "en": "absolute superlative (-ísimo)",
+      "note": "注意拼寫保全發音：rico→riquísimo、largo→larguísimo、feliz→felicísimo；亦可配 muy 或 sumamente。",
+      "ex": "La paella estaba riquísima y el paisaje era bellísimo.",
+      "exzh": "那道西班牙海鮮飯極其美味，風景也美極了。"
+    },
+    {
+      "id": "es-a2-037",
+      "form": "不定代詞 algo / nada 與 alguien / nadie",
+      "target": "algo nada",
+      "alts": [
+        "alguien nadie",
+        "algo",
+        "nada"
+      ],
+      "lv": "A2",
+      "cat": "比較與不定否定",
+      "struct": "事物：algo（某物）↔ nada（無物）｜人物：alguien（某人）↔ nadie（無人）",
+      "zh": "某物／什麼也沒有；某人／沒有人",
+      "en": "indefinite pronouns (something/nothing, someone/no one)",
+      "note": "alguien 與 nadie 指人作直接受詞時須加 a personal（No vi a nadie）；四者皆恆為單數不變形。",
+      "ex": "¿Viste a alguien en la entrada? No, no había nadie ni pasó nada.",
+      "exzh": "你在入口有看到任何人嗎？沒有，那裡一個人也沒有，也沒發生什麼事。"
+    },
+    {
+      "id": "es-a2-038",
+      "form": "不定限定詞 algún / alguna / ningún / ninguna",
+      "target": "algún ningún",
+      "alts": [
+        "algún",
+        "ningún",
+        "alguno",
+        "ninguno"
+      ],
+      "lv": "A2",
+      "cat": "比較與不定否定",
+      "struct": "alguno / ninguno + 陽性單數名詞 → 減尾並加重音符 algún / ningún",
+      "zh": "某個／任何一個 vs. 沒有任何一個",
+      "en": "indefinite determiners algún(o) and ningún(o)",
+      "note": "ninguno 幾乎總用單數；若把 alguno 放於否定句名詞之後（sin problema alguno），語氣等同強化版「毫無」。",
+      "ex": "¿Tienes algún diccionario aquí? No, no tengo ningún libro en papel.",
+      "exzh": "你這裡有字典嗎？沒有，我沒有任何紙本書。"
+    },
+    {
+      "id": "es-a2-039",
+      "form": "雙重否定結構（no ... nunca / nada / nadie）",
+      "target": "no nada",
+      "alts": [
+        "no nadie",
+        "no nunca"
+      ],
+      "lv": "A2",
+      "cat": "比較與不定否定",
+      "struct": "否定詞在動詞後：必配 no（No sé nada）｜否定詞在動詞前：省去 no（Nada sé）",
+      "zh": "西語強制雙重否定（加強而非抵銷）",
+      "en": "Spanish double negation rule",
+      "note": "與英文不同，西語的雙重否定是標準語法；一個句子甚至可連用多個否定詞（Nunca le dice nada a nadie）。",
+      "ex": "No conozco a nadie en esa empresa ni he hablado nunca con ellos.",
+      "exzh": "我在那家公司不認識任何人，也從沒跟他們談過。"
+    },
+    {
+      "id": "es-a2-040",
+      "form": "ni ... ni ...（既不……也不……）",
+      "target": "ni ni",
+      "alts": [
+        "ni"
+      ],
+      "lv": "A2",
+      "cat": "比較與不定否定",
+      "struct": "(no + 動詞) + ni A ni B｜Ni A ni B + 動詞",
+      "zh": "既不……也不……（並列否定）",
+      "en": "neither ... nor ...",
+      "note": "與其他否定詞一致，ni ... ni 置於動詞後時動詞前須有 no；置於句首主詞位時則不加 no。",
+      "ex": "No tomo ni café ni té después de las seis de la tarde.",
+      "exzh": "傍晚六點以後我既不喝咖啡也不喝茶。"
+    },
+    {
+      "id": "es-a2-041",
+      "form": "肯定命令式 tú 規則與八大不規則",
+      "target": "haz ven pon",
+      "alts": [
+        "haz",
+        "ven",
+        "pon",
+        "sal"
+      ],
+      "lv": "A2",
+      "cat": "命令式與基礎變化",
+      "struct": "規則同現在式第三人稱單數｜八不規則：di, haz, ve, pon, sal, sé, ten, ven",
+      "zh": "非正式單數肯定祈使（你做……吧）",
+      "en": "affirmative tú imperative (regular & 8 irregulars)",
+      "note": "記住口訣「Ven Di Sal Haz Ten Ve Pon Sé」，這八個短單音節形式絕無例外地高頻出現。",
+      "ex": "Ven aquí, pon tu abrigo en la silla y dime qué pasó.",
+      "exzh": "過來這裡，把大衣放椅子上，告訴我發生了什麼事。"
+    },
+    {
+      "id": "es-a2-042",
+      "form": "肯定命令式 usted / ustedes（敬體指令）",
+      "target": "hable coma",
+      "alts": [
+        "diga",
+        "venga",
+        "pasen"
+      ],
+      "lv": "A2",
+      "cat": "命令式與基礎變化",
+      "struct": "-ar 動詞改 -e/-en｜-er/-ir 動詞改 -a/-an（源自現在虛擬式字根）",
+      "zh": "敬稱單複數肯定命令（請您／請諸位）",
+      "en": "formal affirmative imperatives (usted / ustedes)",
+      "note": "由直陳式現在式 yo 去掉 -o 換上相反母音即可推出大多數變化（tengo→tenga、digo→diga）。",
+      "ex": "Pase usted, siéntese y dígame en qué puedo ayudarle.",
+      "exzh": "請進、請坐，請告訴我有哪些地方能幫上您的忙。"
+    },
+    {
+      "id": "es-a2-043",
+      "form": "肯定命令式 + 受詞代詞後附與重音規則",
+      "target": "dímelo",
+      "alts": [
+        "cómpralo",
+        "siéntate",
+        "levántate"
+      ],
+      "lv": "A2",
+      "cat": "命令式與基礎變化",
+      "struct": "肯定命令式 + 代詞連寫成一詞（常需補寫重音符以維持原重音）",
+      "zh": "肯定祈使句的代詞強制後附",
+      "en": "enclitic pronouns attached to affirmative imperatives",
+      "note": "不同於否定命令式（no me lo digas 須前置），肯定命令式一律將受詞與反身代詞黏在詞尾。",
+      "ex": "Escúchame bien, léelo con calma y respóndeme mañana.",
+      "exzh": "仔細聽我說，冷靜讀完它，明天再回覆我。"
+    },
+    {
+      "id": "es-a2-044",
+      "form": "ponerse + 形容詞（情緒與狀態瞬時變化）",
+      "target": "ponerse",
+      "alts": [
+        "se puso",
+        "me pongo"
+      ],
+      "lv": "A2",
+      "cat": "命令式與基礎變化",
+      "struct": "ponerse + 形容詞（情緒、臉色、健康或天氣等非自主瞬變）",
+      "zh": "變得……（突然或短暫的情緒生理轉變）",
+      "en": "verb of change: ponerse + adjective (temporary/sudden)",
+      "note": "多搭配原本配 estar 的形容詞：ponerse nervioso、ponerse rojo、ponerse enfermo、ponerse contento。",
+      "ex": "Se puso muy contento cuando recibió la carta de admisión.",
+      "exzh": "他收到錄取通知書時高興極了。"
+    },
+    {
+      "id": "es-a2-045",
+      "form": "quedarse + 形容詞／分詞（事後遺留狀態）",
+      "target": "quedarse",
+      "alts": [
+        "se quedó",
+        "me quedé"
+      ],
+      "lv": "A2",
+      "cat": "命令式與基礎變化",
+      "struct": "quedarse + 形容詞／過去分詞（常表意外結果或損失狀態）",
+      "zh": "變得／處於……結果（受到外界事件影響）",
+      "en": "verb of change: quedarse + adj./participle (resulting state)",
+      "note": "高頻搭配包含 quedarse sorprendido、quedarse callado、quedarse sin batería、quedarse dormido。",
+      "ex": "Me quedé sin palabras al ver el resultado final del concurso.",
+      "exzh": "看到比賽最終結果時，我驚訝得說不出話來。"
+    },
+    {
+      "id": "es-a2-046",
+      "form": "hacerse + 名詞／形容詞（主動身分轉變）",
+      "target": "hacerse",
+      "alts": [
+        "se hizo",
+        "me hice"
+      ],
+      "lv": "A2",
+      "cat": "命令式與基礎變化",
+      "struct": "hacerse + 職業／宗教／政治立場／形容詞（經由自身努力或選擇）",
+      "zh": "成為／變成（主動參與或自然進程）",
+      "en": "verb of change: hacerse (voluntary/gradual change)",
+      "note": "亦用於時間與自然的漸變，如 hacerse tarde（天色晚了）、hacerse de noche（入夜）。",
+      "ex": "Estudió cinco años y al final se hizo arquitecta independiente.",
+      "exzh": "她讀了五年書，最後成為了一名獨立建築師。"
+    },
+    {
+      "id": "es-a2-047",
+      "form": "porque vs. como（句中原因 vs. 句首原因）",
+      "target": "porque como",
+      "alts": [
+        "porque",
+        "como"
+      ],
+      "lv": "A2",
+      "cat": "命令式與基礎變化",
+      "struct": "結果 + porque + 原因｜Como + 已知原因, 結果（como 表原因必置句首）",
+      "zh": "因為…… vs. 既然……（位置決定選詞）",
+      "en": "porque (mid-sentence) vs. como (sentence-initial cause)",
+      "note": "西語絕不在句首用 *Porque llueve, me quedo en casa，必須改用 Como llueve, me quedo en casa。",
+      "ex": "Como hacía mucho viento, cerramos las ventanas porque entraba polvo.",
+      "exzh": "因為風太大，我們把窗戶關上，免得灰塵吹進來。"
+    },
+    {
+      "id": "es-a2-048",
+      "form": "así que / por eso（口語結果連接詞）",
+      "target": "así que",
+      "alts": [
+        "por eso"
+      ],
+      "lv": "A2",
+      "cat": "命令式與基礎變化",
+      "struct": "原因子句, + así que / por eso + 結果子句（直陳式）",
+      "zh": "所以／因此",
+      "en": "so / therefore (everyday consequence connectors)",
+      "note": "así que 後接逗點前常帶因果過渡，口語最自然；por eso 也可獨立放句首承接上一句。",
+      "ex": "Perdimos el último autobús, así que volvimos caminando a casa.",
+      "exzh": "我們錯過了末班公車，所以走路回家。"
+    },
+    {
+      "id": "es-a2-049",
+      "form": "todavía / aún vs. ya / ya no（時間持續與轉變）",
+      "target": "todavía ya",
+      "alts": [
+        "ya no",
+        "todavía no",
+        "aún"
+      ],
+      "lv": "A2",
+      "cat": "命令式與基礎變化",
+      "struct": "todavía / aún（仍然）｜todavía no（還沒）｜ya（已經）｜ya no（不再）",
+      "zh": "仍然／尚未 vs. 已經／不再",
+      "en": "still / not yet vs. already / no longer",
+      "note": "有重音的 aún 等於 todavía（仍然）；無重音的 aun 則表「甚至／即使」（相當於 incluso）。",
+      "ex": "Ya no vivo en el centro, pero todavía trabajo en la misma calle.",
+      "exzh": "我已經不住在市中心了，但目前仍在同一條街上工作。"
+    },
+    {
+      "id": "es-a2-050",
+      "form": "deber + Infinitivo（建議與道德義務）",
+      "target": "deber",
+      "alts": [
+        "debes",
+        "debemos"
+      ],
+      "lv": "A2",
+      "cat": "命令式與基礎變化",
+      "struct": "deber（變位）+ 動詞原形（不加 de 表義務；加 de 表推測）",
+      "zh": "應該／理應做某事",
+      "en": "modal deber (should / ought to)",
+      "note": "口語提建議時改用條件式 deberías（你應該……）語氣更柔和禮貌，避免命令壓迫感。",
+      "ex": "Debemos cuidar el agua y ahorrar energía en casa.",
+      "exzh": "我們在家裡應該珍惜用水並節約能源。"
+    },
+    {
+      "id": "es-b1-001",
+      "form": "Presente de subjuntivo 形態構成（反母音轉換）",
+      "target": "hable coma viva",
+      "alts": [
+        "hable",
+        "coma",
+        "viva"
+      ],
+      "lv": "B1",
+      "cat": "現在虛擬式核心",
+      "struct": "直陳式現在式 yo 去 -o + 反母音詞尾（-ar → -e 系｜-er/-ir → -a 系）",
+      "zh": "現在虛擬式基本變位規則",
+      "en": "present subjunctive regular formation",
+      "note": "因源自 yo 字根，tengo→tenga、digo→diga、conozco→conozca 等不規則會直接繼承到全部六個人稱。",
+      "ex": "Es importante que hables despacio y comas bien cada día.",
+      "exzh": "說話慢一點、每天好好吃飯是很重要的。"
+    },
+    {
+      "id": "es-b1-002",
+      "form": "Presente de subjuntivo 六大不規則（DISHES）",
+      "target": "sea vaya sepa",
+      "alts": [
+        "haya",
+        "dé",
+        "esté"
+      ],
+      "lv": "B1",
+      "cat": "現在虛擬式核心",
+      "struct": "dar→dé｜ir→vaya｜ser→sea｜haber→haya｜estar→esté｜saber→sepa",
+      "zh": "現在虛擬式六大完全不規則動詞",
+      "en": "six fully irregular present subjunctive verbs (DISHES)",
+      "note": "記住口訣 DISHES（Dar, Ir, Ser, Haber, Estar, Saber）；注意 dé 帶重音符以區分介系詞 de。",
+      "ex": "Espero que haya tiempo suficiente y que todo salga y sea perfecto.",
+      "exzh": "希望時間足夠，而且一切順利且完美。"
+    },
+    {
+      "id": "es-b1-003",
+      "form": "querer / esperar / desear que + Subjuntivo",
+      "target": "quiero que",
+      "alts": [
+        "espero que",
+        "deseo que"
+      ],
+      "lv": "B1",
+      "cat": "現在虛擬式核心",
+      "struct": "主句願望動詞（主詞 A）+ que + 虛擬式（主詞 B，前後主詞不同）",
+      "zh": "希望／想要某人做某事（願望觸發虛擬式）",
+      "en": "subjunctive of desire/wish with change of subject",
+      "note": "若前後主詞相同，則不用 que 與虛擬式，直接接原形（Quiero descansar vs. Quiero que descanses）。",
+      "ex": "Espero que llegues bien a casa y que tengas un buen viaje.",
+      "exzh": "希望你平安到家，也祝你旅途順利。"
+    },
+    {
+      "id": "es-b1-004",
+      "form": "pedir / aconsejar / recomendar que + Subjuntivo",
+      "target": "te aconsejo que",
+      "alts": [
+        "te pido que",
+        "recomiendo que"
+      ],
+      "lv": "B1",
+      "cat": "現在虛擬式核心",
+      "struct": "影響／建議／禁止動詞（pedir, rogar, prohibir, recomendar）+ que + 虛擬式",
+      "zh": "請求／建議／禁止某人做某事",
+      "en": "subjunctive of influence, advice, and prohibition",
+      "note": "prohibir、permitir、aconsejar 等動詞亦可用「間接受詞代詞 + 原形」替代（Te aconsejo descansar）。",
+      "ex": "Te recomiendo que reserves la mesa con un par de días de antelación.",
+      "exzh": "我建議你提前兩天訂位。"
+    },
+    {
+      "id": "es-b1-005",
+      "form": "es necesario / importante / mejor que + Subjuntivo",
+      "target": "es necesario que",
+      "alts": [
+        "es importante que",
+        "es mejor que"
+      ],
+      "lv": "B1",
+      "cat": "現在虛擬式核心",
+      "struct": "es + 評價形容詞（necesario / lógico / raro / una pena）+ que + 虛擬式",
+      "zh": "……是必要／重要／最好／可惜的",
+      "en": "impersonal expressions of value judgment + subjunctive",
+      "note": "若表「客觀事實確定」（es verdad / es cierto / está claro que），肯定句接直陳式，否定句才接虛擬式。",
+      "ex": "Es necesario que revisemos los datos antes de publicar el informe.",
+      "exzh": "在發布報告之前，我們有必要再核對一次資料。"
+    },
+    {
+      "id": "es-b1-006",
+      "form": "alegrarse de / sentir / dar pena que + Subjuntivo",
+      "target": "me alegra que",
+      "alts": [
+        "siento que",
+        "me alegro de que"
+      ],
+      "lv": "B1",
+      "cat": "現在虛擬式核心",
+      "struct": "情感動詞（gustar, encantar, molestar, temer, sentir, alegrarse de）+ que + 虛擬式",
+      "zh": "對某事感到高興／遺憾／擔心（情感虛擬）",
+      "en": "subjunctive after expressions of emotion",
+      "note": "即使所述事件是已發生的既定事實，只要主句表達主觀情感反應，從句一律強制使用虛擬式。",
+      "ex": "Me alegra mucho que hayas encontrado un puesto que te motive.",
+      "exzh": "我很高興你找到了一份讓自己充滿熱忱的工作。"
+    },
+    {
+      "id": "es-b1-007",
+      "form": "dudar que / no creer que / no pensar que + Subjuntivo",
+      "target": "no creo que",
+      "alts": [
+        "dudo que",
+        "no pienso que"
+      ],
+      "lv": "B1",
+      "cat": "現在虛擬式核心",
+      "struct": "肯定認知（creo que）+ 直陳式｜否定／懷疑（no creo / dudo que）+ 虛擬式",
+      "zh": "不認為／懷疑……（不確定性觸發虛擬式）",
+      "en": "subjunctive of doubt and negated belief",
+      "note": "否定命令式「別以為」（No creas que...）接虛擬式；但反問語氣「你不覺得……嗎？」（¿No crees que es caro?）常維持直陳式。",
+      "ex": "No creo que llueva esta tarde, pero dudo que haga suficiente calor.",
+      "exzh": "我覺得今天下午不會下雨，但我懷疑氣溫會不會夠暖和。"
+    },
+    {
+      "id": "es-b1-008",
+      "form": "ojalá (que) + Subjuntivo",
+      "target": "ojalá",
+      "alts": [
+        "ojalá que"
+      ],
+      "lv": "B1",
+      "cat": "現在虛擬式核心",
+      "struct": "ojalá (que) + 現在虛擬式（有望實現）｜+ 過去虛擬式（難實現／懊悔）",
+      "zh": "但願／真希望……（強烈的祈願語氣）",
+      "en": "hopefully / if only (ojalá + subjunctive)",
+      "note": "源自阿拉伯語「願真主旨意如此」（in sha'Allah）；永不接直陳式，現代西語省略 que 更簡潔自然。",
+      "ex": "Ojalá tengamos buen tiempo el sábado para hacer la excursión.",
+      "exzh": "但願週六天氣晴朗，好讓我們去郊遊。"
+    },
+    {
+      "id": "es-b1-009",
+      "form": "quizás / tal vez / acaso + Ind. vs. Subj.",
+      "target": "quizás tal vez",
+      "alts": [
+        "quizás",
+        "tal vez",
+        "acaso"
+      ],
+      "lv": "B1",
+      "cat": "現在虛擬式核心",
+      "struct": "quizás / tal vez / probablemente + 直陳式（把握較高）vs. 虛擬式（不確定性高）",
+      "zh": "也許／或許（語氣強弱由語式調節）",
+      "en": "adverbs of possibility with indicative vs. subjunctive",
+      "note": "當副詞置於動詞後方時，原則上只能用直陳式（Viene mañana quizás）；置於動詞前則兩式皆可。",
+      "ex": "Quizás lleguemos un poco tarde porque hay mucho tráfico en la avenida.",
+      "exzh": "因為大道上很塞車，我們也許會晚到一點。"
+    },
+    {
+      "id": "es-b1-010",
+      "form": "a lo mejor / igual + Indicativo（固定接直陳式）",
+      "target": "a lo mejor",
+      "alts": [
+        "igual"
+      ],
+      "lv": "B1",
+      "cat": "現在虛擬式核心",
+      "struct": "a lo mejor / igual / lo mismo + 直陳式（絕不接現在虛擬式）",
+      "zh": "說不定／搞不好（高頻口語推測）",
+      "en": "maybe / perhaps (always takes indicative)",
+      "note": "DELE 經典陷阱題：a lo mejor 與口語 igual 雖然表「也許」，卻固定只搭配直陳式，不可誤用虛擬式。",
+      "ex": "A lo mejor vamos al cine esta noche; igual nos acompaña Sofía.",
+      "exzh": "說不定我們今晚會去看電影，搞不好蘇菲亞也會一起去。"
+    },
+    {
+      "id": "es-b1-011",
+      "form": "否定命令式（no + Presente de subjuntivo）",
+      "target": "no hables",
+      "alts": [
+        "no vayas",
+        "no digas"
+      ],
+      "lv": "B1",
+      "cat": "命令與時態推演",
+      "struct": "no + 現在虛擬式對應人稱（tú / usted / nosotros / vosotros / ustedes）",
+      "zh": "不要……（所有否定祈使句一律借用虛擬式）",
+      "en": "negative imperatives (always use present subjunctive)",
+      "note": "不論 tú 或 vosotros，只要轉為否定命令，全部統一套用現在虛擬式，不可直接加 no 在肯定命令前。",
+      "ex": "No corras por las escaleras y no olvides cerrar la puerta con llave.",
+      "exzh": "別在樓梯上奔跑，也別忘了鎖門。"
+    },
+    {
+      "id": "es-b1-012",
+      "form": "否定命令式 + 受詞代詞前置（no me lo digas）",
+      "target": "no me lo digas",
+      "alts": [
+        "no te vayas",
+        "no lo hagas"
+      ],
+      "lv": "B1",
+      "cat": "命令與時態推演",
+      "struct": "no + (反身／間接／直接受詞代詞) + 虛擬式動詞",
+      "zh": "否定祈使句中的受詞代詞強制前置",
+      "en": "proclitic pronoun placement in negative imperatives",
+      "note": "與肯定命令（dímelo）完全相反，否定命令式絕不可將代詞附在詞尾，必須放在 no 與動詞之間。",
+      "ex": "No te preocupes por el retraso y no me lo repitas más.",
+      "exzh": "別為遲到擔心，也別再跟我重複這件事了。"
+    },
+    {
+      "id": "es-b1-013",
+      "form": "命令式 nosotros（提議一起做：hablemos / vamos）",
+      "target": "vamos hablemos",
+      "alts": [
+        "hablemos",
+        "hagamos",
+        "vayamos"
+      ],
+      "lv": "B1",
+      "cat": "命令與時態推演",
+      "struct": "肯定用現在虛擬式 nosotros（ir 用 vamos）｜否定用 no + 現在虛擬式（no vayamos）",
+      "zh": "我們一起……吧（第一人稱複數祈使）",
+      "en": "nosotros imperative (let's ...)",
+      "note": "當 nosotros 肯定命令接反身代詞 nos 時，動詞詞尾 -s 必須脫落：sentémonos（非 *sentémosnos）、vámonos。",
+      "ex": "Sentémonos un momento y hablemos con calma sobre el viaje.",
+      "exzh": "我們坐下來一下，好好聊聊這趟旅行吧。"
+    },
+    {
+      "id": "es-b1-014",
+      "form": "Futuro simple（簡單未來式：預測與承諾）",
+      "target": "hablaré tendré",
+      "alts": [
+        "será",
+        "haré",
+        "vendrá"
+      ],
+      "lv": "B1",
+      "cat": "命令與時態推演",
+      "struct": "完整原形動詞 + -é/-ás/-á/-emos/-éis/-án（12 個不規則字根：tendr-/har-/podr-/dir- 等）",
+      "zh": "將會……（正式預測、承諾與假設結果）",
+      "en": "simple future tense (prediction & commitment)",
+      "note": "規則動詞直接把詞尾接在整串原形後方，三組詞尾完全相同；不規則字根亦直接共用至條件式。",
+      "ex": "El año próximo inaugurarán la nueva línea y el trayecto será más corto.",
+      "exzh": "明年他們將啟用新路線，車程會縮短許多。"
+    },
+    {
+      "id": "es-b1-015",
+      "form": "Futuro de probabilidad（未來式表現在推測）",
+      "target": "estará tendrá",
+      "alts": [
+        "serán",
+        "estará"
+      ],
+      "lv": "B1",
+      "cat": "命令與時態推演",
+      "struct": "簡單未來式用來猜測「此刻」的狀況（語義等同 probablemente + 現在式）",
+      "zh": "現在大概／應該是……（未來式推測用法）",
+      "en": "future of conjecture/probability (present time)",
+      "note": "西語母語者極愛用此用法：¿Qué hora será?（現在大概幾點了？）、Estará en clase（他現在大概在上課）。",
+      "ex": "No contesta el móvil; estará en una reunión o tendrá el teléfono en silencio.",
+      "exzh": "他沒接手機，此刻大概正在開會，不然就是手機開了靜音。"
+    },
+    {
+      "id": "es-b1-016",
+      "form": "Condicional simple（簡單條件式：禮貌與建議）",
+      "target": "podría gustaría",
+      "alts": [
+        "me gustaría",
+        "deberías"
+      ],
+      "lv": "B1",
+      "cat": "命令與時態推演",
+      "struct": "未來式字根 + -ía/-ías/-ía/-íamos/-íais/-ían（三組詞尾完全統一）",
+      "zh": "可以……嗎／會想……／應該……（委婉與假設）",
+      "en": "simple conditional (politeness, advice, hypotheticals)",
+      "note": "除了用於條件句與間接引語「過去的未來」，在餐廳點餐、請託與建議時（¿Podría ayudarme?）不可或缺。",
+      "ex": "Me gustaría probar el plato del día; ¿podría traerme agua sin gas?",
+      "exzh": "我想試試今日特餐，可以請您幫我端杯無氣泡水嗎？"
+    },
+    {
+      "id": "es-b1-017",
+      "form": "Condicional de probabilidad（條件式表過去推測）",
+      "target": "sería tendría",
+      "alts": [
+        "tendría",
+        "estaría"
+      ],
+      "lv": "B1",
+      "cat": "命令與時態推演",
+      "struct": "簡單條件式用來猜測過去某刻的背景狀態（對應 Imperfecto 的推測）",
+      "zh": "當時大概／應該是……（過去推測用法）",
+      "en": "conditional of probability (past time)",
+      "note": "平行於未來式推測現在：現在猜大概三點用 Serán las tres，回想當時大概三點則用 Serían las tres。",
+      "ex": "Cuando llegó a casa serían las dos de la madrugada y tendría mucho sueño.",
+      "exzh": "他回到家時大概已經凌晨兩點了，當時應該很睏。"
+    },
+    {
+      "id": "es-b1-018",
+      "form": "yo que tú / en tu lugar + Condicional",
+      "target": "yo que tú",
+      "alts": [
+        "en tu lugar"
+      ],
+      "lv": "B1",
+      "cat": "命令與時態推演",
+      "struct": "Yo que tú / Yo en tu lugar + 簡單條件式（切勿混用虛擬式）",
+      "zh": "換作我是你，我就會……（設身處地給建議）",
+      "en": "if I were you + conditional (advice formula)",
+      "note": "最道地的西語建議開場白，比直接下命令更友善；後面接條件式（Yo que tú aceptaría la oferta）。",
+      "ex": "Yo que tú hablaría directamente con el jefe antes de tomar una decisión.",
+      "exzh": "換作我是你，在做決定前我會直接跟主管談談。"
+    },
+    {
+      "id": "es-b1-019",
+      "form": "Pretérito pluscuamperfecto（過去完成式）",
+      "target": "había hecho",
+      "alts": [
+        "había salido",
+        "habíamos visto"
+      ],
+      "lv": "B1",
+      "cat": "命令與時態推演",
+      "struct": "haber 過未完（había/habías/había/habíamos/habían）+ 過去分詞",
+      "zh": "在過去某刻之前早已完成了……（過去的過去）",
+      "en": "pluperfect / past perfect indicative",
+      "note": "常與 ya、todavía no、antes de 連用，標示在敘事主線（Indefinido）之前已經完成的事件。",
+      "ex": "Cuando llegamos a la estación, el tren ya había partido.",
+      "exzh": "我們抵達車站時，火車早就開走了。"
+    },
+    {
+      "id": "es-b1-020",
+      "form": "que + Presente de subjuntivo（獨立祝願句）",
+      "target": "que tengas",
+      "alts": [
+        "que te mejores",
+        "que disfrutes"
+      ],
+      "lv": "B1",
+      "cat": "命令與時態推演",
+      "struct": "(Espero) + Que + 現在虛擬式（省略主句的祝福與期待）",
+      "zh": "祝你……／希望你……（日常高頻祝福）",
+      "en": "independent optative clause with que + subjunctive",
+      "note": "西語日常道別、用餐與節慶必備句型：¡Que aproveche!（慢用）、¡Que te vaya bien!（祝你順利）。",
+      "ex": "¡Que tengas mucho éxito en la entrevista y que descanses esta noche!",
+      "exzh": "祝你面試大獲成功，今晚好好休息！"
+    },
+    {
+      "id": "es-b1-021",
+      "form": "por vs. para（原因 vs. 目的）",
+      "target": "por para",
+      "alts": [
+        "por",
+        "para"
+      ],
+      "lv": "B1",
+      "cat": "介詞辨析與副詞子句",
+      "struct": "por + 原因／動因／媒介／經過｜para + 目的／對象／終點／期限",
+      "zh": "因為／經過／透過（por）vs. 為了／給／截止至（para）",
+      "en": "por (cause/means/route) vs. para (purpose/goal/deadline)",
+      "note": "核心心智圖：por 看「背後推力與過程」，para 看「前方箭頭與目標」；接原形動詞表目的必用 para。",
+      "ex": "Estudio español para trabajar en Madrid, y hoy llegué tarde por la lluvia.",
+      "exzh": "我學西班牙語是為了去馬德里工作，而今天是因為下雨才遲到。"
+    },
+    {
+      "id": "es-b1-022",
+      "form": "por 的核心延伸用法（路徑、代價、手段與時段）",
+      "target": "por la mañana",
+      "alts": [
+        "por teléfono",
+        "por aquí"
+      ],
+      "lv": "B1",
+      "cat": "介詞辨析與副詞子句",
+      "struct": "por + 經過空間｜por + 價錢交換｜por + 聯絡方式｜por la mañana/tarde/noche",
+      "zh": "經過／以……代價／透過……管道／在上午或下午",
+      "en": "extended uses of por (route, exchange, means, time of day)",
+      "note": "固定慣用語亦皆用 por：por favor、por supuesto、por fin、por ejemplo、por lo menos。",
+      "ex": "Paseamos por el casco antiguo y compramos dos entradas por veinte euros.",
+      "exzh": "我們穿過老城區散步，花了二十歐元買了兩張門票。"
+    },
+    {
+      "id": "es-b1-023",
+      "form": "para 的核心延伸用法（期限、方向、觀點與對比）",
+      "target": "para mañana",
+      "alts": [
+        "para entonces",
+        "para siempre"
+      ],
+      "lv": "B1",
+      "cat": "介詞辨析與副詞子句",
+      "struct": "para + 截止日｜para + 目的地｜para + 人物（觀點／收件人）｜para + 比較基準",
+      "zh": "截至……／朝向……／在某人看來／就……標準而言",
+      "en": "extended uses of para (deadline, destination, opinion, comparison)",
+      "note": "表達「以某條件來看很出乎意料」亦用 para：Para ser invierno, hace bastante calor（以冬天來說算滿熱的）。",
+      "ex": "El ensayo es para mañana y, para mí, este capítulo es el más claro.",
+      "exzh": "這篇短文要在明天截止前交，對我而言這一章寫得最清楚。"
+    },
+    {
+      "id": "es-b1-024",
+      "form": "cuando + Subjuntivo vs. Indicativo（未來 vs. 習慣過去）",
+      "target": "cuando",
+      "alts": [
+        "cuando llegue",
+        "cuando venga"
+      ],
+      "lv": "B1",
+      "cat": "介詞辨析與副詞子句",
+      "struct": "過去或現在習慣 → cuando + 直陳式｜未來尚未發生 → cuando + 現在虛擬式",
+      "zh": "當……的時候（指向未來強制用虛擬式）",
+      "en": "cuando with indicative (habit/past) vs. subjunctive (future)",
+      "note": "西語絕對不說 *cuando llegaré；凡指涉未來的時間子句一律以現在虛擬式取代未來式。",
+      "ex": "Cuando termine la reunión te llamo; antes siempre te llamaba a las seis.",
+      "exzh": "等會議一結束我就打給你；以前我總是六點打給你。"
+    },
+    {
+      "id": "es-b1-025",
+      "form": "en cuanto / tan pronto como（一……就）",
+      "target": "en cuanto",
+      "alts": [
+        "tan pronto como"
+      ],
+      "lv": "B1",
+      "cat": "介詞辨析與副詞子句",
+      "struct": "en cuanto / tan pronto como / así que（時間義）+ 未來用虛擬式｜過去習慣用直陳式",
+      "zh": "一……就……（緊接發生的時間連結）",
+      "en": "as soon as (subjunctive for future, indicative for past)",
+      "note": "與 cuando 遵循完全相同的語式規則：講未來行動必用虛擬式，講過去已發生事實則用直陳式。",
+      "ex": "En cuanto recibas el correo de confirmación, avísame por mensaje.",
+      "exzh": "你一收到確認信，就立刻傳訊息通知我。"
+    },
+    {
+      "id": "es-b1-026",
+      "form": "hasta que + Subjuntivo vs. Indicativo（直到）",
+      "target": "hasta que",
+      "lv": "B1",
+      "cat": "介詞辨析與副詞子句",
+      "struct": "hasta que + 虛擬式（尚未抵達的未來終點）｜+ 直陳式（過去已發生的終點）",
+      "zh": "直到……為止",
+      "en": "until (future subjunctive vs. past indicative)",
+      "note": "若前後主詞相同，可直接簡化為 hasta + 原形動詞（No descansaré hasta terminar el trabajo）。",
+      "ex": "No saldremos de aquí hasta que deje de llover por completo.",
+      "exzh": "直到雨完全停了我們才會離開這裡。"
+    },
+    {
+      "id": "es-b1-027",
+      "form": "antes de que + Subjuntivo（必接虛擬式）",
+      "target": "antes de que",
+      "lv": "B1",
+      "cat": "介詞辨析與副詞子句",
+      "struct": "antes de que + 虛擬式（不論過去、現在或未來皆必用虛擬式）｜同主詞用 antes de + 原形",
+      "zh": "在……之前（永遠觸發虛擬式）",
+      "en": "before (always requires subjunctive)",
+      "note": "因為從句事件相對於主句永遠尚未實現，antes de que 是少數「無條件強制接虛擬式」的時間連接詞。",
+      "ex": "Reserva los billetes antes de que suban los precios del verano.",
+      "exzh": "趁暑假票價上漲之前先把車票訂好。"
+    },
+    {
+      "id": "es-b1-028",
+      "form": "después de que / mientras（在……之後／在……期間）",
+      "target": "después de que",
+      "alts": [
+        "mientras"
+      ],
+      "lv": "B1",
+      "cat": "介詞辨析與副詞子句",
+      "struct": "指未來 → 虛擬式｜指過去或常態 → 直陳式（mientras + 虛擬式亦可表「只要」）",
+      "zh": "在……之後／在……同時",
+      "en": "after / while (mood depends on temporal reference)",
+      "note": "當 mientras 搭配虛擬式（Mientras tengas salud...），語意由單純時間「當……時」延伸為條件「只要」。",
+      "ex": "Después de que cierren las tiendas, cenaremos mientras comentamos el plan.",
+      "exzh": "等商店打烊之後，我們會一邊吃晚餐一邊討論計畫。"
+    },
+    {
+      "id": "es-b1-029",
+      "form": "para que / a fin de que + Subjuntivo（目的子句）",
+      "target": "para que",
+      "alts": [
+        "a fin de que"
+      ],
+      "lv": "B1",
+      "cat": "介詞辨析與副詞子句",
+      "struct": "主句（主詞 A）+ para que / a fin de que + 虛擬式（主詞 B，永遠用虛擬式）",
+      "zh": "為了讓……／以便……（異主詞目的子句）",
+      "en": "so that / in order that (always subjunctive)",
+      "note": "同主詞用 para + 原形（Estudio para aprobar）；異主詞才用 para que + 虛擬式（Te lo explico para que lo entiendas）。",
+      "ex": "Te envío el mapa detallado para que encuentres la entrada sin problemas.",
+      "exzh": "我寄詳細地圖給你，好讓你順利找到入口。"
+    },
+    {
+      "id": "es-b1-030",
+      "form": "aunque + Indicativo vs. Subjuntivo（事實 vs. 假設讓步）",
+      "target": "aunque",
+      "lv": "B1",
+      "cat": "介詞辨析與副詞子句",
+      "struct": "aunque + 直陳式（雖然：已知且告知對方的事實）｜+ 虛擬式（即使：假設或淡化已知資訊）",
+      "zh": "雖然（事實）vs. 即使（假設／不在乎）",
+      "en": "although (indicative) vs. even if (subjunctive)",
+      "note": "DELE B1–B2 核心考點：Aunque llueve（現在正下雨，我還是出門）vs. Aunque llueva（就算明天會下雨，我也照去）。",
+      "ex": "Aunque hace frío saldré a correr, y aunque llueva mañana iré igual.",
+      "exzh": "雖然現在很冷我還是會出去跑步，而且就算明天下雨我也照樣去。"
+    },
+    {
+      "id": "es-b1-031",
+      "form": "關係代詞 que（指人指物基本定語子句）",
+      "target": "que",
+      "alts": [
+        "la persona que"
+      ],
+      "lv": "B1",
+      "cat": "關係子句與 se 用法",
+      "struct": "先行詞（人或物）+ que + 子句（不可省略，不同於英文可省 that）",
+      "zh": "……的（西語最高頻萬用關係代詞）",
+      "en": "relative pronoun que (who/which/that)",
+      "note": "英文常省去關係代詞（the book I read），但西語絕不可省略 que（el libro que leí）。",
+      "ex": "El libro que me recomendaste tiene un final que sorprende a todos.",
+      "exzh": "你推薦給我的那本書有個讓所有人都驚訝的結局。"
+    },
+    {
+      "id": "es-b1-032",
+      "form": "關係代詞 quien / quienes（指人與無先行詞）",
+      "target": "quien",
+      "alts": [
+        "quienes",
+        "con quien"
+      ],
+      "lv": "B1",
+      "cat": "關係子句與 se 用法",
+      "struct": "介系詞 + quien(es)（指人）｜非限定定語子句｜句首無先行詞（Quien busca, halla）",
+      "zh": "……的人／與其……的人（限指人）",
+      "en": "relative pronoun quien/quienes (for people)",
+      "note": "不能用在無逗號的限定子句主詞位（不可說 *El hombre quien vino，應改用 El hombre que vino）。",
+      "ex": "La profesora con quien hablé ayer es quien dirige el departamento.",
+      "exzh": "昨天跟我談話的那位老師正是系主任。"
+    },
+    {
+      "id": "es-b1-033",
+      "form": "el que / la que / los que / las que（帶冠詞關係代詞）",
+      "target": "el que",
+      "alts": [
+        "la que",
+        "los que",
+        "las que"
+      ],
+      "lv": "B1",
+      "cat": "關係子句與 se 用法",
+      "struct": "介系詞（a/de/en/con/por/sin）+ el/la/los/las + que｜省略重複名詞作「那個……的」",
+      "zh": "那個……的／與之……的（隨先行詞變性數）",
+      "en": "relative pronouns el que / la que / los que / las que",
+      "note": "多音節介系詞（sobre、desde、entre）或複合介系詞後必用 el que / el cual 系列，不可單用 que。",
+      "ex": "La ciudad en la que crecí es muy distinta de la que ves hoy.",
+      "exzh": "我成長的那座城市跟今天你看到的這座大不相同。"
+    },
+    {
+      "id": "es-b1-034",
+      "form": "lo que / lo cual（中性關係代詞指代抽象或整句）",
+      "target": "lo que",
+      "alts": [
+        "lo cual"
+      ],
+      "lv": "B1",
+      "cat": "關係子句與 se 用法",
+      "struct": "lo que（所……的事，無明確先行詞）｜逗號 + lo cual（回指前面一整句話）",
+      "zh": "所……的事／而這一點（抽象概念或整句先行詞）",
+      "en": "neuter relatives lo que (what) and lo cual (which)",
+      "note": "lo cual 必須承接前面已出現的完整子句，絕不可放在句首當開頭；句首開頭一律用 lo que。",
+      "ex": "Lo que más valoro es su sinceridad, lo cual genera mucha confianza.",
+      "exzh": "我最看重的是他的真誠，而這一點帶來極大的信任感。"
+    },
+    {
+      "id": "es-b1-035",
+      "form": "關係副詞 donde / adonde（地點定語子句）",
+      "target": "donde",
+      "alts": [
+        "adonde",
+        "en donde"
+      ],
+      "lv": "B1",
+      "cat": "關係子句與 se 用法",
+      "struct": "地點名詞 + donde（＝ en el que）｜移動方向可接 adonde（無重音符）",
+      "zh": "在……的地方／前往……的地方",
+      "en": "relative adverbs donde / adonde (where)",
+      "note": "牢記與疑問詞 dónde 區隔：關係副詞 donde 不帶重音符號，但直接或間接疑問才加重音符。",
+      "ex": "Este es el café donde nos reunimos siempre que visitamos el centro.",
+      "exzh": "這就是我們每次來市中心都會聚會的咖啡館。"
+    },
+    {
+      "id": "es-b1-036",
+      "form": "所有格關係限定詞 cuyo / cuya / cuyos / cuyas",
+      "target": "cuyo",
+      "alts": [
+        "cuya",
+        "cuyos",
+        "cuyas"
+      ],
+      "lv": "B1",
+      "cat": "關係子句與 se 用法",
+      "struct": "先行詞 + cuyo/a/os/as + 被擁有名詞（性數與後方名詞一致，非先行詞）",
+      "zh": "其……的／他的……（書面語所有格關係詞）",
+      "en": "possessive relative determiner cuyo (whose)",
+      "note": "常見錯誤是用 *que su 替代 cuyo；在正式書面與 DELE 寫作中，cuyo 能大幅提升句法精準度。",
+      "ex": "Visitamos un museo cuya colección reúne obras del siglo XVII.",
+      "exzh": "我們參觀了一座博物館，其館藏匯集了十七世紀的作品。"
+    },
+    {
+      "id": "es-b1-037",
+      "form": "關係子句虛擬式（尋找未知或不存在的對象）",
+      "target": "busco alguien que",
+      "alts": [
+        "no hay nadie que",
+        "quiero un piso"
+      ],
+      "lv": "B1",
+      "cat": "關係子句與 se 用法",
+      "struct": "已知具體對象 → 關係子句用直陳式｜未知／泛指／否定不存在對象 → 用虛擬式",
+      "zh": "尋找一個……的／沒有任何……的（關係子句語式對立）",
+      "en": "subjunctive in relative clauses (unknown/nonexistent antecedent)",
+      "note": "對比：Busco un piso que tiene balcón（心裡已鎖定某間）vs. Busco un piso que tenga balcón（只要有陽台的都行）。",
+      "ex": "Busco una traductora que domine el español y no hay nadie aquí que lo hable mejor.",
+      "exzh": "我在找一位精通西語的譯者，這裡沒有人說得比她更好。"
+    },
+    {
+      "id": "es-b1-038",
+      "form": "pasiva refleja（se + 第三人稱單複數被動）",
+      "target": "se vende",
+      "alts": [
+        "se venden",
+        "se habla"
+      ],
+      "lv": "B1",
+      "cat": "關係子句與 se 用法",
+      "struct": "se + 及物動詞第三人稱單數（配單數受事名詞）或複數（配複數受事名詞）",
+      "zh": "……被（出售／使用／製造）（自復被動語態）",
+      "en": "reflexive passive (pasiva refleja)",
+      "note": "西語比英文更愛用 se 被動而非 ser + 分詞；注意動詞單複數須跟名詞一致（Se alquilan pisos），且通常不提施事者。",
+      "ex": "En esta tienda se venden libros antiguos y se reparan relojes mecánicos.",
+      "exzh": "這家店出售古籍，也修理機械錶。"
+    },
+    {
+      "id": "es-b1-039",
+      "form": "se impersonal（無人稱泛指：se + 單數動詞）",
+      "target": "se vive",
+      "alts": [
+        "se come",
+        "se puede"
+      ],
+      "lv": "B1",
+      "cat": "關係子句與 se 用法",
+      "struct": "se + 不及物動詞／帶 a personal 的人稱受詞動詞（恆為第三人稱單數）",
+      "zh": "人們／大家（泛指一般情況，不可變複數）",
+      "en": "impersonal se (one / people in general)",
+      "note": "帶人稱受詞 a 時必為無人稱單數：Se busca a los testigos（而非 *Se buscan a los testigos）。",
+      "ex": "En este pueblo se vive muy tranquilo y se come estupendamente.",
+      "exzh": "在這個小鎮生活非常悠閒，而且吃得極好。"
+    },
+    {
+      "id": "es-b1-040",
+      "form": "uno / una + 第三人稱單數（泛指個人經驗）",
+      "target": "uno nunca sabe",
+      "alts": [
+        "uno",
+        "una"
+      ],
+      "lv": "B1",
+      "cat": "關係子句與 se 用法",
+      "struct": "uno（男性或泛指）/ una（女性說話者）+ 第三人稱單數動詞",
+      "zh": "一個人／人總是……（委婉帶入自身體會）",
+      "en": "impersonal uno/una (one / you)",
+      "note": "當動詞本身已是反身動詞（如 cansarse）時，不能重複寫 *se se cansa，改用 uno se cansa 最自然。",
+      "ex": "Con tanto trabajo uno se cansa rápido y uno nunca sabe cuándo podrá parar.",
+      "exzh": "工作這麼繁重人很快就會累，而且誰也不知道什麼時候能停下來。"
+    },
+    {
+      "id": "es-b1-041",
+      "form": "volverse + 形容詞（性格態度劇烈持久轉變）",
+      "target": "volverse",
+      "alts": [
+        "se volvió",
+        "me vuelvo"
+      ],
+      "lv": "B1",
+      "cat": "變化動詞與中級短語",
+      "struct": "volverse + 形容詞（多帶負面或非自願的性格／心態長期轉變）",
+      "zh": "變得……（深刻、持久、常出乎意料的改變）",
+      "en": "verb of change: volverse (lasting/often involuntary change)",
+      "note": "與 ponerse 的短暫情緒對比：ponerse loco（一時氣瘋）vs. volverse loco（真的發瘋／變得極為固執）。",
+      "ex": "Después de aquel fracaso, se volvió mucho más desconfiado y reservado.",
+      "exzh": "在那次失敗之後，他變得多疑且寡言許多。"
+    },
+    {
+      "id": "es-b1-042",
+      "form": "llegar a ser + 名詞（歷經努力終成某身分）",
+      "target": "llegar a ser",
+      "alts": [
+        "llegó a ser"
+      ],
+      "lv": "B1",
+      "cat": "變化動詞與中級短語",
+      "struct": "llegar a ser + 名詞／形容詞（強調漫長過程後的成就或極端結果）",
+      "zh": "最終成為／竟至成為（強調過程累積）",
+      "en": "verb of change: llegar a ser (eventually become)",
+      "note": "強調從低起點一路奮鬥達成的頭銜或高度，常帶有欽佩或驚嘆語氣。",
+      "ex": "Empezó como aprendiz y con constancia llegó a ser directora de orquesta.",
+      "exzh": "她從學徒做起，憑著毅力最終成了樂團指揮。"
+    },
+    {
+      "id": "es-b1-043",
+      "form": "convertirse en / transformarse en（徹底轉化為）",
+      "target": "convertirse en",
+      "alts": [
+        "transformarse en"
+      ],
+      "lv": "B1",
+      "cat": "變化動詞與中級短語",
+      "struct": "convertirse en + 名詞（切勿漏掉介系詞 en；不可直接接單純形容詞）",
+      "zh": "轉變成為／化身為（結構或性質根本轉變）",
+      "en": "to turn into / become (convertirse en)",
+      "note": "廣泛用於人、地點、公司與抽象概念的徹底轉型，名詞前常帶不定冠詞 un/una。",
+      "ex": "La antigua fábrica se convirtió en un centro cultural muy visitado.",
+      "exzh": "那座舊工廠改建成為了一座訪客眾多的文化中心。"
+    },
+    {
+      "id": "es-b1-044",
+      "form": "estar + Participio（動作完成後的結果狀態）",
+      "target": "está abierto",
+      "alts": [
+        "está hecho",
+        "están cerradas"
+      ],
+      "lv": "B1",
+      "cat": "變化動詞與中級短語",
+      "struct": "estar + 過去分詞（分詞作形容詞用，必與主詞性數一致）",
+      "zh": "處於已……的狀態（結果態，區別於被動過程）",
+      "en": "resultative state (estar + past participle)",
+      "note": "對比：La puerta fue cerrada por el guardia（動作過程）vs. La puerta está cerrada（此刻關著的狀態）。",
+      "ex": "Las ventanas están cerradas y la cena ya está preparada en la cocina.",
+      "exzh": "窗戶都關著，晚餐也已經在廚房準備好了。"
+    },
+    {
+      "id": "es-b1-045",
+      "form": "ponerse a + Infinitivo（突然或專心投入開始）",
+      "target": "ponerse a",
+      "alts": [
+        "se puso a"
+      ],
+      "lv": "B1",
+      "cat": "變化動詞與中級短語",
+      "struct": "ponerse + a + 動詞原形（強調動作突然發起或立刻動手專注進行）",
+      "zh": "開始著手／突然……起來",
+      "en": "to set about / suddenly start doing",
+      "note": "比 empezar a 更具畫面感與突發性，常用於天氣驟變（Se puso a llover）或立刻投入工作。",
+      "ex": "En cuanto cerraron la oficina, se puso a llover con fuerza.",
+      "exzh": "辦公室一關門，外面就突然下起大雨。"
+    },
+    {
+      "id": "es-b1-046",
+      "form": "echarse a / romper a + Infinitivo（情緒驟然爆發）",
+      "target": "echarse a",
+      "alts": [
+        "romper a"
+      ],
+      "lv": "B1",
+      "cat": "變化動詞與中級短語",
+      "struct": "echarse a + reír / llorar / correr / temblar｜romper a + llorar / reír / hablar",
+      "zh": "突然放聲（大笑／大哭／拔腿就跑）",
+      "en": "to burst out (laughing/crying) / break into a run",
+      "note": "搭配動詞範圍精專，集中於情緒爆發或猛然奔跑；不可隨意接一般動作如 *echarse a estudiar。",
+      "ex": "Al escuchar la broma, todos se echaron a reír sin poder contenerse.",
+      "exzh": "一聽到這個笑話，大家全都忍不住放聲大笑。"
+    },
+    {
+      "id": "es-b1-047",
+      "form": "deber de + Infinitivo（高度把握推測：一定是）",
+      "target": "deber de",
+      "alts": [
+        "debe de"
+      ],
+      "lv": "B1",
+      "cat": "變化動詞與中級短語",
+      "struct": "deber de + 動詞原形（推測「大概／一定是」）vs. deber + 原形（義務「應該」）",
+      "zh": "一定是／想必是（邏輯推斷）",
+      "en": "deber de + infinitive (strong probability/deduction)",
+      "note": "規範語法區分「義務不加 de，推測加 de」；雖現代口語有時省 de，DELE 考試與正式寫作仍嚴格區分。",
+      "ex": "Tiene las luces apagadas; debe de haber salido ya de viaje.",
+      "exzh": "他屋裡的燈都關著，想必已經出門旅行去了。"
+    },
+    {
+      "id": "es-b1-048",
+      "form": "tener + Participio（已達成且維持的結果）",
+      "target": "tener pensado",
+      "alts": [
+        "tengo hecho",
+        "tiene escrito"
+      ],
+      "lv": "B1",
+      "cat": "變化動詞與中級短語",
+      "struct": "tener + 直接受詞 + 過去分詞（分詞必與直接受詞性數一致）",
+      "zh": "已經做好／心中已有打算（強調結果在手）",
+      "en": "tener + agreeing past participle (accomplished state)",
+      "note": "不同於 haber + 分詞（永不變形），tener + 分詞強制與名詞性數一致（Tengo hechas todas las tareas）。",
+      "ex": "Ya tengo escritas tres páginas y tengo pensado entregar el borrador mañana.",
+      "exzh": "我已經寫好三頁了，並打算明天交出草稿。"
+    },
+    {
+      "id": "es-b1-049",
+      "form": "llevar + Participio（截至目前的累積完成量）",
+      "target": "llevar leídas",
+      "alts": [
+        "llevo hechas",
+        "lleva vistos"
+      ],
+      "lv": "B1",
+      "cat": "變化動詞與中級短語",
+      "struct": "llevar + 數量受詞 + 過去分詞（分詞與名詞性數一致，暗示任務尚未全部結束）",
+      "zh": "到目前為止已經完成了多少……",
+      "en": "llevar + agreeing past participle (cumulative progress)",
+      "note": "絕佳進度表達句型，常與明確數量詞連用，凸顯「已累積完成但仍繼續中」。",
+      "ex": "Llevo leídas doscientas páginas de la novela y todavía me queda la mitad.",
+      "exzh": "這本小說我已經讀完兩百頁了，還剩下一半。"
+    },
+    {
+      "id": "es-b1-050",
+      "form": "acabar / terminar + Gerundio（最終以某方式收場）",
+      "target": "acabar",
+      "alts": [
+        "terminar",
+        "acabó diciendo"
+      ],
+      "lv": "B1",
+      "cat": "變化動詞與中級短語",
+      "struct": "acabar / terminar + 副動詞（常表出乎原本預料的最終結果）",
+      "zh": "最後竟然……／最終落得……（收尾結果）",
+      "en": "to end up doing something",
+      "note": "也可與 por + 原形互換（acabó por aceptar ＝ acabó aceptando），兩者皆為高頻敘事句式。",
+      "ex": "Empezaron discutiendo por un detalle y acabaron riéndose juntos.",
+      "exzh": "他們一開始為了一個細節爭執，最後卻一起笑了起來。"
+    },
+    {
+      "id": "es-b2-001",
+      "form": "Imperfecto de subjuntivo（-ra / -se 過去未完成虛擬式）",
+      "target": "hablara hablase",
+      "alts": [
+        "tuviera",
+        "fuera",
+        "hiciera"
+      ],
+      "lv": "B2",
+      "cat": "過去虛擬式與條件句",
+      "struct": "點過去式 ellos 去 -ron + -ra/-ras/-ra/-ramos/-rais/-ran（或 -se 系）",
+      "zh": "過去未完成虛擬式（轉述、過去願望與假設核心）",
+      "en": "imperfect subjunctive (-ra and -se forms)",
+      "note": "一律從點過去式第三人稱複數衍生（tuvieron→tuviera、fueron→fuera）；日常以 -ra 為主流，-se 偏書面優雅。",
+      "ex": "Me pidió que le ayudara con la traducción antes de que cerrara el plazo.",
+      "exzh": "她請我在期限截止前幫她處理這份翻譯。"
+    },
+    {
+      "id": "es-b2-002",
+      "form": "Pretérito perfecto de subjuntivo（現在完成虛擬式）",
+      "target": "haya hecho",
+      "alts": [
+        "haya llegado",
+        "hayan visto"
+      ],
+      "lv": "B2",
+      "cat": "過去虛擬式與條件句",
+      "struct": "haber 現在虛擬式（haya/hayas/haya/hayamos/hayan）+ 過去分詞",
+      "zh": "已經做了……（在虛擬語境中指向已完成動作）",
+      "en": "present perfect subjunctive",
+      "note": "主句為現在或未來，而從句事件先於主句完成時使用：Espero que hayas descansado（希望你已經好好休息了）。",
+      "ex": "Me extraña que todavía no hayan llegado si salieron hace una hora.",
+      "exzh": "他們一小時前就出發了，現在還沒到真讓我訝異。"
+    },
+    {
+      "id": "es-b2-003",
+      "form": "Pluscuamperfecto de subjuntivo（過去完成虛擬式）",
+      "target": "hubiera hecho",
+      "alts": [
+        "hubiese sabido",
+        "hubiera ido"
+      ],
+      "lv": "B2",
+      "cat": "過去虛擬式與條件句",
+      "struct": "hubiera / hubiese（變位）+ 過去分詞",
+      "zh": "當時要是已經……（對過去未實現事實的反事實假設）",
+      "en": "pluperfect subjunctive",
+      "note": "廣泛用於第三類反事實條件句、ojalá 懊悔願望與過去時間軸的前置虛擬從句。",
+      "ex": "Ojalá me hubieras avisado antes; habría podido cambiar mi vuelo.",
+      "exzh": "要是你早點通知我就好了，我本來可以改簽班機的。"
+    },
+    {
+      "id": "es-b2-004",
+      "form": "第一類真實條件句（Si + 現在式, 現在／未來／命令）",
+      "target": "si tienes",
+      "alts": [
+        "si llueve",
+        "si vienes"
+      ],
+      "lv": "B2",
+      "cat": "過去虛擬式與條件句",
+      "struct": "Si + 直陳式現在式, 直陳式現在式／未來式／命令式（Si 後絕不接現在虛擬式）",
+      "zh": "如果……就……（現實中可能發生的條件）",
+      "en": "first conditional (real/likely condition)",
+      "note": "鐵律：條件連詞 si 之後永遠不能接現在虛擬式或未來式（絕無 *si tengas 或 *si tendrás）。",
+      "ex": "Si tienes dudas durante el examen, levanta la mano y pregunta.",
+      "exzh": "如果考試期間有疑問，就舉手發問。"
+    },
+    {
+      "id": "es-b2-005",
+      "form": "第二類非真實／低機率條件句（Si + 過未完虛, 條件式）",
+      "target": "si tuviera",
+      "alts": [
+        "si fuera",
+        "si pudiera"
+      ],
+      "lv": "B2",
+      "cat": "過去虛擬式與條件句",
+      "struct": "Si + 過去未完成虛擬式（-ra/-se）, 簡單條件式（-ría）",
+      "zh": "假如現在／未來……的話，就會……（與現況不符或機率極低）",
+      "en": "second conditional (counterfactual present / unlikely future)",
+      "note": "涵蓋「與現在事實相反」（Si tuviera coche ahora...）與「未來極少可能」（Si ganara la lotería...）。",
+      "ex": "Si tuviera más tiempo libre, aprendería a tocar el violonchelo.",
+      "exzh": "如果我有更多空閒時間，我就會去學拉大提琴。"
+    },
+    {
+      "id": "es-b2-006",
+      "form": "第三類反事實過去條件句（Si + 過完虛, 複合條件式）",
+      "target": "si hubiera sabido",
+      "alts": [
+        "si hubiese podido",
+        "si hubieras venido"
+      ],
+      "lv": "B2",
+      "cat": "過去虛擬式與條件句",
+      "struct": "Si + 過去完成虛擬式（hubiera + 分詞）, 複合條件式（habría + 分詞）",
+      "zh": "當初要是……的話，早就……（已無法挽回的過去假設）",
+      "en": "third conditional (counterfactual past)",
+      "note": "主句在書面與口語中也可用 hubiera + 分詞替代 habría + 分詞，但條件子句不可用 habría。",
+      "ex": "Si hubiera sabido que venías, habría preparado tu postre favorito.",
+      "exzh": "要是當初知道你會來，我早就做好你最愛的甜點了。"
+    },
+    {
+      "id": "es-b2-007",
+      "form": "混合條件句（過去假設影響現在結果）",
+      "target": "si hubiera estudiado",
+      "alts": [
+        "si no hubiera"
+      ],
+      "lv": "B2",
+      "cat": "過去虛擬式與條件句",
+      "struct": "Si + 過去完成虛擬式（過去原因）, 簡單條件式（此刻結果）",
+      "zh": "當初要是……，現在就會……（跨時態混合假設）",
+      "en": "mixed conditional (past condition, present consequence)",
+      "note": "DELE B2 檢驗語法成熟度的標誌結構：時間副詞 ahora / hoy 常提示主句須回歸簡單條件式。",
+      "ex": "Si hubiera aceptado aquella beca, hoy viviría en Buenos Aires.",
+      "exzh": "當初要是接受了那份獎學金，我今天就會住在布宜諾斯艾利斯了。"
+    },
+    {
+      "id": "es-b2-008",
+      "form": "como si + Imperfecto / Pluscuamperfecto de subj.",
+      "target": "como si",
+      "lv": "B2",
+      "cat": "過去虛擬式與條件句",
+      "struct": "como si + 過去未完成虛擬式（同時假想）｜+ 過去完成虛擬式（先前假想）",
+      "zh": "彷彿／好像……似的（永遠只接過去虛擬式）",
+      "en": "as if / as though (always past subjunctive)",
+      "note": "即使主句是現在式，como si 後方也絕不能接現在虛擬式，一律強制降階用過去虛擬式（Habla como si supiera todo）。",
+      "ex": "Gasta dinero como si fuera millonario y me mira como si no me hubiera visto nunca.",
+      "exzh": "他花錢彷彿自己是百萬富翁，看我好像從沒見過我似的。"
+    },
+    {
+      "id": "es-b2-009",
+      "form": "quisiera / pudiera / debiera（虛擬式委婉語氣）",
+      "target": "quisiera",
+      "alts": [
+        "pudiera",
+        "debiera"
+      ],
+      "lv": "B2",
+      "cat": "過去虛擬式與條件句",
+      "struct": "單獨於主句使用 -ra 過去虛擬式（限 querer / poder / deber）表達極度客氣",
+      "zh": "請問我能否……／我很想……（比條件式更溫和的禮貌請求）",
+      "en": "courtesy imperfect subjunctive (-ra form only)",
+      "note": "此用法僅限 -ra 形式（絕不可用 *quisiese 說「我想點餐」），其中 quisiera 是拉美與西班牙通用最高頻禮貌語。",
+      "ex": "Quisiera hacer una consulta sobre el horario de atención al público.",
+      "exzh": "我想請教一下對外服務的開放時間。"
+    },
+    {
+      "id": "es-b2-010",
+      "form": "ojalá + Imperfecto / Pluscuamperfecto de subj.",
+      "target": "ojalá tuviera",
+      "alts": [
+        "ojalá hubiera"
+      ],
+      "lv": "B2",
+      "cat": "過去虛擬式與條件句",
+      "struct": "ojalá + 過未完虛（現在／未來難實現）｜ojalá + 過完虛（對過去的遺憾懊悔）",
+      "zh": "真希望（卻不太可能）／當初要是……就好了",
+      "en": "ojalá with past subjunctive (unlikely wish / regret)",
+      "note": "對比 B1 的 ojalá + 現在虛擬式（樂觀期待），此處透過過去虛擬式傳達無奈或事後懊悔。",
+      "ex": "Ojalá tuviera vacaciones este mes; ojalá hubiera reservado el hotel antes.",
+      "exzh": "真希望這個月能休假；當初要是早點訂飯店就好了。"
+    },
+    {
+      "id": "es-b2-011",
+      "form": "siempre que / siempre y cuando + Subjuntivo",
+      "target": "siempre que",
+      "alts": [
+        "siempre y cuando"
+      ],
+      "lv": "B2",
+      "cat": "進階連接詞與從句",
+      "struct": "siempre que / siempre y cuando + 虛擬式（條件義）｜siempre que + 直陳式（每次）",
+      "zh": "只要……就……（前提條件連接詞）",
+      "en": "provided that / as long as (+ subjunctive)",
+      "note": "注意雙重義：siempre que 接直陳式表時間「每當」（Siempre que voy, llueve），接虛擬式才表條件「只要」。",
+      "ex": "Te presto mi cámara siempre y cuando la cuides como si fuera tuya.",
+      "exzh": "只要你像愛惜自己的東西一樣照顧它，我就把相機借給你。"
+    },
+    {
+      "id": "es-b2-012",
+      "form": "con tal de que / a condición de que + Subjuntivo",
+      "target": "con tal de que",
+      "alts": [
+        "a condición de que"
+      ],
+      "lv": "B2",
+      "cat": "進階連接詞與從句",
+      "struct": "con tal de que / a condición de que + 虛擬式（同主詞去 que 接原形）",
+      "zh": "只要能……／前提條件是……（必接虛擬式）",
+      "en": "on condition that / so long as (+ subjunctive)",
+      "note": "con tal de que 常用於妥協退讓（我願意配合，只要……）；a condición de que 則偏正式談判條款。",
+      "ex": "Firmaremos el acuerdo a condición de que se respete el plazo acordado.",
+      "exzh": "我們會簽署這份協議，前提是必須遵守約定的期限。"
+    },
+    {
+      "id": "es-b2-013",
+      "form": "a menos que / salvo que / excepto que + Subjuntivo",
+      "target": "a menos que",
+      "alts": [
+        "salvo que",
+        "excepto que"
+      ],
+      "lv": "B2",
+      "cat": "進階連接詞與從句",
+      "struct": "a menos que / salvo que / excepto que + 虛擬式（永遠不加重複否定 no）",
+      "zh": "除非……否則（排除性條件連接詞）",
+      "en": "unless (+ subjunctive)",
+      "note": "這組連詞本身已含否定邏輯，後方永遠強制接虛擬式；a no ser que 為其高階同義詞。",
+      "ex": "La ceremonia se celebrará en el jardín, a menos que empiece a llover.",
+      "exzh": "典禮將在花園舉行，除非屆時開始下雨。"
+    },
+    {
+      "id": "es-b2-014",
+      "form": "en caso de que + Subjuntivo（萬一／以防）",
+      "target": "en caso de que",
+      "lv": "B2",
+      "cat": "進階連接詞與從句",
+      "struct": "en caso de que + 虛擬式（同主詞用 en caso de + 原形或名詞）",
+      "zh": "萬一／如果發生某情況（預防性假設）",
+      "en": "in case (+ subjunctive)",
+      "note": "常見於公告、合約與應變說明（En caso de incendio, use las escaleras）。",
+      "ex": "Guarda este número en caso de que necesites asistencia durante el viaje.",
+      "exzh": "把這個號碼存起來，萬一旅途中需要協助就能派上用場。"
+    },
+    {
+      "id": "es-b2-015",
+      "form": "sin que + Subjuntivo（在沒有……的情況下）",
+      "target": "sin que",
+      "lv": "B2",
+      "cat": "進階連接詞與從句",
+      "struct": "主句（主詞 A）+ sin que + 虛擬式（主詞 B，永遠用虛擬式）",
+      "zh": "在未經……／沒有人……的情況下",
+      "en": "without [someone] doing (+ subjunctive)",
+      "note": "同主詞直接用 sin + 原形（Salió sin despedirse）；一旦前後主詞不同，就必須用 sin que + 虛擬式。",
+      "ex": "Entró en la sala sin que nadie se diera cuenta de su llegada.",
+      "exzh": "他走進房間，完全沒有任何人察覺他來了。"
+    },
+    {
+      "id": "es-b2-016",
+      "form": "de modo que / de manera que（結果 vs. 目的語式分歧）",
+      "target": "de modo que",
+      "alts": [
+        "de manera que"
+      ],
+      "lv": "B2",
+      "cat": "進階連接詞與從句",
+      "struct": "+ 直陳式（表客觀結果「因此／所以」）｜+ 虛擬式（表刻意目的「以便讓」）",
+      "zh": "結果使得……（直陳）vs. 以便讓……（虛擬）",
+      "en": "so that (result + indicative vs. purpose + subjunctive)",
+      "note": "語式改變句意：Habló despacio, de modo que todos lo entendieron（結果聽懂了）vs. ...de modo que lo entendieran（為了讓他們聽懂）。",
+      "ex": "Organizamos los archivos por fecha de manera que cualquiera pueda encontrarlos.",
+      "exzh": "我們依日期整理檔案，好讓任何人都能輕鬆找到。"
+    },
+    {
+      "id": "es-b2-017",
+      "form": "tan / tanto ... que（如此……以至於）",
+      "target": "tan que",
+      "alts": [
+        "tanto que"
+      ],
+      "lv": "B2",
+      "cat": "進階連接詞與從句",
+      "struct": "tan + 形容詞／副詞 + que｜tanto/a/os/as + 名詞 + que（主句否定時從句轉虛擬）",
+      "zh": "如此……以至於……（程度結果子句）",
+      "en": "so / such ... that (consecutive clause)",
+      "note": "肯定句後一律接直陳式；但若主句為否定評價（No es tan difícil que no puedas hacerlo），從句改用虛擬式。",
+      "ex": "Hacía tanto viento que los árboles se doblaban hacia la carretera.",
+      "exzh": "風大到連路旁的樹都被吹彎向馬路。"
+    },
+    {
+      "id": "es-b2-018",
+      "form": "por lo tanto / por consiguiente（書面邏輯推論）",
+      "target": "por lo tanto",
+      "alts": [
+        "por consiguiente"
+      ],
+      "lv": "B2",
+      "cat": "進階連接詞與從句",
+      "struct": "前提句；+ por lo tanto / por consiguiente, + 推論結論（多置於逗號之間）",
+      "zh": "因此／由此推論（正式書面結果標記）",
+      "en": "therefore / consequently (formal consecutive markers)",
+      "note": "相較口語的 así que，這組連接詞在學術論文、商業報告與 DELE B2/C1 議論文中極能提升結構嚴謹度。",
+      "ex": "Los costos han bajado un veinte por ciento; por lo tanto, el proyecto es viable.",
+      "exzh": "成本已下降了百分之二十；因此，這項計畫是可行的。"
+    },
+    {
+      "id": "es-b2-019",
+      "form": "puesto que / ya que / dado que（正式已知原因）",
+      "target": "puesto que",
+      "alts": [
+        "ya que",
+        "dado que"
+      ],
+      "lv": "B2",
+      "cat": "進階連接詞與從句",
+      "struct": "puesto que / ya que / dado que + 直陳式（句首與句中皆可，多引出雙方已知前提）",
+      "zh": "既然／鑑於（正式書面因果連接詞）",
+      "en": "since / given that (formal causal conjunctions)",
+      "note": "不同於 como 只能放句首、porque 多放句中，ya que / puesto que / dado que 靈活度高且語體正式。",
+      "ex": "Dado que todos los participantes han llegado, podemos comenzar la sesión.",
+      "exzh": "鑑於所有與會者都已到齊，我們現在可以開始會議。"
+    },
+    {
+      "id": "es-b2-020",
+      "form": "no porque + Subj., sino porque + Ind.（否定真正原因）",
+      "target": "no porque",
+      "alts": [
+        "sino porque"
+      ],
+      "lv": "B2",
+      "cat": "進階連接詞與從句",
+      "struct": "主句 + no porque + 虛擬式（排除假原因）, sino porque + 直陳式（給出真原因）",
+      "zh": "並非因為……，而是因為……",
+      "en": "not because (+ subjunctive), but because (+ indicative)",
+      "note": "DELE B2 經典語式對立：no porque 否定了一個原因的成立，故必須用虛擬式；sino porque 肯定真正原因，回到直陳式。",
+      "ex": "Lo hago no porque sea obligatorio, sino porque creo en esta iniciativa.",
+      "exzh": "我這麼做並不是因為規定強制要求，而是因為我相信這項倡議。"
+    },
+    {
+      "id": "es-b2-021",
+      "form": "a pesar de (que) / pese a (que)（儘管）",
+      "target": "a pesar de",
+      "alts": [
+        "a pesar de que",
+        "pese a que"
+      ],
+      "lv": "B2",
+      "cat": "讓步與語篇標記",
+      "struct": "a pesar de / pese a + 名詞或原形｜+ que + 直陳式（事實）或虛擬式（假設）",
+      "zh": "儘管／雖然（正式程度高於 aunque）",
+      "en": "despite / in spite of (noun/infinitive or clause)",
+      "note": "名詞前不加 que（a pesar de la lluvia）；接變位動詞時必加 que（a pesar de que llovía）。",
+      "ex": "A pesar de las dificultades iniciales, el equipo cumplió todos los objetivos.",
+      "exzh": "儘管初期困難重重，團隊仍達成了所有目標。"
+    },
+    {
+      "id": "es-b2-022",
+      "form": "por más que / por mucho que（無論再怎麼……）",
+      "target": "por más que",
+      "alts": [
+        "por mucho que"
+      ],
+      "lv": "B2",
+      "cat": "讓步與語篇標記",
+      "struct": "por más / mucho (+ 名詞) + que + 虛擬式（未來／強調徒勞）或直陳式（過去事實）",
+      "zh": "無論再怎麼……也……（強化讓步）",
+      "en": "no matter how much (+ subjunctive/indicative)",
+      "note": "當 por mucho 修飾名詞時須性數一致（por muchos intentos que hagas「無論你嘗試多少次」）；por más 則恆不變形。",
+      "ex": "Por más que insistas, no cambiaré de opinión sobre ese contrato.",
+      "exzh": "不管你再怎麼堅持，我都不會改變對那份合約的看法。"
+    },
+    {
+      "id": "es-b2-023",
+      "form": "aun cuando / incluso cuando（即便當……）",
+      "target": "aun cuando",
+      "alts": [
+        "incluso cuando"
+      ],
+      "lv": "B2",
+      "cat": "讓步與語篇標記",
+      "struct": "aun cuando（注意 aun 無重音符）+ 直陳式（事實）或虛擬式（假設）",
+      "zh": "即便在……的時候／縱使",
+      "en": "even when / even though (formal concessive)",
+      "note": "此處 aun 等於 incluso，絕對不可寫重音符；加上重音符 aún cuando 則為錯誤拼寫。",
+      "ex": "Aun cuando el mercado atraviese crisis, mantendremos la calidad del servicio.",
+      "exzh": "即便市場遭遇危機，我們仍會維持服務品質。"
+    },
+    {
+      "id": "es-b2-024",
+      "form": "sin embargo / no obstante（然而／儘管如此）",
+      "target": "sin embargo",
+      "alts": [
+        "no obstante"
+      ],
+      "lv": "B2",
+      "cat": "讓步與語篇標記",
+      "struct": "前句；+ sin embargo / no obstante, + 轉折句（前後加標點隔開）",
+      "zh": "然而／不過／儘管如此（核心轉折標記）",
+      "en": "however / nevertheless",
+      "note": "與 pero 不同，sin embargo 與 no obstante 可移動到轉折句句中（El plan, sin embargo, requiere más tiempo）。",
+      "ex": "La propuesta parece ambiciosa; sin embargo, contamos con recursos suficientes.",
+      "exzh": "這項提案看來頗具野心；然而，我們擁有充足的資源。"
+    },
+    {
+      "id": "es-b2-025",
+      "form": "en cambio / por el contrario（相反地／反之）",
+      "target": "en cambio",
+      "alts": [
+        "por el contrario"
+      ],
+      "lv": "B2",
+      "cat": "讓步與語篇標記",
+      "struct": "論點 A；+ en cambio / por el contrario, + 對立論點 B",
+      "zh": "相反地／相對而言（對比標記）",
+      "en": "on the other hand / on the contrary",
+      "note": "en cambio 側重兩者並列差異（「A 這樣，反觀 B 那樣」）；por el contrario 則常直接推翻前面預期。",
+      "ex": "El norte del país es húmedo y verde; el sur, en cambio, es seco y soleado.",
+      "exzh": "該國北部潮濕翠綠；相對地，南部則乾燥且陽光充足。"
+    },
+    {
+      "id": "es-b2-026",
+      "form": "mientras que（並列對比連接詞：而……卻）",
+      "target": "mientras que",
+      "lv": "B2",
+      "cat": "讓步與語篇標記",
+      "struct": "子句 A, + mientras que + 子句 B（直陳式，專表性質對比而非時間）",
+      "zh": "而……卻……（純對比雙子句連接）",
+      "en": "whereas / while (strictly contrastive)",
+      "note": "加上 que 後專司對比功能，不再表示「同時發生」；分析圖表與優缺點比較時極為實用。",
+      "ex": "El modelo anterior consumía mucha energía, mientras que el nuevo es muy eficiente.",
+      "exzh": "舊機型非常耗電，而新機型則極為節能。"
+    },
+    {
+      "id": "es-b2-027",
+      "form": "además / asimismo / es más（遞進補充標記）",
+      "target": "además",
+      "alts": [
+        "asimismo",
+        "es más"
+      ],
+      "lv": "B2",
+      "cat": "讓步與語篇標記",
+      "struct": "además（此外）｜asimismo（同樣地，書面）｜es más（更甚者／不僅如此）",
+      "zh": "此外／同樣地／更進一步說（論點遞進）",
+      "en": "moreover / furthermore / what is more",
+      "note": "además de + 名詞／原形表「除了……之外還……」（Además de hablar español, estudia francés）。",
+      "ex": "El hotel tiene una ubicación excelente; es más, incluye desayuno artesanal.",
+      "exzh": "這家飯店地點極佳；更棒的是，還附贈手工早餐。"
+    },
+    {
+      "id": "es-b2-028",
+      "form": "es decir / o sea / esto es（換言之／也就是說）",
+      "target": "es decir",
+      "alts": [
+        "o sea",
+        "esto es"
+      ],
+      "lv": "B2",
+      "cat": "讓步與語篇標記",
+      "struct": "陳述 A, + es decir / o sea / esto es, + 釐清或同義改寫 B",
+      "zh": "也就是說／換言之（重述解釋標記）",
+      "en": "that is to say / in other words",
+      "note": "es decir 最萬用；esto es 偏學術嚴謹；o sea 最口語親切（注意寫作中避免過度頻繁用 o sea）。",
+      "ex": "El vuelo hace escala en Lima, es decir, llegaremos tres horas más tarde.",
+      "exzh": "這班飛機要在利馬轉機，也就是說，我們會晚三個小時抵達。"
+    },
+    {
+      "id": "es-b2-029",
+      "form": "en resumen / en conclusión（歸納總結標記）",
+      "target": "en resumen",
+      "alts": [
+        "en conclusión"
+      ],
+      "lv": "B2",
+      "cat": "讓步與語篇標記",
+      "struct": "en resumen / en conclusión / en síntesis, + 總結陳述",
+      "zh": "總而言之／總結來說（收束段落標記）",
+      "en": "in summary / in conclusion",
+      "note": "寫作與口說答辯的壓軸標記，協助聽眾快速收攏前述多項論點，明確標示結尾。",
+      "ex": "En resumen, la reforma mejora el acceso y reduce los tiempos de espera.",
+      "exzh": "總而言之，這項改革提升了便利性，並縮短了等候時間。"
+    },
+    {
+      "id": "es-b2-030",
+      "form": "es que（口語解釋與委婉辯解）",
+      "target": "es que",
+      "lv": "B2",
+      "cat": "讓步與語篇標記",
+      "struct": "Es que + 直陳式（常用於拒絕邀請、解釋理由或強調核心困境）",
+      "zh": "是因為……／問題在於……／其實是……",
+      "en": "the thing is that / it's just that",
+      "note": "西班牙與拉美日常口語超高頻緩衝語，拒絕他人前加上 Es que... 能大幅柔和語氣。",
+      "ex": "Perdona que no pueda ir hoy; es que tengo que entregar un trabajo urgente.",
+      "exzh": "抱歉今天沒辦法去，其實是因為我得趕交一份急件。"
+    },
+    {
+      "id": "es-b2-031",
+      "form": "se accidental（無意事件：se me olvidó / se me rompió）",
+      "target": "se me olvidó",
+      "alts": [
+        "se me rompió",
+        "se me cayó"
+      ],
+      "lv": "B2",
+      "cat": "se 語態與轉述體系",
+      "struct": "se + 間接受詞代詞（受影響者）+ 第三人稱單複數動詞 + 物品主詞",
+      "zh": "（不小心）忘了／摔破了／弄丟了（淡化人為過失）",
+      "en": "accidental se (unintentional event)",
+      "note": "動詞單複數須與「出事的物品」一致：Se me olvidó la llave（單數）vs. Se me olvidaron las llaves（複數）。",
+      "ex": "Lo siento, se me cayeron las gafas y se me rompió un cristal.",
+      "exzh": "真抱歉，我的眼鏡不小心掉在地上，摔破了一片鏡片。"
+    },
+    {
+      "id": "es-b2-032",
+      "form": "se aspectual（消耗徹底完成：comerse / leerse / saberse）",
+      "target": "se comió",
+      "alts": [
+        "me leí",
+        "se bebió"
+      ],
+      "lv": "B2",
+      "cat": "se 語態與轉述體系",
+      "struct": "反身代詞 + 消耗／吸收動詞 + 明確定量的受詞（強調全部吃光／讀完）",
+      "zh": "把……全吃光／一口氣讀完（體貌強調 se）",
+      "en": "aspectual/completive se (total consumption)",
+      "note": "必須搭配具體有界限的定量受詞（Se comió toda la tarta）；泛指無量詞受詞不可加 se（Come fruta todos los días）。",
+      "ex": "Se leyó la novela entera en un fin de semana y se tomó tres cafés.",
+      "exzh": "他一個週末就一口氣讀完這整本小說，還喝光了三杯咖啡。"
+    },
+    {
+      "id": "es-b2-033",
+      "form": "dativo ético（情感關聯與格：no me llores / se me durmió）",
+      "target": "no me llores",
+      "alts": [
+        "se me durmió",
+        "no te me vayas"
+      ],
+      "lv": "B2",
+      "cat": "se 語態與轉述體系",
+      "struct": "在原句外額外嵌入 me / te / nos，凸顯說話者強烈的情感牽掛或心疼",
+      "zh": "情感倫理與格（表達親密、關切或焦慮）",
+      "en": "ethical dative (emotional involvement pronoun)",
+      "note": "此代詞在純語法上可刪除不影響句意，卻是西語親情與口語溫暖度（¡No me digas que no te me comes la sopa!）的靈魂。",
+      "ex": "El niño se me durmió en el coche antes de llegar a casa.",
+      "exzh": "這孩子還沒到家就在車上睡著了（讓我又心疼又無奈）。"
+    },
+    {
+      "id": "es-b2-034",
+      "form": "se voz media（中間語態：自發變化 abrirse / hundirse）",
+      "target": "se abrió",
+      "alts": [
+        "se rompió",
+        "se hundió"
+      ],
+      "lv": "B2",
+      "cat": "se 語態與轉述體系",
+      "struct": "se + 變化類動詞（無外在明確施事者，描述物體自發改變狀態）",
+      "zh": "（門）開了／（船）沉了／（冰）融化了（中間語態）",
+      "en": "middle voice se (spontaneous state change)",
+      "note": "區別於被動（有人去開門），中間語態純粹呈現狀態自然轉化：Con el calor se derritió la nieve。",
+      "ex": "Con la ráfaga de viento se abrió la puerta y se apagaron las velas.",
+      "exzh": "一陣強風吹來，門自行開了，蠟燭也隨之熄滅。"
+    },
+    {
+      "id": "es-b2-035",
+      "form": "ser + Participio + por（分析被動語態）",
+      "target": "fue escrito por",
+      "alts": [
+        "es construido por",
+        "fueron hechos por"
+      ],
+      "lv": "B2",
+      "cat": "se 語態與轉述體系",
+      "struct": "主詞（受事者）+ ser（任意時態）+ 過去分詞（性數一致）+ por + 施事者",
+      "zh": "由……所（撰寫／建造／批准）（新聞與正式被動）",
+      "en": "analytic passive voice (ser + past participle + por)",
+      "note": "口語較少使用，但在新聞報導、歷史敘述、法律條文及必須點出施事者（por...）時不可或缺。",
+      "ex": "La ley fue aprobada por el parlamento tras un largo debate.",
+      "exzh": "經過漫長辯論後，該法案已獲國會通過。"
+    },
+    {
+      "id": "es-b2-036",
+      "form": "Estilo indirecto：陳述句時態後移（dijo que + 過去）",
+      "target": "dijo que",
+      "alts": [
+        "me contó que"
+      ],
+      "lv": "B2",
+      "cat": "se 語態與轉述體系",
+      "struct": "轉述動詞為過去時：現在→過未完｜點過去/現完→過完｜未來→條件式",
+      "zh": "他說……（過去轉述的系統性時態後移）",
+      "en": "reported speech tense backshift (statements)",
+      "note": "同步須調整人稱、所有格與時空參照（hoy→ese día、mañana→al día siguiente、aquí→allí）。",
+      "ex": "Laura dijo que estaba ocupada y que enviaría los documentos al día siguiente.",
+      "exzh": "蘿拉說她當時很忙，隔天會把文件寄過來。"
+    },
+    {
+      "id": "es-b2-037",
+      "form": "Estilo indirecto：命令句轉述（me dijo que + 過未完虛）",
+      "target": "me dijo que",
+      "alts": [
+        "le pidió que"
+      ],
+      "lv": "B2",
+      "cat": "se 語態與轉述體系",
+      "struct": "直接命令（¡Ven pronto!）→ 過去轉述動詞 + que + 過去未完成虛擬式",
+      "zh": "叫某人做某事（命令句轉述必轉虛擬式）",
+      "en": "reported imperatives (que + imperfect subjunctive)",
+      "note": "轉述動詞為現在式時用現在虛擬式（Me dice que venga）；轉述動詞為過去式時用過去虛擬式（Me dijo que viniera）。",
+      "ex": "El médico me dijo que descansara una semana y que no hiciera esfuerzos.",
+      "exzh": "醫生叫我休息一週，並且不要過度勞累。"
+    },
+    {
+      "id": "es-b2-038",
+      "form": "Estilo indirecto：疑問句轉述（preguntó si / qué）",
+      "target": "preguntó si",
+      "alts": [
+        "quería saber si"
+      ],
+      "lv": "B2",
+      "cat": "se 語態與轉述體系",
+      "struct": "是非問句 → preguntar + si + 陳述句｜疑問詞問句 → 保留帶重音的疑問詞（qué/dónde）",
+      "zh": "問是否……／問什麼時候……（間接疑問句）",
+      "en": "reported questions with si or accented interrogatives",
+      "note": "間接疑問句中的疑問詞仍必須保留重音符號（Me preguntó dónde vivía），且句末不加問號。",
+      "ex": "Nos preguntó si conocíamos el barrio y cuánto tiempo nos quedaríamos.",
+      "exzh": "他問我們是否熟悉這區，以及打算待多久。"
+    },
+    {
+      "id": "es-b2-039",
+      "form": "Futuro compuesto（未來完成式與對近期過去推測）",
+      "target": "habrá llegado",
+      "alts": [
+        "habré terminado",
+        "habrán salido"
+      ],
+      "lv": "B2",
+      "cat": "se 語態與轉述體系",
+      "struct": "haber 未來式（habré/habrás/habrá/habremos/habrán）+ 過去分詞",
+      "zh": "到那時將已完成……／剛剛大概已經……了",
+      "en": "future perfect (prior future & conjecture about recent past)",
+      "note": "除表「未來某刻前會完成」（Para junio habré acabado），母語者更常用它推測剛發生的事（¿Qué habrá pasado?）。",
+      "ex": "Para las cinco ya habremos terminado el montaje; supongo que ya habrá llegado el camión.",
+      "exzh": "到五點時我們應該已經組裝完畢；我猜貨車此刻大概已經到了。"
+    },
+    {
+      "id": "es-b2-040",
+      "form": "Condicional compuesto（複合條件式：過去遺憾與推測）",
+      "target": "habría hecho",
+      "alts": [
+        "habría sido",
+        "habríamos ido"
+      ],
+      "lv": "B2",
+      "cat": "se 語態與轉述體系",
+      "struct": "haber 條件式（habría/habrías/habría/habríamos/habrían）+ 過去分詞",
+      "zh": "本來會……／當時大概已經……（過去反事實與推測）",
+      "en": "conditional perfect (would have done / past conjecture)",
+      "note": "除了搭配第三類條件句，也可獨立表達未遂願望（Me habría encantado conocerlo「我本來會超想認識他的」）。",
+      "ex": "Sin tu ayuda no habríamos resuelto el problema tan rápido.",
+      "exzh": "沒有你的幫忙，我們本來不可能這麼快解決這個問題。"
+    },
+    {
+      "id": "es-b2-041",
+      "form": "lo + 形容詞單數陽性（抽象名詞化）",
+      "target": "lo bueno",
+      "alts": [
+        "lo difícil",
+        "lo importante"
+      ],
+      "lv": "B2",
+      "cat": "名詞化與進階短語",
+      "struct": "lo + 陽性單數形容詞／過去分詞（將性質轉化為抽象概念，永不接名詞）",
+      "zh": "好的那一面／困難之處／重點在於",
+      "en": "neuter article lo + adjective (abstract nominalization)",
+      "note": "高頻句首結構：Lo importante es...、Lo mejor de todo fue...、Lo malo es que...。",
+      "ex": "Lo difícil no es empezar el proyecto, sino mantener el ritmo cada mes.",
+      "exzh": "困難的不是啟動專案，而是每個月維持穩定節奏。"
+    },
+    {
+      "id": "es-b2-042",
+      "form": "lo + 形容詞／副詞 + que（程度強調：多麼……）",
+      "target": "lo rápido que",
+      "alts": [
+        "lo difícil que",
+        "lo mucho que"
+      ],
+      "lv": "B2",
+      "cat": "名詞化與進階短語",
+      "struct": "lo + 形容詞（與名詞性數一致！）或副詞 + que + 動詞",
+      "zh": "多麼……／……到什麼程度（強化程度名詞子句）",
+      "en": "how [adj/adv] ... (lo + adj/adv + que)",
+      "note": "關鍵陷阱：在此結構中，形容詞必須隨後方主詞變性數！如 No sabes lo simpáticas que son tus amigas。",
+      "ex": "Me sorprendió lo rápido que aprendió a orientarse por toda la ciudad.",
+      "exzh": "他這麼快就學會認遍全城的路，真讓我驚訝。"
+    },
+    {
+      "id": "es-b2-043",
+      "form": "el hecho de (que) + Ind. vs. Subj.（……這個事實）",
+      "target": "el hecho de que",
+      "alts": [
+        "el hecho de"
+      ],
+      "lv": "B2",
+      "cat": "名詞化與進階短語",
+      "struct": "El hecho de que + 虛擬式（句首主詞／主觀評價）vs. 直陳式（客觀陳述已知事實）",
+      "zh": "……這件事實／正因……這一事實",
+      "en": "the fact that (el hecho de que)",
+      "note": "當 el hecho de que 置於句首當主題並接情感或價值判斷時，現代西語壓倒性偏好虛擬式。",
+      "ex": "El hecho de que haya pocos datos no impide analizar la tendencia general.",
+      "exzh": "資料偏少這個事實並不妨礙我們分析整體趨勢。"
+    },
+    {
+      "id": "es-b2-044",
+      "form": "que + Subj. 置於句首作主詞子句",
+      "target": "que vengas",
+      "alts": [
+        "el que digas"
+      ],
+      "lv": "B2",
+      "cat": "名詞化與進階短語",
+      "struct": "(El) que + 虛擬式 + 主句動詞（如 me alegra / me parece / demuestra）",
+      "zh": "你來這件事……（主詞子句提前強調）",
+      "en": "fronted subject clause with (el) que + subjunctive",
+      "note": "西語常將整段從句搬到句首作主詞，不論內容是否為既定事實，開頭的 Que... 主詞子句多取虛擬式。",
+      "ex": "Que hayas dedicado tanto esfuerzo al diseño se nota en cada detalle.",
+      "exzh": "你為這份設計傾注了這麼多心血，每個細節都看得出來。"
+    },
+    {
+      "id": "es-b2-045",
+      "form": "decir / sentir / parecer 接直陳 vs. 虛擬語義分歧",
+      "target": "dice que",
+      "alts": [
+        "dile que"
+      ],
+      "lv": "B2",
+      "cat": "名詞化與進階短語",
+      "struct": "decir que + 直陳（轉述訊息）vs. + 虛擬（傳達命令）｜sentir + 直陳（察覺）vs. + 虛擬（遺憾）",
+      "zh": "同一主句動詞因語式不同產生語義轉向",
+      "en": "meaning shift by mood (indicative report vs. subjunctive command/emotion)",
+      "note": "經典對比：Te digo que viene（告訴你他要來）vs. Te digo que vengas（我叫你過來）；Siento que hace frío（覺得冷）vs. Siento que haga frío（遺憾天冷）。",
+      "ex": "Dice que llega a las ocho, así que dile que traiga las llaves del garaje.",
+      "exzh": "他說他八點到，所以你順便叫他把車庫鑰匙帶過來。"
+    },
+    {
+      "id": "es-b2-046",
+      "form": "感嘆結構 ¡Qué + 名詞／形容詞 (+ tan / más)!",
+      "target": "qué bonito",
+      "alts": [
+        "qué día tan",
+        "qué pena"
+      ],
+      "lv": "B2",
+      "cat": "名詞化與進階短語",
+      "struct": "¡Qué + 形容詞/副詞!｜¡Qué + 名詞 (+ tan / más + 形容詞)!（不可加 *un/una）",
+      "zh": "多麼……啊！／真是個……的……！",
+      "en": "exclamatory ¡Qué ... (tan/más) ...!",
+      "note": "切記不可說 *¡Qué un día bonito!，西語感嘆名詞前不加不定冠詞，形容詞前則用 tan 或 más 強化。",
+      "ex": "¡Qué vista tan espectacular y qué rápido ha pasado la semana!",
+      "exzh": "多麼壯觀的景色，這一週過得真快啊！"
+    },
+    {
+      "id": "es-b2-047",
+      "form": "ir + Gerundio（動作漸進演變）",
+      "target": "ir mejorando",
+      "alts": [
+        "va creciendo",
+        "vamos viendo"
+      ],
+      "lv": "B2",
+      "cat": "名詞化與進階短語",
+      "struct": "ir（變位）+ 副動詞（強調循序漸進、一點一滴累積的過程）",
+      "zh": "漸漸地……／一步步變得……",
+      "en": "progressive gradual development (ir + gerund)",
+      "note": "比單用 estar + 副動詞多了「方向感與階段進展」；¡Ve preparándote! 也常用於催促「你先慢慢準備起來」。",
+      "ex": "Con la práctica diaria vas entendiendo mejor los matices del idioma.",
+      "exzh": "透過每天練習，你正一步步更深刻地體會這門語言的細微層次。"
+    },
+    {
+      "id": "es-b2-048",
+      "form": "venir + Gerundio（從過去延續至今的趨勢）",
+      "target": "venir diciendo",
+      "alts": [
+        "viene haciendo",
+        "vienen trabajando"
+      ],
+      "lv": "B2",
+      "cat": "名詞化與進階短語",
+      "struct": "venir（現在式／過未完）+ 副動詞（常搭配 desde hace / últimamente）",
+      "zh": "一直以來持續……（回溯起點至今）",
+      "en": "ongoing trend from past to present (venir + gerund)",
+      "note": "新聞與評論極愛用此結構呈現長期累積趨勢：Los expertos vienen advirtiendo este riesgo desde 2020。",
+      "ex": "Los investigadores vienen estudiando este fenómeno desde hace una década.",
+      "exzh": "研究人員十年來一直持續在研究這項現象。"
+    },
+    {
+      "id": "es-b2-049",
+      "form": "andar + Gerundio（近來一直忙於某事）",
+      "target": "andar buscando",
+      "alts": [
+        "anda diciendo",
+        "ando trabajando"
+      ],
+      "lv": "B2",
+      "cat": "名詞化與進階短語",
+      "struct": "andar（變位）+ 副動詞（帶口語、反覆奔波或略微不耐的色彩）",
+      "zh": "近來老是在……／四處忙著……",
+      "en": "colloquial ongoing activity (andar + gerund)",
+      "note": "常見搭配 andar buscando（四處找）、andar diciendo（到處放話）、andar pensando（最近一直在琢磨）。",
+      "ex": "Últimamente ando buscando un apartamento más luminoso cerca del río.",
+      "exzh": "最近我一直在河畔附近四處找一間採光更好的公寓。"
+    },
+    {
+      "id": "es-b2-050",
+      "form": "estar a punto de + Infinitivo（正要／差點就）",
+      "target": "estar a punto de",
+      "alts": [
+        "estoy a punto de"
+      ],
+      "lv": "B2",
+      "cat": "名詞化與進階短語",
+      "struct": "estar（現在式／過去未完成式）+ a punto de + 動詞原形",
+      "zh": "眼看就要……／差一點就……（千鈞一髮）",
+      "en": "to be about to / on the verge of",
+      "note": "用於過去式（Estuve a punto de perder el tren）時，翻作「差點就沒趕上」，傳達驚險未遂感。",
+      "ex": "El concierto está a punto de empezar y estuvimos a punto de llegar tarde.",
+      "exzh": "音樂會眼看就要開場了，我們剛剛差點就遲到了。"
+    },
+    {
+      "id": "es-c1c2-001",
+      "form": "重疊虛擬式（diga lo que diga / pase lo que pase）",
+      "target": "diga lo que diga",
+      "alts": [
+        "pase lo que pase"
+      ],
+      "lv": "C1",
+      "cat": "高階虛擬與讓步結構",
+      "struct": "動詞虛擬式 + 關係詞（lo que / como / donde / cuando）+ 同一動詞虛擬式",
+      "zh": "無論說什麼／不管發生什麼事（絕對讓步）",
+      "en": "reduplicative subjunctive (no matter what happens/is said)",
+      "note": "西語極具修辭張力的讓步結構；時態隨主句同步調整（過去語境用 Dijera lo que dijera, nadie le creyó）。",
+      "ex": "Diga lo que diga la crítica, seguiremos fieles a nuestra propuesta estética.",
+      "exzh": "無論評論界怎麼說，我們都會忠於自己的美學主張。"
+    },
+    {
+      "id": "es-c1c2-002",
+      "form": "sea como sea / sea cual sea（無論如何／無論哪個）",
+      "target": "sea como sea",
+      "alts": [
+        "sea cual sea"
+      ],
+      "lv": "C1",
+      "cat": "高階虛擬與讓步結構",
+      "struct": "sea como sea（無論以何種方式）｜sea cual sea + 單數名詞（複數：sean cuales sean）",
+      "zh": "無論如何／不論是哪一個（總結性讓步）",
+      "en": "be that as it may / whichever it may be",
+      "note": "搭配複數名詞時兩個動詞與 cual 須同時變複數：Sean cuales sean las circunstancias（無論情況為何）。",
+      "ex": "Sea cual sea el resultado de la votación, deberemos trabajar unidos.",
+      "exzh": "不論投票結果為何，我們都必須團結合作。"
+    },
+    {
+      "id": "es-c1c2-003",
+      "form": "cueste lo que cueste / venga quien venga（不惜代價／無論誰來）",
+      "target": "cueste lo que cueste",
+      "alts": [
+        "venga quien venga"
+      ],
+      "lv": "C1",
+      "cat": "高階虛擬與讓步結構",
+      "struct": "cueste lo que cueste（不論代價）｜venga quien venga（不論何人）｜haga lo que haga",
+      "zh": "不惜一切代價／不管誰來都……",
+      "en": "whatever it takes / whoever may come",
+      "note": "此類慣用重疊虛擬句可置於句首或句尾，在辯論、演說與正式報導中展現堅定立場。",
+      "ex": "Terminaremos la restauración a tiempo, cueste lo que cueste.",
+      "exzh": "不論付出什麼代價，我們都會如期完成修復工程。"
+    },
+    {
+      "id": "es-c1c2-004",
+      "form": "si bien + Indicativo（書面優雅讓步）",
+      "target": "si bien",
+      "lv": "C1",
+      "cat": "高階虛擬與讓步結構",
+      "struct": "Si bien + 直陳式（只接直陳式！）, + 主句（語體正式典雅，等同 aunque + 直陳）",
+      "zh": "雖然……然而……（書面論說讓步）",
+      "en": "even though / albeit (formal concessive, always indicative)",
+      "note": "與 aunque 不同，si bien 專接直陳式陳述既定事實，常用於學術論文與社論的客觀平衡論述。",
+      "ex": "Si bien el presupuesto es limitado, el impacto social del programa resulta notable.",
+      "exzh": "雖然預算有限，這項計畫的社會影響力卻十分顯著。"
+    },
+    {
+      "id": "es-c1c2-005",
+      "form": "aun a riesgo de / aun a sabiendas de（冒著風險／明知仍做）",
+      "target": "aun a riesgo de",
+      "alts": [
+        "aun a sabiendas de"
+      ],
+      "lv": "C1",
+      "cat": "高階虛擬與讓步結構",
+      "struct": "aun a riesgo de + 原形動詞｜aun a sabiendas de + 名詞 / que + 直陳式",
+      "zh": "即使冒著……風險／即使明知……仍然",
+      "en": "even at the risk of / even knowing full well that",
+      "note": "注意 aun 在此表「即使」（無重音符）；a sabiendas de 凸顯主詞完全知情卻依然堅持行動。",
+      "ex": "Publicó el artículo aun a riesgo de recibir duras críticas del sector.",
+      "exzh": "即使冒著遭受業界嚴厲批評的風險，他仍發表了這篇文章。"
+    },
+    {
+      "id": "es-c1c2-006",
+      "form": "por muy + 形容詞／副詞 + que + Subj.（無論多麼……）",
+      "target": "por muy que",
+      "alts": [
+        "por muy"
+      ],
+      "lv": "C1",
+      "cat": "高階虛擬與讓步結構",
+      "struct": "por muy + 形容詞（與主詞性數一致）或副詞 + que + 虛擬式",
+      "zh": "無論多麼……也……（形容詞副詞高階讓步）",
+      "en": "however [adj/adv] it may be (+ subjunctive)",
+      "note": "對比 por mucho（修飾名詞或動詞），修飾形容詞或副詞時必用 por muy（Por muy tarde que llegues...）。",
+      "ex": "Por muy complejo que parezca el problema, siempre existe una salida razonable.",
+      "exzh": "無論這個問題看起來多麼複雜，總會有一條合理的出路。"
+    },
+    {
+      "id": "es-c1c2-007",
+      "form": "con lo + 形容詞 + que es（明明那麼……卻）",
+      "target": "con lo que es",
+      "alts": [
+        "con lo caro que"
+      ],
+      "lv": "C1",
+      "cat": "高階虛擬與讓步結構",
+      "struct": "Con lo + 形容詞（性數一致）/ 副詞 + que + 直陳式（常帶惋惜或反差感）",
+      "zh": "明明那麼……卻……／看在那麼……的份上",
+      "en": "considering how [adj] ... (emphatic concessive/causal)",
+      "note": "極具母語感的高階口語讓步與因果結構，形容詞須隨主詞變性數（Con lo lista que es, no entiendo ese error）。",
+      "ex": "Con lo tranquilo que es este barrio, hoy hay muchísimo ruido por las obras.",
+      "exzh": "這區明明平常這麼安靜，今天卻因為施工吵得要命。"
+    },
+    {
+      "id": "es-c1c2-008",
+      "form": "de + Infinitivo / Infinitivo compuesto（書面條件句）",
+      "target": "de haberlo sabido",
+      "alts": [
+        "de ser así",
+        "de saberlo"
+      ],
+      "lv": "C1",
+      "cat": "高階虛擬與讓步結構",
+      "struct": "De + 動詞原形（＝ Si + 過未完虛）｜De + haber + 分詞（＝ Si + 過完虛）",
+      "zh": "如果……的話／當初若是早知道（凝練書面條件）",
+      "en": "conditional de + (perfect) infinitive (if / had I known)",
+      "note": "不需變位卻能精準傳達第二或第三類假設，常見固定表達如 De ser así（果真如此的話）、De haberlo sabido（早知如此）。",
+      "ex": "De haberlo sabido con antelación, habríamos reservado un salón más amplio.",
+      "exzh": "若早先知道這點，我們當初就會預訂更大的廳堂。"
+    },
+    {
+      "id": "es-c1c2-009",
+      "form": "al + Infinitivo compuesto（完成之後／既然已經）",
+      "target": "al haber",
+      "alts": [
+        "al haber terminado"
+      ],
+      "lv": "C1",
+      "cat": "高階虛擬與讓步結構",
+      "struct": "Al + haber + 過去分詞（兼表先時時間「在……之後」與因果「由於已經……」）",
+      "zh": "在完成……之後／由於已經……（複合原形結構）",
+      "en": "upon having done / since [one] has done",
+      "note": "相較 al + 簡單原形（表同時），al + 複合原形明確區分先後順序與因果關聯，極適合正式摘要寫作。",
+      "ex": "Al haber concluido la auditoría sin incidencias, se autorizó la apertura.",
+      "exzh": "由於稽核已順利結束且無異常，當局便核准了開業。"
+    },
+    {
+      "id": "es-c1c2-010",
+      "form": "a no ser que / de no ser por（除非／若不是因為）",
+      "target": "a no ser que",
+      "alts": [
+        "de no ser por"
+      ],
+      "lv": "C1",
+      "cat": "高階虛擬與讓步結構",
+      "struct": "a no ser que + 虛擬式（除非）｜de no ser por + 名詞／代詞（要不是因為……）",
+      "zh": "除非……／若不是因為……（排除性高階條件）",
+      "en": "unless (+ subjunctive) / were it not for (+ noun)",
+      "note": "de no ser por 後接名詞與條件式主句（De no ser por tu aviso, habríamos perdido el vuelo），簡潔有力。",
+      "ex": "De no ser por su rápida intervención, el fallo habría detenido toda la red.",
+      "exzh": "要不是因為他迅速介入處理，這次故障恐怕會讓整張網路癱瘓。"
+    },
+    {
+      "id": "es-c1c2-011",
+      "form": "cuanto más ... (tanto) más / cuanto menos ... menos",
+      "target": "cuanto más",
+      "alts": [
+        "cuanto menos"
+      ],
+      "lv": "C1",
+      "cat": "高階連接與書面介詞",
+      "struct": "Cuanto más / menos + 子句 A, (tanto) más / menos + 子句 B（切忌誤用 *contra más）",
+      "zh": "越……就越……（正反比例遞進句型）",
+      "en": "the more ... the more / the less ... the less",
+      "note": "修飾名詞時 cuanto 須性數一致（Cuantas más fuentes consultes, mejor será el análisis）；口語中 tanto 常省。",
+      "ex": "Cuanto más practicas la escucha activa, menos esfuerzo te cuesta seguir un debate.",
+      "exzh": "你越常練習主動聆聽，跟上辯論就越不費力。"
+    },
+    {
+      "id": "es-c1c2-012",
+      "form": "ni siquiera / ni mucho menos（甚至不／遠非如此）",
+      "target": "ni siquiera",
+      "alts": [
+        "ni mucho menos"
+      ],
+      "lv": "C1",
+      "cat": "高階連接與書面介詞",
+      "struct": "ni siquiera（連……都沒有）｜ni mucho menos（絕非如此／差得遠，承接否定句）",
+      "zh": "甚至不……／絕非如此（極端否定強化）",
+      "en": "not even / far from it (emphatic negation)",
+      "note": "ni siquiera 置於動詞後時前須有 no（No me llamó ni siquiera ayer），置於句首則不加 no。",
+      "ex": "El debate no está cerrado ni mucho menos; ni siquiera hemos votado el primer punto.",
+      "exzh": "這場討論遠遠還沒有結束，我們甚至連第一項提案都還沒表決。"
+    },
+    {
+      "id": "es-c1c2-013",
+      "form": "lejos de + Infinitivo（非但沒有……反而）",
+      "target": "lejos de",
+      "lv": "C1",
+      "cat": "高階連接與書面介詞",
+      "struct": "Lejos de + 動詞原形 / 名詞, + 反差結果句（常搭反義詞形成對照）",
+      "zh": "非但沒有……反而……（強烈預期反差）",
+      "en": "far from doing ... (contrary to expectation)",
+      "note": "新聞評論與學術文章最愛用的高雅句首結構，一次同時交代預期落空與實際走向。",
+      "ex": "Lejos de resolverse, la polémica cobró todavía más fuerza tras el comunicado.",
+      "exzh": "這場爭議非但沒有平息，反而在聲明發布後越演越烈。"
+    },
+    {
+      "id": "es-c1c2-014",
+      "form": "si acaso / por si acaso（以防萬一／充其量）",
+      "target": "por si acaso",
+      "alts": [
+        "si acaso"
+      ],
+      "lv": "C1",
+      "cat": "高階連接與書面介詞",
+      "struct": "por si (acaso) + 直陳式或過去虛擬式（以防萬一）｜si acaso（頂多／如果真有的話）",
+      "zh": "以防萬一／充其量不過",
+      "en": "just in case / if anything (at most)",
+      "note": "注意語式陷阱：por si acaso 後絕對不接現在虛擬式！只能接直陳式（por si llueve）或過去虛擬式（por si lloviera）。",
+      "ex": "Lleva una chaqueta ligera por si acaso refresca; si acaso, nos quedaremos una hora.",
+      "exzh": "帶件薄外套以防氣溫轉涼；我們頂多只待一個小時。"
+    },
+    {
+      "id": "es-c1c2-015",
+      "form": "no sea que / no vaya a ser que + Subj.（唯恐／以免）",
+      "target": "no sea que",
+      "alts": [
+        "no fuera que"
+      ],
+      "lv": "C1",
+      "cat": "高階連接與書面介詞",
+      "struct": "主句 + no sea que（現在/未來）/ no fuera que（過去）+ 虛擬式",
+      "zh": "唯恐……／以免……（預防不利結果）",
+      "en": "lest / for fear that (+ subjunctive)",
+      "note": "表達說話者內心的顧慮與防範，比單純 para que no 更帶有「就怕萬一出事」的警覺感。",
+      "ex": "Guarda una copia de seguridad en la nube, no sea que falle el disco duro.",
+      "exzh": "在雲端留一份備份吧，以免硬碟突然故障。"
+    },
+    {
+      "id": "es-c1c2-016",
+      "form": "con tal de + Infinitivo（只要能夠……同主詞）",
+      "target": "con tal de",
+      "lv": "C1",
+      "cat": "高階連接與書面介詞",
+      "struct": "con tal de + 動詞原形（前後主詞相同，表達不計其餘代價的唯一目標）",
+      "zh": "只要能夠……（哪怕付出代價也在所不惜）",
+      "en": "just to / as long as one can (same subject)",
+      "note": "異主詞用 B2 的 con tal de que + 虛擬式；同主詞精簡為 con tal de + 原形，常帶主觀決絕感。",
+      "ex": "Aceptó trabajar en el turno nocturno con tal de financiar sus estudios de posgrado.",
+      "exzh": "只要能籌措研究所學費，他連大夜班都願意接。"
+    },
+    {
+      "id": "es-c1c2-017",
+      "form": "a fuerza de / a base de（憑藉反覆……／靠著）",
+      "target": "a fuerza de",
+      "alts": [
+        "a base de"
+      ],
+      "lv": "C1",
+      "cat": "高階連接與書面介詞",
+      "struct": "a fuerza de / a base de + 動詞原形或抽象名詞（強調反覆累積的手段）",
+      "zh": "憑藉不斷……／靠著……（方式與毅力來源）",
+      "en": "by dint of / through sheer [repeated effort]",
+      "note": "a fuerza de 偏書面且重韌性毅力；a base de 亦可用於指稱食物主要原料（una salsa a base de tomate）。",
+      "ex": "A fuerza de ensayar cada tarde logró dominar el pasaje más técnico de la obra.",
+      "exzh": "憑著每天傍晚反覆排練，她終於駕馭了全曲技術最難的樂段。"
+    },
+    {
+      "id": "es-c1c2-018",
+      "form": "a raíz de / en virtud de（源於某事／依據法規）",
+      "target": "a raíz de",
+      "alts": [
+        "en virtud de"
+      ],
+      "lv": "C1",
+      "cat": "高階連接與書面介詞",
+      "struct": "a raíz de + 事件名詞（以此為契機／導火線）｜en virtud de + 法條／協議（依據）",
+      "zh": "源於……（起因契機）／依據……（法理授權）",
+      "en": "as a result of / by virtue of (formal prepositional phrases)",
+      "note": "新聞報導、公文與法律評析必備高頻短語，精準區分「事件觸發因果」與「條文依據」。",
+      "ex": "A raíz del informe técnico y en virtud del artículo cinco, se modificó la norma.",
+      "exzh": "源於這份技術報告並依據第五條規定，相關規範已隨之修訂。"
+    },
+    {
+      "id": "es-c1c2-019",
+      "form": "en torno a / respecto a / con respecto a（圍繞／關於）",
+      "target": "en torno a",
+      "alts": [
+        "respecto a",
+        "con respecto a"
+      ],
+      "lv": "C1",
+      "cat": "高階連接與書面介詞",
+      "struct": "en torno a + 主題或約略數字｜(con) respecto a / respecto de + 討論對象",
+      "zh": "圍繞著……／大約／關於……（書面主題引介）",
+      "en": "around / regarding / with respect to",
+      "note": "注意別混淆 en torno a（圍繞／大約，分寫）與 el entorno（環境，連寫名詞）。",
+      "ex": "El debate giró en torno a la privacidad digital y, respecto a los plazos, hubo consenso.",
+      "exzh": "這場辯論圍繞數位隱私展開；至於時程方面，各方已達成共識。"
+    },
+    {
+      "id": "es-c1c2-020",
+      "form": "en cuanto a / en lo referente a（至於／就……而言）",
+      "target": "en cuanto a",
+      "alts": [
+        "en lo referente a"
+      ],
+      "lv": "C1",
+      "cat": "高階連接與書面介詞",
+      "struct": "En cuanto a + 名詞／代詞, + 評論子句（切換子主題的結構標記）",
+      "zh": "至於……／就……方面而言（轉換議題標記）",
+      "en": "as for / as regards (topic-shifting marker)",
+      "note": "別與時間連接詞 en cuanto（一……就）混淆：加上介系詞 a 後即成為主題轉換標記「至於」。",
+      "ex": "En cuanto a la logística del evento, el comité publicará los detalles el lunes.",
+      "exzh": "至於活動的後勤安排，委員會將於週一公布細節。"
+    },
+    {
+      "id": "es-c1c2-021",
+      "form": "分裂強調句：ser ... quien / el que（強調主詞或人物）",
+      "target": "fue quien",
+      "alts": [
+        "es quien",
+        "son quienes"
+      ],
+      "lv": "C2",
+      "cat": "修辭強調與高階短語",
+      "struct": "主詞 + ser（時態與原句一致）+ quien / el que + 動詞（避免法式加 que 錯句）",
+      "zh": "正是……（強調行動者或焦點對象）",
+      "en": "cleft sentence for focus (it was X who ...)",
+      "note": "西語規範強調句須配關係詞 quien / el que，避免受英文或法文干擾寫出 *Fue Juan que lo hizo（應作 Fue Juan quien lo hizo）。",
+      "ex": "Fue la ingeniera jefe quien detectó el error antes del lanzamiento oficial.",
+      "exzh": "正是首席工程師在正式上線前察覺了這個錯誤。"
+    },
+    {
+      "id": "es-c1c2-022",
+      "form": "分裂強調句：ser ... donde / cuando（強調地點或時間）",
+      "target": "es donde",
+      "alts": [
+        "fue cuando",
+        "fue donde"
+      ],
+      "lv": "C2",
+      "cat": "修辭強調與高階短語",
+      "struct": "地點／時間焦點 + ser + donde / cuando + 子句（與焦點詞類精確呼應）",
+      "zh": "正是在那裡／正是在那時（時空焦點強調）",
+      "en": "cleft sentence focusing on place (donde) or time (cuando)",
+      "note": "嚴謹書面語堅持時空對應：地點用 donde、時間用 cuando、方式用 como，不混用萬用 que。",
+      "ex": "Fue en aquel congreso de Lisboa donde surgieron las primeras alianzas del proyecto.",
+      "exzh": "正是在里斯本的那場研討會上，這項計畫萌生了第一批合作夥伴。"
+    },
+    {
+      "id": "es-c1c2-023",
+      "form": "偽分裂句：lo que + 動詞 + ser ...（所……的正是）",
+      "target": "lo que es",
+      "alts": [
+        "lo que pasa es"
+      ],
+      "lv": "C2",
+      "cat": "修辭強調與高階短語",
+      "struct": "Lo que + 子句 + es / fue / son（與後方焦點數一致）+ 強調內容",
+      "zh": "我們需要的是……／真正重要的是……（資訊焦點後置）",
+      "en": "pseudo-cleft sentence (what ... is ...)",
+      "note": "將核心新資訊推到句尾以獲最大修辭份量；若焦點為複數名詞，ser 常同步改複數（Lo que faltan son voluntarios）。",
+      "ex": "Lo que realmente impulsa el cambio no es el discurso, sino la constancia cotidiana.",
+      "exzh": "真正推動改變的不是口號，而是日復一日的堅持。"
+    },
+    {
+      "id": "es-c1c2-024",
+      "form": "he ahí / he aquí（這就是／問題關鍵在於）",
+      "target": "he ahí",
+      "alts": [
+        "he aquí"
+      ],
+      "lv": "C2",
+      "cat": "修辭強調與高階短語",
+      "struct": "he aquí（呈現眼前的例證）/ he ahí（點出前述推論的核心癥結）+ 名詞／名詞子句",
+      "zh": "這便是／箇中關鍵正在於（典雅演說與社論提示語）",
+      "en": "behold / therein lies / here is (elevated literary marker)",
+      "note": "源自古西語命令式，固定不變形；經典搭配 He ahí la cuestión（關鍵就在於此）、He aquí el dilema。",
+      "ex": "El modelo crece rápido, pero pierde coherencia: he ahí el verdadero dilema.",
+      "exzh": "這套模式擴張迅速卻逐漸失去一致性，真正的兩難正在於此。"
+    },
+    {
+      "id": "es-c1c2-025",
+      "form": "haber de + Infinitivo（書面義務與命運必然）",
+      "target": "haber de",
+      "alts": [
+        "he de",
+        "ha de"
+      ],
+      "lv": "C2",
+      "cat": "修辭強調與高階短語",
+      "struct": "haber（變位，常為現在式或過未完）+ de + 動詞原形",
+      "zh": "理應／必須／勢必將……（優雅書面情態短語）",
+      "en": "formal obligation or inevitability (haber de + infinitive)",
+      "note": "語氣較 tener que 更雅緻克制，常見於散文、演說與經典格言（He de reconocer que me equivoqué「我必須承認我錯了」）。",
+      "ex": "He de admitir que tu análisis aporta una perspectiva que no habíamos contemplado.",
+      "exzh": "我必須承認，你的分析帶來了一個我們先前未曾考量到的視角。"
+    },
+    {
+      "id": "es-c1c2-026",
+      "form": "venir a + Infinitivo（大約相當於／最終意味著）",
+      "target": "venir a",
+      "alts": [
+        "viene a ser",
+        "viene a costar"
+      ],
+      "lv": "C2",
+      "cat": "修辭強調與高階短語",
+      "struct": "venir（變位）+ a + ser / decir / costar / significar（表近似折算或歸結實質）",
+      "zh": "大致相當於／說穿了就是／約莫花費",
+      "en": "to amount to / roughly come to (venir a + infinitive)",
+      "note": "高頻搭配 viene a ser lo mismo（說到底其實差不多）、viene a costar（大約要價）、vino a confirmar（恰好印證了）。",
+      "ex": "En la práctica, esa enmienda viene a suponer un giro completo en la política fiscal.",
+      "exzh": "在實務上，那項修正案形同財政政策的徹底轉向。"
+    },
+    {
+      "id": "es-c1c2-027",
+      "form": "dar por + Participio（認定為／視作已……）",
+      "target": "dar por hecho",
+      "alts": [
+        "dar por sentado",
+        "dar por terminado"
+      ],
+      "lv": "C2",
+      "cat": "修辭強調與高階短語",
+      "struct": "dar por + 過去分詞／形容詞（主觀認定或正式宣告進入某結果狀態）",
+      "zh": "視為理所當然／宣告結束／認定已經……",
+      "en": "to take for granted / consider [something] done",
+      "note": "高階必背固定搭配：dar por sentado / hecho（視為當然）、dar por concluido（宣告結束）、dar por perdido（視作無望）。",
+      "ex": "Nunca conviene dar por sentado un acuerdo antes de revisar la última cláusula.",
+      "exzh": "在審閱最後一條條款之前，絕不宜將協議視為囊中之物。"
+    },
+    {
+      "id": "es-c1c2-028",
+      "form": "quedar en + Infinitivo / que（約定好要做某事）",
+      "target": "quedar en",
+      "alts": [
+        "quedamos en"
+      ],
+      "lv": "C2",
+      "cat": "修辭強調與高階短語",
+      "struct": "quedar en + 原形動詞（同主詞）｜quedar en que + 直陳式（已達成共識）或虛擬式（要求）",
+      "zh": "約定好／談妥做某事（區別於 quedar con 見面）",
+      "en": "to agree to / arrange to (quedar en)",
+      "note": "注意介系詞切換：quedar con + 人（和某人碰面）、quedar en + 地點／原形（約在某處／約定做某事）。",
+      "ex": "Quedamos en revisar los resultados el viernes y en que cada equipo traería propuestas.",
+      "exzh": "我們約好週五檢視成果，也談妥每個團隊都要各自帶提案來。"
+    },
+    {
+      "id": "es-c1c2-029",
+      "form": "estar por vs. estar para（傾向想做／尚未完成 vs. 即將／適合）",
+      "target": "estar por",
+      "alts": [
+        "estar para"
+      ],
+      "lv": "C2",
+      "cat": "修辭強調與高階短語",
+      "struct": "人 + estar por + 原形（有點想做）｜物 + estar por + 原形（尚待完成）｜estar para（即將／適合）",
+      "zh": "有心想要／尚待處理（estar por）vs. 馬上要／有心情或適合（estar para）",
+      "en": "estar por (inclined to / yet to be done) vs. estar para (about to / in the mood for)",
+      "note": "DELE C2 高頻辨析：La casa está por pintar（房子還沒刷漆）vs. Hoy no estoy para bromas（我今天沒心情開玩笑）。",
+      "ex": "El texto todavía está por corregir, y yo ahora no estoy para discusiones largas.",
+      "exzh": "文稿目前尚待校對，而我現在也沒精力進行冗長的爭論。"
+    },
+    {
+      "id": "es-c1c2-030",
+      "form": "no hay más que + Infinitivo（只需要……就行了）",
+      "target": "no hay más que",
+      "lv": "C2",
+      "cat": "修辭強調與高階短語",
+      "struct": "No hay más que + 動詞原形（＝ solo hay que / basta con，強調方法顯而易見）",
+      "zh": "只要……就夠了／看一眼便知",
+      "en": "all one has to do is / one need only",
+      "note": "語氣比 solo tienes que 更具修辭說服力，常見於引導讀者驗證論點（No hay más que observar las cifras）。",
+      "ex": "No hay más que comparar ambos informes para comprobar la mejora en el rendimiento.",
+      "exzh": "只要比對這兩份報告，便能看出效能的顯著提升。"
+    },
+    {
+      "id": "es-c1c2-031",
+      "form": "mal que le pese / pese a quien pese（儘管不情願／無論誰反對）",
+      "target": "mal que le pese",
+      "alts": [
+        "pese a quien pese"
+      ],
+      "lv": "C2",
+      "cat": "精準語篇與修辭標記",
+      "struct": "mal que me/te/le/nos/les pese（儘管某人極不情願）｜pese a quien pese（不管得罪誰）",
+      "zh": "儘管他心裡很不樂意／無論誰反對都在所不惜",
+      "en": "much as it may pain [someone] / no matter who objects",
+      "note": "源自古義 pesar（使人難受），保留固定虛擬式形態；在評論與政治報導中張力十足。",
+      "ex": "La reforma seguirá adelante, pese a quien pese y mal que les pese a sus detractores.",
+      "exzh": "無論誰反對，也不管反對者多麼不情願，這項改革都將持續推進。"
+    },
+    {
+      "id": "es-c1c2-032",
+      "form": "a decir verdad / a fin de cuentas（說實話／歸根究柢）",
+      "target": "a decir verdad",
+      "alts": [
+        "a fin de cuentas"
+      ],
+      "lv": "C2",
+      "cat": "精準語篇與修辭標記",
+      "struct": "a decir verdad（坦白講，表誠懇修正）｜a fin de cuentas / al fin y al cabo（歸根究柢）",
+      "zh": "老實說／說到底（論證坦白與總結標記）",
+      "en": "to tell the truth / after all (when all is said and done)",
+      "note": "置於句首或句中逗號間皆宜，用於在鋪陳後卸下客套、直指核心實情。",
+      "ex": "A decir verdad, el plan tenía fallos; a fin de cuentas, era nuestra primera prueba.",
+      "exzh": "老實說，這項計畫確實有疏漏；不過說到底，那畢竟是我們的初次測試。"
+    },
+    {
+      "id": "es-c1c2-033",
+      "form": "dicho sea de paso（順帶一提）",
+      "target": "dicho sea de paso",
+      "lv": "C2",
+      "cat": "精準語篇與修辭標記",
+      "struct": "..., dicho sea de paso, ...（置於逗號或破折號之間的評論插入語）",
+      "zh": "順帶一提／順便說一句（正式插入評語）",
+      "en": "by the way / incidentally (parenthetical aside)",
+      "note": "使用倒裝虛擬被動結構（dicho sea），在正式文章與演講中自然帶入旁白補充或微妙諷刺。",
+      "ex": "El edificio fue diseñado en 1928 y, dicho sea de paso, conserva su fachada original.",
+      "exzh": "這棟建築設計於一九二八年，順帶一提，至今仍保留原始立面。"
+    },
+    {
+      "id": "es-c1c2-034",
+      "form": "valga la redundancia / valga la expresión（容我贅言／姑且這麼說）",
+      "target": "valga la redundancia",
+      "alts": [
+        "valga la expresión"
+      ],
+      "lv": "C2",
+      "cat": "精準語篇與修辭標記",
+      "struct": "valga la redundancia（詞義重複時自嘲致意）｜valga la expresión（用字略誇張或比喻時緩衝）",
+      "zh": "容我重複強調一下／姑且這麼形容（元語言修辭標記）",
+      "en": "pardon the redundancy / if you'll pardon the expression",
+      "note": "源自 valer 的現在虛擬式獨立句（願此說法成立），展現極高的母語語感與文字分寸感。",
+      "ex": "Necesitamos una solución verdaderamente sólida y, valga la expresión, a prueba de tormentas.",
+      "exzh": "我們需要一套真正穩固的方案，姑且這麼說，要能禁得起風暴考驗。"
+    },
+    {
+      "id": "es-c1c2-035",
+      "form": "por ende / por lo demás（書面推論：因此／除此之外）",
+      "target": "por ende",
+      "alts": [
+        "por lo demás"
+      ],
+      "lv": "C2",
+      "cat": "精準語篇與修辭標記",
+      "struct": "por ende（因此／由此可見，高雅因果推論）｜por lo demás（其餘方面／除此之外）",
+      "zh": "因而／除此之外（高階學術與社論銜接）",
+      "en": "hence / for the rest / apart from that",
+      "note": "por ende 較 por lo tanto 更凝練典雅；por lo demás 常用於指出一個小缺點後肯定其餘整體表現。",
+      "ex": "El acceso es gratuito y, por ende, muy concurrido; por lo demás, el recorrido resulta apacible.",
+      "exzh": "這裡免費入場，因而人潮絡繹不絕；除此之外，整趟參觀路線都相當愜意。"
+    },
+    {
+      "id": "es-c1c2-036",
+      "form": "ahora bien（論證轉折：不過話說回來）",
+      "target": "ahora bien",
+      "lv": "C2",
+      "cat": "精準語篇與修辭標記",
+      "struct": "前段肯定論點。+ Ahora bien, + 提出關鍵限制、轉折或更深層的反思",
+      "zh": "不過話說回來／然而必須指出的是",
+      "en": "that said / however (analytical pivot in argumentation)",
+      "note": "C1–C2 議論文神級轉折語：它不否定前文，而是冷靜切換到「但有一個重要前提不容忽略」。",
+      "ex": "La automatización acelera los trámites; ahora bien, exige controles éticos rigurosos.",
+      "exzh": "自動化確實加快了行政流程；不過話說回來，它也要求嚴謹的倫理把關。"
+    },
+    {
+      "id": "es-c1c2-037",
+      "form": "antes bien（書面反駁更正：非但不是，反倒更確切地說）",
+      "target": "antes bien",
+      "lv": "C2",
+      "cat": "精準語篇與修辭標記",
+      "struct": "否定句；+ antes bien, + 正面且更進一步的更正說法（高級版 sino que）",
+      "zh": "非但不是如此，反而……（精準書面反轉）",
+      "en": "rather / on the contrary (formal corrective contrast)",
+      "note": "前句必須含否定成分；antes bien 不只推翻誤解，更引出相反方向且更具說服力的正面判斷。",
+      "ex": "La crítica no debilitó el proyecto; antes bien, permitió pulir sus puntos más frágiles.",
+      "exzh": "批評非但沒有削弱這項計畫，反而讓團隊得以打磨最脆弱的環節。"
+    },
+    {
+      "id": "es-c1c2-038",
+      "form": "en definitiva / en resumidas cuentas（歸納收束：總歸來說）",
+      "target": "en definitiva",
+      "alts": [
+        "en resumidas cuentas"
+      ],
+      "lv": "C2",
+      "cat": "精準語篇與修辭標記",
+      "struct": "En definitiva, / En resumidas cuentas, + 提煉本質的最終定論",
+      "zh": "總歸來說／說到底（高階定調收束）",
+      "en": "ultimately / all in all (decisive wrap-up)",
+      "note": "相較 B2 的 en resumen（單純摘要），en definitiva 更強調歷經層層分析後拍板的本質結論。",
+      "ex": "En definitiva, el éxito del modelo depende de la confianza que construya a largo plazo.",
+      "exzh": "總歸來說，這套模式的成敗取決於它長期建立起來的信任感。"
+    },
+    {
+      "id": "es-c1c2-039",
+      "form": "獨立過去分詞子句（Dicho esto / Terminada la reunión）",
+      "target": "dicho esto",
+      "alts": [
+        "hecho esto",
+        "vista la situación"
+      ],
+      "lv": "C2",
+      "cat": "精準語篇與修辭標記",
+      "struct": "過去分詞（與其後名詞性數一致！）+ 名詞主詞, + 主句（省略助動詞的精簡從句）",
+      "zh": "話雖如此／會議一結束／鑑於此情勢（獨立分詞結構）",
+      "en": "absolute participle clause (that said / once finished)",
+      "note": "承襲拉丁語獨立奪格結構，凝練度極高：Terminada la obra（工程一完工）、Vista la situación（鑑於情勢）。",
+      "ex": "Terminada la jornada de debate y visto el respaldo general, se redactó el acta final.",
+      "exzh": "辯論議程一結束，且鑑於普遍支持，各方隨即起草了最終決議紀錄。"
+    },
+    {
+      "id": "es-c1c2-040",
+      "form": "quiera o no / quieras o no（不管願不願意）",
+      "target": "quiera o no",
+      "alts": [
+        "quieras o no",
+        "queramos o no"
+      ],
+      "lv": "C2",
+      "cat": "精準語篇與修辭標記",
+      "struct": "動詞現在／過去虛擬式 + o no（構成正反並列無條件讓步：無論是否……）",
+      "zh": "不管願不願意／無論喜歡與否（正反虛擬讓步）",
+      "en": "whether one likes it or not (disjunctive subjunctive)",
+      "note": "可套用於多種動詞：llueva o no（不管下不下雨）、te guste o no（不管你喜不喜歡）、queramos o no（不管我們願不願意）。",
+      "ex": "Queramos o no, la transición energética transformará la manera en que diseñamos las ciudades.",
+      "exzh": "不管我們願不願意，能源轉型都將徹底改變我們設計城市的方式。"
+    }
+  ]
+}
