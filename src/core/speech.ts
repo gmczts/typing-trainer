@@ -1,7 +1,11 @@
 /**
- * Zero-dependency Web Speech API wrapper with best-voice locale matching
- * and graceful degradation when speech synthesis is unavailable.
+ * Zero-dependency Web Speech API wrapper with eager `voiceschanged` warmup,
+ * dialect-aware BCP-47 voice matching (never silently confusing Cantonese
+ * with Mandarin when a Cantonese voice exists), and graceful degradation.
  */
+
+let cachedVoices: SpeechSynthesisVoice[] = []
+let warmupBound = false
 
 export function isSpeechSupported(): boolean {
   return (
@@ -11,25 +15,76 @@ export function isSpeechSupported(): boolean {
   )
 }
 
-function pickVoice(lang: string): SpeechSynthesisVoice | null {
-  if (!isSpeechSupported()) return null
-  const voices = window.speechSynthesis.getVoices()
+function loadVoices(): SpeechSynthesisVoice[] {
+  if (!isSpeechSupported()) return []
+  try {
+    const list = window.speechSynthesis.getVoices()
+    if (list.length > 0) {
+      cachedVoices = list
+    }
+    if (!warmupBound && typeof window.speechSynthesis.addEventListener === 'function') {
+      warmupBound = true
+      window.speechSynthesis.addEventListener('voiceschanged', () => {
+        try {
+          const updated = window.speechSynthesis.getVoices()
+          if (updated.length > 0) cachedVoices = updated
+        } catch {
+          // ignore
+        }
+      })
+    }
+  } catch {
+    // ignore
+  }
+  return cachedVoices
+}
+
+// Eagerly trigger async voice enumeration on browser startup
+if (typeof window !== 'undefined' && isSpeechSupported()) {
+  loadVoices()
+}
+
+function preferLocal(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+  return voices.find((v) => v.localService) ?? voices[0] ?? null
+}
+
+export function pickVoice(lang: string): SpeechSynthesisVoice | null {
+  const voices = loadVoices()
   if (voices.length === 0) return null
 
-  const normalized = lang.toLowerCase()
+  const normalized = lang.toLowerCase().replace(/_/g, '-')
   const base = normalized.split('-')[0] ?? normalized
 
-  // Exact locale match (prefer local service voices for low latency)
-  const exact = voices.filter((v) => v.lang.toLowerCase() === normalized)
-  if (exact.length > 0) {
-    return exact.find((v) => v.localService) ?? exact[0] ?? null
+  // 1. Exact locale match (e.g. zh-hk, de-de, en-us)
+  const exact = voices.filter((v) => v.lang.toLowerCase().replace(/_/g, '-') === normalized)
+  if (exact.length > 0) return preferLocal(exact)
+
+  // 2. Cantonese-specific aliases (zh-HK <-> yue / zh-yue / Cantonese)
+  //    Never silently fall back to zh-CN Mandarin if a yue/HK voice exists.
+  if (normalized === 'zh-hk' || normalized === 'yue' || normalized === 'zh-yue') {
+    const canto = voices.filter((v) => {
+      const vl = v.lang.toLowerCase().replace(/_/g, '-')
+      const vn = v.name.toLowerCase()
+      return (
+        vl === 'zh-hk' ||
+        vl.startsWith('yue') ||
+        vl.startsWith('zh-yue') ||
+        vn.includes('cantonese') ||
+        vn.includes('hong kong') ||
+        vn.includes('粵')
+      )
+    })
+    if (canto.length > 0) return preferLocal(canto)
+    // Explicitly return null rather than reading Cantonese text in Mandarin
+    return null
   }
 
-  // Prefix match (e.g. zh-HK -> zh-yue or zh)
-  const prefix = voices.filter((v) => v.lang.toLowerCase().startsWith(`${base}-`) || v.lang.toLowerCase() === base)
-  if (prefix.length > 0) {
-    return prefix.find((v) => v.localService) ?? prefix[0] ?? null
-  }
+  // 3. Same base language prefix (e.g. de-DE -> de-AT, es-ES -> es-MX, en-US -> en-GB)
+  const prefix = voices.filter((v) => {
+    const vl = v.lang.toLowerCase().replace(/_/g, '-')
+    return vl === base || vl.startsWith(`${base}-`)
+  })
+  if (prefix.length > 0) return preferLocal(prefix)
 
   return null
 }

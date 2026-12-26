@@ -44,7 +44,7 @@ function DualKeyCap({
       onClick={() => onClick?.(letter)}
       aria-label={`鍵位 ${letter.toUpperCase()}${initial ? ` 聲母 ${initial}` : ''}${finalFamily ? ` 韻母 ${finalFamily}` : ''}`}
       className={cn(
-        'flex flex-1 flex-col items-center justify-between rounded-[7px] border text-center transition-all select-none',
+        'flex flex-1 flex-col items-center justify-between rounded-[7px] border text-center transition-[transform,background-color,border-color,color,box-shadow] select-none',
         compact ? 'min-h-[42px] px-0.5 py-0.5' : 'min-h-[52px] px-1 py-1',
         isActive
           ? '-translate-y-0.5 border-brand bg-brand text-white shadow-sm'
@@ -109,7 +109,7 @@ function JamoKeyCap({
       onClick={() => onClick?.(isActiveShift && shiftJamo ? letter.toUpperCase() : letter)}
       aria-label={`鍵位 ${letter.toUpperCase()} ${baseJamo}${shiftJamo ? ` Shift ${shiftJamo}` : ''}`}
       className={cn(
-        'flex flex-1 flex-col items-center justify-between rounded-[7px] border text-center transition-all select-none',
+        'flex flex-1 flex-col items-center justify-between rounded-[7px] border text-center transition-[transform,background-color,border-color,color,box-shadow] select-none',
         compact ? 'min-h-[44px] px-0.5 py-0.5' : 'min-h-[54px] px-1 py-1',
         isActive
           ? '-translate-y-0.5 border-brand bg-brand text-white shadow-sm'
@@ -198,7 +198,7 @@ export function InteractiveKeyboard({
                 onClick={() => onKeyClick?.(ch)}
                 aria-label={`插入字元 ${ch}`}
                 className={cn(
-                  'inline-flex items-center justify-center rounded-lg border font-bold transition-all select-none',
+                  'inline-flex items-center justify-center rounded-lg border font-bold transition-[transform,background-color,border-color,color,box-shadow] select-none',
                   compact ? 'h-9 min-w-[38px] px-2 text-base' : 'h-10 min-w-[44px] px-2.5 text-lg',
                   isActive
                     ? '-translate-y-0.5 border-brand bg-brand text-white shadow-sm'

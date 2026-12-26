@@ -164,7 +164,7 @@ export function Dashboard({ onQuickReview }: DashboardProps) {
                   </span>
                   <div
                     className={cn(
-                      'w-full rounded-t-[5px] rounded-b-[2px] transition-all duration-300',
+                      'w-full rounded-t-[5px] rounded-b-[2px] transition-[height,background-color] duration-300',
                       bar.isToday
                         ? 'bg-brand'
                         : bar.words > 0

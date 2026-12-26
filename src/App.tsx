@@ -134,9 +134,10 @@ export default function App() {
 
       if (settingsOpen || shortcutsOpen) return
 
-      // Home: 1-8 opens the corresponding language
-      if (route.kind === 'home' && e.key >= '1' && e.key <= '8') {
-        const meta = LANGUAGE_META[Number(e.key) - 1]
+      // Home: 1-9 and 0 (10th) opens the corresponding language
+      if (route.kind === 'home' && ((e.key >= '1' && e.key <= '9') || e.key === '0')) {
+        const idx = e.key === '0' ? 9 : Number(e.key) - 1
+        const meta = LANGUAGE_META[idx]
         if (meta) {
           e.preventDefault()
           navigate({ kind: 'workspace', lang: meta.id, tab: 'learn' })

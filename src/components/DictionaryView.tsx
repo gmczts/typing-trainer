@@ -112,6 +112,19 @@ export function DictionaryView({ plugin, onPracticeWord, onOpenCard }: Dictionar
 
   const favoriteSet = useMemo(() => new Set(progress.favorites), [progress])
 
+  // Precompute active-scheme typing strings once per (plugin, typingOptions) so
+  // searching 10,500-word Shuangpin / LichenIME corpora stays O(N) string lookups.
+  const activeTypingIndex = useMemo(() => {
+    if (!plugin.resolveTyping) return null
+    return plugin.words.map((word) => {
+      const t = plugin.resolveTyping!(word, typingOptions)
+      return {
+        canonical: t.canonical.toLowerCase(),
+        strict: t.strictAnswer?.toLowerCase() ?? '',
+      }
+    })
+  }, [plugin, typingOptions])
+
   // Single-pass filter + sort using deferred query for instant mobile typing
   const filteredWords = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase()
@@ -130,9 +143,9 @@ export function DictionaryView({ plugin, onPracticeWord, onOpenCard }: Dictionar
       if (statusFilter === 'mastered' && mastery < 2) continue
 
       if (q) {
-        const activeTyping = plugin.resolveTyping?.(word, typingOptions)
-        const activeCanonicalLower = activeTyping ? activeTyping.canonical.toLowerCase() : ''
-        const activeStrictLower = activeTyping?.strictAnswer?.toLowerCase() ?? ''
+        const cached = activeTypingIndex?.[word.index]
+        const activeCanonicalLower = cached?.canonical ?? ''
+        const activeStrictLower = cached?.strict ?? ''
         const matchesBase = word.searchText.includes(q)
         const matchesActive =
           (activeCanonicalLower.length > 0 && activeCanonicalLower.includes(q)) ||
@@ -175,7 +188,7 @@ export function DictionaryView({ plugin, onPracticeWord, onOpenCard }: Dictionar
     }
 
     return matches.map((m) => m.word)
-  }, [plugin, deferredQuery, statusFilter, unitFilter, progress, favoriteSet, typingOptions])
+  }, [plugin, deferredQuery, statusFilter, unitFilter, progress, favoriteSet, activeTypingIndex])
 
   const visibleWords = filteredWords.slice(0, limit)
   const remainingCount = filteredWords.length - visibleWords.length

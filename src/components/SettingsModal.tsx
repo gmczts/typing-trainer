@@ -91,12 +91,22 @@ const LANGUAGE_DEFAULT_SPECS: LangDefaultOptionSpec[] = [
   },
   {
     lang: 'cantonese',
+    optionId: 'inputScheme',
+    label: '粵語雙拼方案',
+    defaultValue: 'lichen',
+    choices: [
+      { value: 'lichen', label: 'LichenIME 粵語雙拼' },
+      { value: 'sgpb', label: 'SGPB 雙拼' },
+    ],
+  },
+  {
+    lang: 'cantonese',
     optionId: 'toneMode',
     label: '粵語雙拼聲調',
     defaultValue: 'toneless',
     choices: [
       { value: 'toneless', label: '無調' },
-      { value: 'toned', label: '帶調 1–9' },
+      { value: 'toned', label: '帶調（1–6 / 1–9）' },
     ],
   },
   {

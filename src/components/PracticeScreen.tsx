@@ -1160,8 +1160,19 @@ export function PracticeScreen({
           />
         </div>
 
-        {/* Spanish / Accent Bar: in mobile compact mode, only show when strict accent mode is active */}
-        {hasAccentBar && (!compact || typingOptions.accentMode === 'strict') && (
+        {/* Wu TTS notice in dictation mode: OS Web Speech lacks native Shanghainese voice */}
+        {plugin.id === 'wu' && scaffoldMode === 'dictation' && (
+          <div className="mx-auto flex max-w-md items-center justify-center gap-1.5 rounded-lg border border-amber/25 bg-amber-soft px-3 py-1.5 text-[11px] font-medium text-amber">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+            <span>系統語音暫無原生吳語聲庫，朗讀將以普通話輔助提示；建議優先使用學習或記憶模式練習吳語拼音。</span>
+          </div>
+        )}
+
+        {/* Spanish / German Accent Bar: in mobile compact mode, show whenever strict orthography mode is active */}
+        {hasAccentBar &&
+          (!compact ||
+            typingOptions.accentMode === 'strict' ||
+            typingOptions.umlautMode === 'strict') && (
           <InteractiveKeyboard
             profile={activeKeyboardProfile}
             expectedKeys={expectedKeysForKeyboard}

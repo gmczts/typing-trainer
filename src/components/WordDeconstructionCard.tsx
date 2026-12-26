@@ -552,7 +552,7 @@ export function WordDeconstructionCard({
                           placeholder={showTypingHint ? resolvedTyping.displayAnswer : '…'}
                           style={{ width: `${widthCh}ch` }}
                           className={cn(
-                            'mx-1 inline-block rounded-md border-b-2 bg-surface-raised/60 px-2 py-0.5 text-center font-mono text-[14px] text-foreground outline-none transition-colors',
+                            'mx-1 inline-block rounded-md border-b-2 bg-surface-raised/60 px-2 py-0.5 text-center font-mono text-[14px] text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                             evalStatus === 'mismatch'
                               ? 'border-danger bg-danger-soft/60 text-danger'
                               : 'border-border-strong focus:border-brand focus:bg-surface',
@@ -637,7 +637,7 @@ export function WordDeconstructionCard({
       {onRateSrs && (
         <div
           className={cn(
-            'mt-4 rounded-2xl border border-border bg-surface px-4 py-3.5 transition-all',
+            'mt-4 rounded-2xl border border-border bg-surface px-4 py-3.5 transition-[border-color,box-shadow]',
             allSolved && !ratedQuality && 'border-brand/40 shadow-xs',
           )}
         >
