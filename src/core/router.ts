@@ -14,7 +14,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { ALL_LANGUAGE_IDS, type LanguageId } from './types'
 
 export type WorkspaceTab = 'learn' | 'cards' | 'review' | 'lexicon' | 'lab'
-export type DeckKind = 'due' | 'wrong' | 'favorites' | 'sprint' | 'lingua'
+export type DeckKind = 'due' | 'wrong' | 'favorites' | 'sprint' | 'smart' | 'lingua'
 
 export type AppRoute =
   | { kind: 'home' }
@@ -24,7 +24,7 @@ export type AppRoute =
 
 const VALID_LANGS = new Set<string>(ALL_LANGUAGE_IDS)
 const VALID_TABS = new Set<string>(['learn', 'cards', 'review', 'lexicon', 'lab'])
-const VALID_DECKS = new Set<string>(['due', 'wrong', 'favorites', 'sprint', 'lingua'])
+const VALID_DECKS = new Set<string>(['due', 'wrong', 'favorites', 'sprint', 'smart', 'lingua'])
 
 function isLanguageId(s: string | undefined): s is LanguageId {
   return s !== undefined && VALID_LANGS.has(s)

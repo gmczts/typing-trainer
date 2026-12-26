@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, Database, Keyboard, Loader2, Moon, Sun } from 'lucide-react'
 import { buildLinguaDeckLexemes, decodeLinguaPayload } from './core/linguaBridge'
 import { useHashRoute, type DeckKind, type WorkspaceTab } from './core/router'
+import { buildSmartMixedDeck } from './core/studyModes'
 import type { LanguageId, LanguagePlugin, LanguageProgress, Lexeme, LinguaInboxItem } from './core/types'
 import { shuffle } from './core/utils'
 import { getCachedAdapter, LANGUAGE_META, loadAdapter, META_BY_ID } from './languages'
@@ -20,6 +21,7 @@ const DECK_TITLES: Record<DeckKind, string> = {
   wrong: '曾答錯詞條重練',
   favorites: '已收藏詞條練習',
   sprint: '60 秒衝刺模式',
+  smart: '每日智慧混練（15 詞）',
   lingua: 'Lingua 閱讀生詞牌組',
 }
 
@@ -32,6 +34,9 @@ function buildCustomDeck(
 ): Lexeme[] {
   if (deckKind === 'lingua') {
     return buildLinguaDeckLexemes(linguaInbox, plugin).lexemes
+  }
+  if (deckKind === 'smart') {
+    return buildSmartMixedDeck(plugin, dueIds, progress, 15)
   }
   const byId = new Map<string, Lexeme>()
   for (const w of plugin.words) byId.set(w.id, w)
@@ -374,7 +379,7 @@ export default function App() {
               navigate({
                 kind: 'workspace',
                 lang: plugin.id,
-                tab: route.deckKind === 'sprint' ? 'learn' : 'review',
+                tab: route.deckKind === 'sprint' || route.deckKind === 'smart' ? 'learn' : 'review',
               })
             }
           />

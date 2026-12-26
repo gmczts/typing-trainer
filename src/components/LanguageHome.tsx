@@ -12,6 +12,7 @@ import {
   Play,
   RefreshCw,
   Search,
+  Sparkles,
   Zap,
 } from 'lucide-react'
 import type { DeckKind, WorkspaceTab } from '../core/router'
@@ -290,6 +291,16 @@ export function LanguageHome({
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 {dueCount > 0 ? `今日到期複習（${dueCount} 詞）` : '今日無到期複習'}
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onStartDeck('smart')}
+                className="h-10 w-full border-teal/40 text-teal hover:bg-teal-soft hover:text-teal"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                每日智慧混練（到期＋錯詞＋新詞）
               </Button>
 
               <div className="grid grid-cols-2 gap-2">

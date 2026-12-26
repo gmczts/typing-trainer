@@ -53,7 +53,8 @@ const HEADWORD_SCALES: { value: HeadwordScale; label: string }[] = [
 
 const SCAFFOLD_MODES: { value: ScaffoldMode; label: string; desc: string }[] = [
   { value: 'guided', label: '學習', desc: '顯示讀音、音素拆解與鍵盤提示' },
-  { value: 'recall', label: '記憶', desc: '隱藏拆解，主動提取記憶' },
+  { value: 'recall', label: '記憶', desc: '隱藏讀音與拆解，主動提取記憶' },
+  { value: 'meaning', label: '默寫', desc: '隱藏詞頭與讀音，依中文釋義主動產出' },
   { value: 'dictation', label: '聽寫', desc: '先聽語音後作答，隱藏詞頭' },
 ]
 

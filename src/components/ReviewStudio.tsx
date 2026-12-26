@@ -1,36 +1,46 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
+  ArrowLeftRight,
   BookMarked,
   Check,
   ChevronLeft,
   ChevronRight,
   Download,
+  Grid2X2,
+  Headphones,
   HelpCircle,
   Keyboard,
   Layers,
+  PenLine,
   Play,
   RefreshCw,
   RotateCcw,
   Shuffle,
+  Sparkles,
   Star,
   Volume2,
   X,
 } from 'lucide-react'
 import { exportAnkiCsv, type AnkiExportScope } from '../core/ankiExport'
 import type { DeckKind } from '../core/router'
+import { playCompleteSound, playCorrectSound, playErrorSound } from '../core/sound'
 import { isSpeechSupported, speakText } from '../core/speech'
 import { formatSrsInterval, previewSrsIntervals } from '../core/srs'
 import type { LanguagePlugin, Lexeme, SrsAlgorithm, SrsQuality, WordSrsRecord } from '../core/types'
 import { shuffle } from '../core/utils'
+import { scriptFontClass } from '../lib/scriptFont'
 import { useAppStore } from '../state/appStore'
+import { ClozeDrillSession } from './modes/ClozeDrillSession'
+import { MatchPairsSession } from './modes/MatchPairsSession'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 import { Card } from './ui/card'
 import { cn } from '../lib/utils'
 
-type StudioMode = 'srs' | 'flashcard' | 'quiz' | 'wordbook'
+type StudioMode = 'srs' | 'flashcard' | 'quiz' | 'cloze' | 'match' | 'wordbook'
 type DeckSource = 'due' | 'wrong' | 'favorites' | 'lesson'
 type WordBookFilter = 'favorites' | 'wrong' | 'learning'
+type QuizDirection = 'word-to-meaning' | 'meaning-to-word' | 'audio-to-meaning'
 
 export interface ReviewStudioProps {
   plugin: LanguagePlugin
@@ -44,7 +54,9 @@ function getChoiceGloss(word: Lexeme): string {
 
 function buildQuizOptions(target: Lexeme, pool: readonly Lexeme[]): Lexeme[] {
   const targetGloss = getChoiceGloss(target)
+  const targetHead = target.script.text.trim().toLowerCase()
   const seenGloss = new Set<string>([targetGloss])
+  const seenHead = new Set<string>([targetHead])
   const distractors: Lexeme[] = []
 
   const sameUnitPos = shuffle(
@@ -71,8 +83,10 @@ function buildQuizOptions(target: Lexeme, pool: readonly Lexeme[]): Lexeme[] {
     for (const cand of bucket) {
       if (distractors.length >= 3) break
       const g = getChoiceGloss(cand)
-      if (!g || seenGloss.has(g)) continue
+      const h = cand.script.text.trim().toLowerCase()
+      if (!g || !h || seenGloss.has(g) || seenHead.has(h)) continue
       seenGloss.add(g)
+      seenHead.add(h)
       distractors.push(cand)
     }
     if (distractors.length >= 3) break
@@ -104,7 +118,7 @@ function FlashcardSession({
   onToggleFavorite,
   onRate,
 }: FlashcardSessionProps) {
-  const { getLanguageOptions } = useAppStore()
+  const { getLanguageOptions, preferences } = useAppStore()
   const typingOptions = useMemo(
     () => getLanguageOptions(plugin.id, plugin.defaultOptions),
     [getLanguageOptions, plugin.id, plugin.defaultOptions],
@@ -112,6 +126,7 @@ function FlashcardSession({
   const [order, setOrder] = useState<Lexeme[]>(() => initialWords)
   const [index, setIndex] = useState(0)
   const [flipped, setFlipped] = useState(false)
+  const [reverseSide, setReverseSide] = useState(false)
   const [nowTs, setNowTs] = useState(() => Date.now())
 
   const current = order[index] ?? null
@@ -133,6 +148,13 @@ function FlashcardSession({
   const rate = useCallback(
     (quality: SrsQuality) => {
       if (!current) return
+      if (preferences.soundEffects) {
+        if (quality === 'again') {
+          playErrorSound()
+        } else {
+          playCorrectSound()
+        }
+      }
       onRate(current.id, quality)
       setFlipped(false)
       setNowTs(Date.now())
@@ -140,7 +162,7 @@ function FlashcardSession({
         setIndex((i) => (i + 1) % order.length)
       }
     },
-    [current, onRate, order.length],
+    [current, onRate, order.length, preferences.soundEffects],
   )
 
   const nextIntervals = useMemo(() => {
@@ -179,11 +201,14 @@ function FlashcardSession({
       } else if (e.key === '4') {
         e.preventDefault()
         rate('easy')
+      } else if ((e.key === 'r' || e.key === 'R') && speechAvailable) {
+        e.preventDefault()
+        speakText(current.script.text, plugin.speechLang, speechRate)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [current, prev, next, rate])
+  }, [current, prev, next, rate, speechAvailable, plugin.speechLang, speechRate])
 
   if (!current) {
     return (
@@ -198,11 +223,25 @@ function FlashcardSession({
 
   return (
     <Card className="p-5 sm:p-6 space-y-5">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-xs text-muted-foreground">
           第 {index + 1} / {order.length} 張 · 空白鍵翻面 · ←/→ 切換
+          {speechAvailable ? ' · R 朗讀' : ''}
         </span>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button
+            type="button"
+            variant={reverseSide ? 'secondary' : 'outline'}
+            size="sm"
+            onClick={() => {
+              setReverseSide((r) => !r)
+              setFlipped(false)
+            }}
+            title="切換正面顯示詞頭或中文釋義（主動回想）"
+          >
+            <ArrowLeftRight className="h-3.5 w-3.5" />
+            {reverseSide ? '釋義優先' : '詞頭優先'}
+          </Button>
           {speechAvailable && (
             <Button
               type="button"
@@ -249,29 +288,51 @@ function FlashcardSession({
           type="button"
           onClick={() => setFlipped((f) => !f)}
           className="block w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl"
-          aria-label={flipped ? '翻回正面' : '翻看釋義與讀音'}
+          aria-label={flipped ? '翻回正面' : '翻看完整解答'}
         >
           <div className={cn('flip-card h-72 sm:h-80', flipped && 'flipped')}>
             <div className="flip-face flex flex-col items-center justify-center rounded-2xl border border-border bg-surface-raised/65 p-6 text-center">
-              {current.glosses.pos && (
-                <Badge variant="secondary" className="mb-3">
-                  {current.glosses.pos.label}
-                </Badge>
-              )}
-              <div
-                lang={current.script.lang}
-                className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground"
-              >
-                {current.script.text}
+              <div className="mb-3 flex flex-wrap items-center justify-center gap-1.5">
+                {reverseSide && <Badge variant="brand">看義回想</Badge>}
+                {current.glosses.pos && (
+                  <Badge variant="secondary">{current.glosses.pos.label}</Badge>
+                )}
               </div>
-              {current.script.senseTag && (
-                <Badge variant="outline" className="mt-3">
-                  {current.script.senseTag}
-                </Badge>
+              {reverseSide ? (
+                <>
+                  <div className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground leading-snug max-w-md">
+                    {getChoiceGloss(current)}
+                  </div>
+                  {current.glosses.secondary && (
+                    <p className="mt-2 max-w-md text-xs text-muted-foreground line-clamp-2">
+                      {current.glosses.secondary}
+                    </p>
+                  )}
+                  <p className="mt-6 text-xs text-muted-foreground">
+                    先在心中說出目標詞與讀音，再按空白鍵翻面核對
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div
+                    lang={current.script.lang}
+                    className={cn(
+                      'text-4xl sm:text-5xl font-bold tracking-tight text-foreground',
+                      scriptFontClass(current.script.lang),
+                    )}
+                  >
+                    {current.script.text}
+                  </div>
+                  {current.script.senseTag && (
+                    <Badge variant="outline" className="mt-3">
+                      {current.script.senseTag}
+                    </Badge>
+                  )}
+                  <p className="mt-6 text-xs text-muted-foreground">
+                    點擊卡片或按空白鍵翻看讀音與釋義
+                  </p>
+                </>
               )}
-              <p className="mt-6 text-xs text-muted-foreground">
-                點擊卡片或按空白鍵翻看讀音與釋義
-              </p>
             </div>
 
             <div className="flip-face back flex flex-col justify-between overflow-y-auto thin-scroll rounded-2xl border border-brand/30 bg-surface p-6">
@@ -408,6 +469,8 @@ function QuizSession({
   speechRate,
   onRate,
 }: QuizSessionProps) {
+  const { preferences } = useAppStore()
+  const [direction, setDirection] = useState<QuizDirection>('word-to-meaning')
   const [deck, setDeck] = useState<Lexeme[]>(() => shuffle(initialWords))
   const [index, setIndex] = useState(0)
   const [pickedId, setPickedId] = useState<string | null>(null)
@@ -421,38 +484,50 @@ function QuizSession({
     return buildQuizOptions(current, plugin.words)
   }, [current, plugin.words])
 
+  // Auto-play audio for listening quiz questions
+  useEffect(() => {
+    if (direction !== 'audio-to-meaning' || !current || done || !speechAvailable) return
+    speakText(current.script.text, plugin.speechLang, speechRate)
+  }, [direction, current, done, speechAvailable, plugin.speechLang, speechRate])
+
   const handlePick = useCallback(
     (option: Lexeme) => {
       if (!current || pickedId !== null) return
       setPickedId(option.id)
       const isCorrect = option.id === current.id
       if (isCorrect) {
+        if (preferences.soundEffects) playCorrectSound()
         setCorrectCount((c) => c + 1)
         onRate(current.id, 'good')
       } else {
+        if (preferences.soundEffects) playErrorSound()
         onRate(current.id, 'again')
       }
     },
-    [current, pickedId, onRate],
+    [current, pickedId, onRate, preferences.soundEffects],
   )
 
   const handleNext = useCallback(() => {
     if (pickedId === null) return
     if (index + 1 >= deck.length) {
+      if (preferences.soundEffects) playCompleteSound()
       setDone(true)
     } else {
       setIndex((i) => i + 1)
       setPickedId(null)
     }
-  }, [pickedId, index, deck.length])
+  }, [pickedId, index, deck.length, preferences.soundEffects])
 
-  const restart = () => {
+  const restartWithDirection = (nextDir: QuizDirection) => {
+    setDirection(nextDir)
     setDeck(shuffle(initialWords))
     setIndex(0)
     setPickedId(null)
     setCorrectCount(0)
     setDone(false)
   }
+
+  const restart = () => restartWithDirection(direction)
 
   useEffect(() => {
     if (!current || done) return
@@ -462,6 +537,11 @@ function QuizSession({
         target &&
         (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA')
       ) {
+        return
+      }
+      if ((e.key === 'r' || e.key === 'R') && speechAvailable) {
+        e.preventDefault()
+        speakText(current.script.text, plugin.speechLang, speechRate)
         return
       }
       if (pickedId === null) {
@@ -477,7 +557,17 @@ function QuizSession({
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [current, done, pickedId, options, handlePick, handleNext])
+  }, [
+    current,
+    done,
+    pickedId,
+    options,
+    handlePick,
+    handleNext,
+    speechAvailable,
+    plugin.speechLang,
+    speechRate,
+  ])
 
   if (deck.length === 0) {
     return (
@@ -491,20 +581,35 @@ function QuizSession({
   }
 
   if (done) {
+    const dirLabel =
+      direction === 'word-to-meaning'
+        ? '看詞選義'
+        : direction === 'meaning-to-word'
+          ? '看義選詞'
+          : '聽音選義'
     return (
       <Card className="mx-auto max-w-lg p-6 text-center space-y-4">
-        <Badge variant="teal">測驗完成</Badge>
+        <Badge variant="teal">{dirLabel} · 測驗完成</Badge>
         <h3 className="font-display text-2xl font-bold">
           答對 {correctCount} / {deck.length} 題（{Math.round((correctCount / deck.length) * 100)}%）
         </h3>
         <p className="text-xs text-muted-foreground">
           所有作答結果已同步更新至間隔重複（SRS）排程。
         </p>
-        <div className="flex justify-center gap-2 pt-2">
+        <div className="flex flex-wrap justify-center gap-2 pt-2">
           <Button type="button" onClick={restart}>
             <RotateCcw className="h-4 w-4" />
             再測一次
           </Button>
+          {direction !== 'meaning-to-word' && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => restartWithDirection('meaning-to-word')}
+            >
+              換練看義選詞
+            </Button>
+          )}
         </div>
       </Card>
     )
@@ -512,47 +617,143 @@ function QuizSession({
 
   if (!current) return null
 
+  const answered = pickedId !== null
+
   return (
     <Card className="mx-auto max-w-xl p-5 sm:p-6 space-y-5">
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span className="font-mono">
-          第 {index + 1} / {deck.length} 題
+      {/* Quiz Direction Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface-raised p-0.5">
+          {(
+            [
+              { id: 'word-to-meaning', label: '看詞選義', disabled: false },
+              { id: 'meaning-to-word', label: '看義選詞', disabled: false },
+              { id: 'audio-to-meaning', label: '聽音選義', disabled: !speechAvailable },
+            ] as const
+          ).map((dir) => {
+            const active = direction === dir.id
+            return (
+              <button
+                key={dir.id}
+                type="button"
+                disabled={dir.disabled}
+                onClick={() => restartWithDirection(dir.id)}
+                className={cn(
+                  'rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
+                  active
+                    ? 'bg-surface text-foreground font-semibold shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {dir.label}
+              </button>
+            )
+          })}
+        </div>
+
+        <span className="font-mono text-xs text-muted-foreground">
+          {index + 1}/{deck.length} · 答對 {correctCount} · 1–4 作答
         </span>
-        <span className="font-mono">已答對 {correctCount} 題 · 鍵盤 1–4 作答</span>
       </div>
 
+      {/* Prompt Card */}
       <div className="rounded-2xl border border-border bg-surface-raised/60 p-6 text-center">
-        <div className="flex items-center justify-center gap-2">
-          <span lang={current.script.lang} className="text-3xl sm:text-4xl font-bold">
-            {current.script.text}
-          </span>
-          {speechAvailable && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => speakText(current.script.text, plugin.speechLang, speechRate)}
-              aria-label={`朗讀 ${current.script.text}`}
-            >
-              <Volume2 className="h-4 w-4" />
-            </Button>
-          )}
-        </div>
-        {current.phonetics.primary && (
-          <div className="mt-2 font-mono text-base font-semibold text-brand">
-            {current.phonetics.primary}
+        {direction === 'word-to-meaning' && (
+          <>
+            <div className="flex items-center justify-center gap-2">
+              <span
+                lang={current.script.lang}
+                className={cn(
+                  'text-3xl sm:text-4xl font-bold',
+                  scriptFontClass(current.script.lang),
+                )}
+              >
+                {current.script.text}
+              </span>
+              {speechAvailable && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => speakText(current.script.text, plugin.speechLang, speechRate)}
+                  aria-label={`朗讀 ${current.script.text}`}
+                >
+                  <Volume2 className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+            {current.phonetics.primary && (
+              <div className="mt-2 font-mono text-base font-semibold text-brand">
+                {current.phonetics.primary}
+              </div>
+            )}
+            {current.glosses.pos && (
+              <Badge variant="secondary" className="mt-2">
+                {current.glosses.pos.label}
+              </Badge>
+            )}
+          </>
+        )}
+
+        {direction === 'meaning-to-word' && (
+          <>
+            <Badge variant="brand" className="mb-2">
+              看義選詞
+            </Badge>
+            <div className="text-xl sm:text-2xl font-bold text-foreground leading-snug">
+              {getChoiceGloss(current)}
+            </div>
+            {current.glosses.secondary && (
+              <p className="mt-1.5 text-xs text-muted-foreground">{current.glosses.secondary}</p>
+            )}
+            {current.glosses.pos && (
+              <Badge variant="secondary" className="mt-2.5">
+                {current.glosses.pos.label}
+              </Badge>
+            )}
+          </>
+        )}
+
+        {direction === 'audio-to-meaning' && (
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-center">
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => speakText(current.script.text, plugin.speechLang, speechRate)}
+                className="gap-2 border-brand/35"
+              >
+                <Headphones className="h-4 w-4 text-brand" />
+                播放題目發音 (R)
+              </Button>
+            </div>
+            {answered ? (
+              <div className="pt-1">
+                <div
+                  lang={current.script.lang}
+                  className={cn('text-2xl font-bold', scriptFontClass(current.script.lang))}
+                >
+                  {current.script.text}
+                </div>
+                {current.phonetics.primary && (
+                  <div className="mt-0.5 font-mono text-sm font-semibold text-brand">
+                    {current.phonetics.primary}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                聆聽發音並選出對應的中文釋義，作答後揭曉詞頭與音標。
+              </p>
+            )}
           </div>
         )}
-        {current.glosses.pos && (
-          <Badge variant="secondary" className="mt-2">
-            {current.glosses.pos.label}
-          </Badge>
-        )}
       </div>
 
+      {/* Options */}
       <div className="grid grid-cols-1 gap-2.5">
         {options.map((opt, idx) => {
-          const answered = pickedId !== null
           const isTarget = opt.id === current.id
           const isPicked = opt.id === pickedId
 
@@ -582,7 +783,21 @@ function QuizSession({
               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current/25 font-mono text-xs font-bold">
                 {idx + 1}
               </span>
-              <span className="flex-1 leading-snug">{getChoiceGloss(opt)}</span>
+              {direction === 'meaning-to-word' ? (
+                <span className="flex flex-1 flex-wrap items-baseline gap-2 leading-snug">
+                  <span
+                    lang={opt.script.lang}
+                    className={cn('text-base font-bold', scriptFontClass(opt.script.lang))}
+                  >
+                    {opt.script.text}
+                  </span>
+                  {answered && opt.phonetics.primary && (
+                    <span className="font-mono text-xs opacity-80">{opt.phonetics.primary}</span>
+                  )}
+                </span>
+              ) : (
+                <span className="flex-1 leading-snug">{getChoiceGloss(opt)}</span>
+              )}
               {answered && isTarget && <Check className="h-4 w-4 shrink-0" />}
               {answered && isPicked && !isTarget && <X className="h-4 w-4 shrink-0" />}
             </button>
@@ -590,12 +805,14 @@ function QuizSession({
         })}
       </div>
 
-      {pickedId !== null && (
-        <div className="flex items-center justify-between border-t border-border pt-4">
+      {answered && (
+        <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
           <span className="text-xs text-muted-foreground">
             {pickedId === current.id
               ? '答對了！已更新複習排程'
-              : `正確釋義：${getChoiceGloss(current)}`}
+              : direction === 'meaning-to-word'
+                ? `正確答案：${current.script.text}${current.phonetics.primary ? ` (${current.phonetics.primary})` : ''}`
+                : `正確釋義：${getChoiceGloss(current)}`}
           </span>
           <Button type="button" onClick={handleNext}>
             {index + 1 >= deck.length ? '查看結果' : '下一題 (Enter)'}
@@ -744,13 +961,15 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
 
   return (
     <div className="space-y-5">
-      {/* Sub-mode Switcher */}
-      <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-surface-raised p-1">
+      {/* Sub-mode Switcher (6 learning modes) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 rounded-xl border border-border bg-surface-raised p-1">
         {(
           [
-            { id: 'srs', label: '間隔重複（SRS）', icon: RefreshCw, badge: dueWords.length },
+            { id: 'srs', label: '間隔重複', icon: RefreshCw, badge: dueWords.length },
             { id: 'flashcard', label: '翻面閃卡', icon: Layers, badge: 0 },
-            { id: 'quiz', label: '四選一測驗', icon: HelpCircle, badge: 0 },
+            { id: 'quiz', label: '多向測驗', icon: HelpCircle, badge: 0 },
+            { id: 'cloze', label: '語境填空', icon: PenLine, badge: 0 },
+            { id: 'match', label: '雙語配對', icon: Grid2X2, badge: 0 },
             {
               id: 'wordbook',
               label: '詞條簿',
@@ -767,7 +986,7 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
               type="button"
               onClick={() => setMode(item.id)}
               className={cn(
-                'flex flex-1 min-w-[120px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer [@media(pointer:coarse)]:min-h-10',
+                'flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer [@media(pointer:coarse)]:min-h-10',
                 active
                   ? 'bg-surface text-foreground font-bold shadow-xs'
                   : 'text-muted-foreground hover:text-foreground',
@@ -775,7 +994,7 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
               aria-pressed={active}
             >
               <Icon className="h-4 w-4 shrink-0" />
-              <span>{item.label}</span>
+              <span className="truncate">{item.label}</span>
               {item.id === 'srs' && item.badge > 0 && (
                 <Badge variant="brand" className="h-5 px-1.5 text-[10px]">
                   {item.badge}
@@ -789,6 +1008,36 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
       {/* Mode 1: SRS Overview & Direct Typing Decks */}
       {mode === 'srs' && (
         <div className="space-y-4">
+          {/* Smart Daily Mixed Workout Banner */}
+          <Card className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-brand/25 bg-surface">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Badge variant="brand">每日智慧混練</Badge>
+                <span className="font-mono text-xs text-muted-foreground">15 詞自動配比</span>
+              </div>
+              <h3 className="font-display text-base sm:text-lg font-bold">
+                到期詞＋弱點錯詞＋前線新詞，一次打通記憶迴路
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                不知今天該練哪課？系統依 FSRS-6 記憶狀態自動挑選 15 詞，亦可直接切入「語境填空」或「雙語配對」。
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <Button type="button" onClick={() => onStartDeck('smart')}>
+                <Sparkles className="h-4 w-4" />
+                開始每日混練
+              </Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => setMode('cloze')}>
+                <PenLine className="h-3.5 w-3.5" />
+                語境填空
+              </Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => setMode('match')}>
+                <Grid2X2 className="h-3.5 w-3.5" />
+                雙語配對
+              </Button>
+            </div>
+          </Card>
+
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <Card className="p-5 flex flex-col justify-between gap-4">
               <div>
@@ -833,7 +1082,29 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
                         setMode('quiz')
                       }}
                     >
-                      四選一測驗
+                      多向測驗
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setDeckSource('due')
+                        setMode('cloze')
+                      }}
+                    >
+                      語境填空
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setDeckSource('due')
+                        setMode('match')
+                      }}
+                    >
+                      雙語配對
                     </Button>
                   </div>
                 )}
@@ -965,8 +1236,8 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
         </div>
       )}
 
-      {/* Shared Deck Source + Tier/Lesson Picker for Flashcard & Quiz */}
-      {(mode === 'flashcard' || mode === 'quiz') && (
+      {/* Shared Deck Source + Tier/Lesson Picker for Flashcard, Quiz, Cloze & Match */}
+      {(mode === 'flashcard' || mode === 'quiz' || mode === 'cloze' || mode === 'match') && (
         <Card className="p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -1068,7 +1339,7 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
         />
       )}
 
-      {/* Mode 3: 4-Choice Quiz */}
+      {/* Mode 3: Multi-Direction 4-Choice Quiz */}
       {mode === 'quiz' && (
         <QuizSession
           key={sessionKey}
@@ -1080,7 +1351,29 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
         />
       )}
 
-      {/* Mode 4: WordBook */}
+      {/* Mode 4: Context Cloze Typing Drill */}
+      {mode === 'cloze' && (
+        <ClozeDrillSession
+          key={`${sessionKey}:cloze`}
+          plugin={plugin}
+          initialWords={sourceWords}
+          speechAvailable={speechAvailable}
+          speechRate={preferences.speechRate}
+          onRate={handleRate}
+        />
+      )}
+
+      {/* Mode 5: 6-Pair Bilingual Memory Match */}
+      {mode === 'match' && (
+        <MatchPairsSession
+          key={`${sessionKey}:match`}
+          plugin={plugin}
+          initialWords={sourceWords}
+          onRate={handleRate}
+        />
+      )}
+
+      {/* Mode 6: WordBook */}
       {mode === 'wordbook' && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">

@@ -45,9 +45,10 @@ export type Theme = 'light' | 'dark'
 /** Practice scaffolding mode:
  *  - guided: shows phonetics & breakdown/keyboard highlight (never leaks full answer in placeholder)
  *  - recall: hides phonetics/breakdown until revealed
+ *  - meaning: hides headword & phonetics; prompts by Chinese gloss (+ masked example) for silent L1->L2 production
  *  - dictation: audio-first; hides headword & phonetics until answered or revealed
  */
-export type ScaffoldMode = 'guided' | 'recall' | 'dictation'
+export type ScaffoldMode = 'guided' | 'recall' | 'meaning' | 'dictation'
 
 /** One typing segment (e.g. one syllable's code & keys). */
 export interface TypingSegment {

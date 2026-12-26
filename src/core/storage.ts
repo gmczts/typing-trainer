@@ -42,7 +42,7 @@ function normalizeTheme(raw: unknown, fallback: Theme): Theme {
 }
 
 function normalizeScaffoldMode(raw: unknown): ScaffoldMode {
-  if (raw === 'guided' || raw === 'recall' || raw === 'dictation') return raw
+  if (raw === 'guided' || raw === 'recall' || raw === 'meaning' || raw === 'dictation') return raw
   return 'guided'
 }
 

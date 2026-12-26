@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 import { HangulAutomaton, type HangulAutomatonState } from '../core/hangul'
 import { isSpeechSupported, speakText, stopSpeaking } from '../core/speech'
+import { maskExampleCloze } from '../core/studyModes'
 import {
   levelCountFor,
   type LanguagePlugin,
@@ -51,6 +52,7 @@ const COMPACT_AREA_HEIGHT = 440
 const SCAFFOLD_MODES: readonly { id: ScaffoldMode; label: string }[] = [
   { id: 'guided', label: '學習' },
   { id: 'recall', label: '記憶' },
+  { id: 'meaning', label: '默寫' },
   { id: 'dictation', label: '聽寫' },
 ] as const
 
@@ -504,7 +506,7 @@ export function PracticeScreen({
         setNoteExpanded((v) => !v)
       } else if (code === 'KeyM') {
         e.preventDefault()
-        const order: ScaffoldMode[] = ['guided', 'recall', 'dictation']
+        const order: ScaffoldMode[] = ['guided', 'recall', 'meaning', 'dictation']
         const next = order[(order.indexOf(scaffoldMode) + 1) % order.length]
         setScaffoldMode(next)
       } else if (code === 'KeyS' && word) {
@@ -683,8 +685,12 @@ export function PracticeScreen({
   if (!word) return null
 
   const isRevealed = session.justCorrect || hintUsed || hintLevel >= 2
-  const hideHeadword = scaffoldMode === 'dictation' && !isRevealed
-  const hidePhonetics = (scaffoldMode === 'recall' || scaffoldMode === 'dictation') && !isRevealed
+  const hideHeadword = (scaffoldMode === 'dictation' || scaffoldMode === 'meaning') && !isRevealed
+  const hidePhonetics =
+    (scaffoldMode === 'recall' || scaffoldMode === 'meaning' || scaffoldMode === 'dictation') &&
+    !isRevealed
+  const maskedMeaningCloze =
+    scaffoldMode === 'meaning' && !isRevealed ? maskExampleCloze(word) : null
   const progressPct =
     session.order.length > 0
       ? ((session.index + (session.justCorrect ? 1 : 0)) / session.order.length) * 100
@@ -787,12 +793,12 @@ export function PracticeScreen({
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
-                const order: ScaffoldMode[] = ['guided', 'recall', 'dictation']
+                const order: ScaffoldMode[] = ['guided', 'recall', 'meaning', 'dictation']
                 setScaffoldMode(order[(order.indexOf(scaffoldMode) + 1) % order.length])
               }}
               className="rounded-md border border-border bg-surface-raised px-2 py-1 text-[11px] font-semibold text-foreground"
               aria-label="切換練習模式"
-              title="點擊切換 學習 / 記憶 / 聽寫"
+              title="點擊切換 學習 / 記憶 / 默寫 / 聽寫"
             >
               {SCAFFOLD_MODES.find((m) => m.id === scaffoldMode)?.label ?? '學習'}
             </button>
@@ -994,17 +1000,24 @@ export function PracticeScreen({
               </div>
             )}
 
-            {/* Headword (blurred/concealed in dictation mode until answered or revealed) */}
+            {/* Headword (concealed in dictation / meaning mode until answered or revealed) */}
             <div className={cn('flex items-center justify-center gap-2', compact ? 'my-1' : 'my-2')}>
               {hideHeadword ? (
-                <button
-                  type="button"
-                  onClick={handleSpeak}
-                  className="inline-flex items-center gap-2 rounded-xl border border-dashed border-border-strong bg-surface-raised px-5 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
-                >
-                  <Volume2 className="h-5 w-5 text-brand" />
-                  <span>聽寫模式：點擊重播語音</span>
-                </button>
+                scaffoldMode === 'meaning' ? (
+                  <div className="inline-flex items-center gap-2 rounded-xl border border-dashed border-border-strong bg-surface-raised px-4 py-2 text-xs font-semibold text-muted-foreground sm:text-sm">
+                    <Sparkles className="h-4 w-4 text-brand" />
+                    <span>看義默寫：依釋義主動拼打</span>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleSpeak}
+                    className="inline-flex items-center gap-2 rounded-xl border border-dashed border-border-strong bg-surface-raised px-5 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
+                  >
+                    <Volume2 className="h-5 w-5 text-brand" />
+                    <span>聽寫模式：點擊重播語音</span>
+                  </button>
+                )
               ) : (
                 <>
                   <div
@@ -1068,6 +1081,24 @@ export function PracticeScreen({
                 )}
               >
                 {word.glosses.secondary}
+              </div>
+            )}
+
+            {/* Masked example cue in meaning mode (contextual hint without leaking target) */}
+            {preferences.showExamples && maskedMeaningCloze && !compact && (
+              <div className="mt-2.5 rounded-xl border border-border bg-surface-raised/60 px-3.5 py-2 text-sm text-muted-foreground">
+                <span lang={word.script.lang} className={cn('font-medium text-foreground/85', headwordFont)}>
+                  {maskedMeaningCloze.before}
+                  <span className="mx-1 inline-block rounded bg-brand-soft px-2 py-0.5 font-mono text-xs font-bold text-brand">
+                    ____
+                  </span>
+                  {maskedMeaningCloze.after}
+                </span>
+                {word.example?.translation && (
+                  <span className="ml-2 text-xs text-muted-foreground">
+                    — {word.example.translation}
+                  </span>
+                )}
               </div>
             )}
 
