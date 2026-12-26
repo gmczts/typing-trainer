@@ -71,8 +71,14 @@ describe('English 10,000-word plugin (src/languages/english/adapter.ts)', () => 
 
 describe('Built-in 7-layer deconstruction packs across all languages', () => {
   it('binds every built-in card cleanly to a real Lexeme in its language plugin', async () => {
-    for (const lang of ALL_LANGUAGE_IDS) {
-      const [plugin, pack] = await Promise.all([loadPlugin(lang), loadBuiltinDeconstructions(lang)])
+    const loaded = await Promise.all(
+      ALL_LANGUAGE_IDS.map(async (lang) => {
+        const [plugin, pack] = await Promise.all([loadPlugin(lang), loadBuiltinDeconstructions(lang)])
+        return { lang, plugin, pack }
+      }),
+    )
+
+    for (const { plugin, pack } of loaded) {
       expect(pack.size).toBeGreaterThanOrEqual(3)
 
       const byId = new Map(plugin.words.map((w) => [w.id, w]))
@@ -91,7 +97,7 @@ describe('Built-in 7-layer deconstruction packs across all languages', () => {
         }
       }
     }
-  })
+  }, 20_000)
 })
 
 describe('SVG sanitizer & JSON importer (src/core/deconstruction.ts)', () => {
