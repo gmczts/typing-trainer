@@ -8,9 +8,11 @@
 export type LanguageId =
   | 'english'
   | 'cantonese'
+  | 'wu'
   | 'korean'
   | 'korean-grammar'
   | 'spanish'
+  | 'german'
   | 'japanese'
   | 'japanese-vocab'
   | 'chinese'
@@ -18,9 +20,11 @@ export type LanguageId =
 export const ALL_LANGUAGE_IDS: readonly LanguageId[] = [
   'english',
   'cantonese',
+  'wu',
   'korean',
   'korean-grammar',
   'spanish',
+  'german',
   'japanese',
   'japanese-vocab',
   'chinese',
@@ -510,9 +514,11 @@ export function emptyStorageV2(theme: Theme = 'light'): StorageSchemaV2 {
     progress: {
       english: emptyProgress(),
       cantonese: emptyProgress(),
+      wu: emptyProgress(),
       korean: emptyProgress(),
       'korean-grammar': emptyProgress(),
       spanish: emptyProgress(),
+      german: emptyProgress(),
       japanese: emptyProgress(),
       'japanese-vocab': emptyProgress(),
       chinese: emptyProgress(),

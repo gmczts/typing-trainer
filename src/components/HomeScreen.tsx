@@ -13,9 +13,11 @@ import { cn } from '../lib/utils'
 const EMBLEM_FALLBACK: Record<LanguageId, string> = {
   english: 'A',
   cantonese: '粵',
+  wu: '吳',
   korean: '한',
   'korean-grammar': '문',
   spanish: 'Ñ',
+  german: 'ß',
   japanese: 'あ',
   'japanese-vocab': '語',
   chinese: '拼',

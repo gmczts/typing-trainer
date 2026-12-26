@@ -12,10 +12,12 @@ export { LANGUAGE_META, META_BY_ID, type LanguageMeta } from './meta'
 const loaders: Record<LanguageId, () => Promise<LanguagePlugin>> = {
   english: async () => (await import('./english/adapter')).englishAdapter,
   cantonese: async () => (await import('./cantonese/adapter')).cantoneseAdapter,
+  wu: async () => (await import('./wu/adapter')).wuAdapter,
   korean: async () => (await import('./korean/adapter')).koreanAdapter,
   'korean-grammar': async () =>
     (await import('./korean-grammar/adapter')).koreanGrammarAdapter,
   spanish: async () => (await import('./spanish/adapter')).spanishAdapter,
+  german: async () => (await import('./german/adapter')).germanAdapter,
   japanese: async () => (await import('./japanese/adapter')).japaneseAdapter,
   'japanese-vocab': async () =>
     (await import('./japanese-vocab/adapter')).japaneseVocabAdapter,

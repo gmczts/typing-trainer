@@ -129,6 +129,26 @@ const LANGUAGE_DEFAULT_SPECS: LangDefaultOptionSpec[] = [
       { value: 'strict', label: '嚴格（須含重音／ñ）' },
     ],
   },
+  {
+    lang: 'german',
+    optionId: 'umlautMode',
+    label: '德語拼寫判定',
+    defaultValue: 'relaxed',
+    choices: [
+      { value: 'relaxed', label: '寬鬆（支援 ae/oe/ue/ss）' },
+      { value: 'strict', label: '嚴格（變音／ß／名詞大寫）' },
+    ],
+  },
+  {
+    lang: 'wu',
+    optionId: 'enteringMode',
+    label: '吳語入聲 -q 判定',
+    defaultValue: 'strict-q',
+    choices: [
+      { value: 'strict-q', label: '標準（含入聲 -q）' },
+      { value: 'relaxed-q', label: '寬鬆（可省 -q）' },
+    ],
+  },
 ]
 
 function ToggleRow({

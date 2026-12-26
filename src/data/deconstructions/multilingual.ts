@@ -863,4 +863,256 @@ export const MULTILINGUAL_DECONSTRUCTIONS: Partial<Record<LanguageId, WordDecons
       source: 'builtin',
     },
   ],
+  german: [
+    {
+      wordId: 'german:12',
+      word: 'machen',
+      languageId: 'german',
+      tagline: 'machen = 捲起袖子，把事情具體做出來',
+      diagram: { presetId: 'make', caption: 'tun（抽象行為／處置）' },
+      formula: { parts: ['構想原料', '雙手實作'], result: 'machen（做出／進行）' },
+      primitiveScene:
+        '與英文 make 同源於古日耳曼語「揉捏成形」——在德語日常裡，machen 不只指造出實體物品，更涵蓋「從事、造成、辦理」的萬用行動核心。',
+      explanation: {
+        etymology: '源自古高地德語 mahhōn（連結、揉製、塑造），與英文 make 屬同源詞。',
+        contrast: {
+          refWord: 'tun',
+          lead: '「machen」偏向產出具體結果或日常活動，「tun」較偏向抽象行為或慣用片語。',
+          body: 'Kaffee machen（沖咖啡）、Pause machen（休息）、Sport machen（做運動）、Sinn machen（說得通）。',
+        },
+        reminder: {
+          lead: '口語常問「Was machst du?」（你在幹嘛？／你是做什麼工作的？），極高頻實用。',
+        },
+      },
+      clozeItems: [
+        { scene: '早晨', before: 'Ich möchte heute Kaffee ', blank: 'machen', after: '.', translation: '我今天想沖咖啡。' },
+        { scene: '休息', before: 'Wir sollten eine kurze Pause ', blank: 'machen', after: '.', translation: '我們應該稍微休息一下。' },
+        { scene: '週末', before: 'Was willst du am Wochenende ', blank: 'machen', after: '?', translation: '你週末想做什麼？' },
+      ],
+      punchline: {
+        target: 'Machen heißt, etwas konkret in die Welt setzen.',
+        native: 'machen，就是動手讓具體成果出現在眼前。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'german:15',
+      word: 'geben',
+      languageId: 'german',
+      tagline: 'geben = 往外遞出，也把世界「端出來」存在',
+      diagram: { presetId: 'give', caption: 'nehmen（往自己這邊拿）' },
+      formula: { parts: ['手中持有', '向外遞出'], result: 'geben（給予／es gibt 存在）' },
+      primitiveScene:
+        '從自己掌心向外遞出物件給對方；當主詞換成中性的 es（世界／環境）時，世界把事物端到你面前，就是德語最核心的存在句「es gibt」（有）。',
+      explanation: {
+        etymology: '與英文 give 同源，屬強變化動詞（gibt / gab / gegeben），單數第三人稱母音由 e 變為 i。',
+        contrast: {
+          refWord: 'nehmen',
+          lead: '「geben」是向外給出去，「nehmen」是向內拿過來，一進一出互為鏡像。',
+          body: 'es gibt（有／存在）、Auskunft geben（提供資訊）、aufgeben（放棄＝把控制權交出去）。',
+        },
+        reminder: {
+          lead: 'es gibt 後面一律接第四格（Akkusativ），如「Es gibt einen Park」。',
+        },
+      },
+      clozeItems: [
+        { scene: '幫忙', before: 'Kannst du mir bitte ein Beispiel ', blank: 'geben', after: '?', translation: '你可以給我一個例子嗎？' },
+        { scene: '回應', before: 'Ich will dir eine ehrliche Antwort ', blank: 'geben', after: '.', translation: '我想給你一個誠實的回答。' },
+        { scene: '建議', before: 'Darf ich Ihnen einen Tipp ', blank: 'geben', after: '?', translation: '我可以給您一個小建議嗎？' },
+      ],
+      punchline: {
+        target: 'Geben reicht etwas hinaus — und lässt es in der Welt erscheinen.',
+        native: 'geben 是把東西遞出去，也是世界把萬物端出來（es gibt）。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'german:16',
+      word: 'nehmen',
+      languageId: 'german',
+      tagline: 'nehmen = 伸手抓過來，拿來用或搭上車',
+      diagram: { presetId: 'take', caption: 'geben（向外遞給別人）' },
+      formula: { parts: ['外部選項', '伸手取歸己用'], result: 'nehmen（拿取／搭乘／點餐）' },
+      primitiveScene:
+        '伸手把桌上的杯子、菜單上的一道菜或路過的公車「抓進自己的行程裡」，就是德語高頻動詞 nehmen 的統一空間意象。',
+      explanation: {
+        etymology: '原始印歐語 *nem-（分配、取用），強變化為 nimmt / nahm / genommen。',
+        contrast: {
+          refWord: 'bringen',
+          lead: '「nehmen」著重「伸手取用／選定」，「bringen」著重「攜帶並送到某地」。',
+          body: 'den Bus nehmen（搭公車）、Platz nehmen（請坐）、Zeit nehmen（花時間）、mitnehmen（外帶／順手帶走）。',
+        },
+        reminder: {
+          lead: '在餐廳點餐最道地說法就是「Ich nehme die Suppe」（我要點這道湯）。',
+        },
+      },
+      clozeItems: [
+        { scene: '通勤', before: 'Heute möchte ich den Zug ', blank: 'nehmen', after: '.', translation: '我今天想搭火車。' },
+        { scene: '入座', before: 'Bitte wollen Sie kurz Platz ', blank: 'nehmen', after: '?', translation: '請問您要稍微坐一下嗎？' },
+        { scene: '旅遊', before: 'Wir sollten eine Kamera mit', blank: 'nehmen', after: '.', translation: '我們應該帶台相機去。' },
+      ],
+      punchline: {
+        target: 'Nehmen holt eine Sache oder Wahl direkt auf die eigene Seite.',
+        native: 'nehmen，就是伸手把物品、交通工具或選擇拿到自己這邊來用。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'german:17',
+      word: 'wissen',
+      languageId: 'german',
+      tagline: 'wissen = 事實已經穩穩裝進腦海（區別於 kennen）',
+      diagram: { presetId: 'know', caption: 'kennen（見過、熟悉人／地）' },
+      formula: { parts: ['客觀資訊', '確實掌握於心'], result: 'wissen（知道事實）' },
+      primitiveScene:
+        '腦海裡已經把「答案、時間、原因」清清楚楚存妥，一問就能直接回答出來——這就是專管「事實與子句」的 wissen。',
+      explanation: {
+        etymology: '與英文 wit / wise 同源，原意為「已經看過，因此明瞭」；現在式單數變位不規則（ich weiß / er weiß）。',
+        contrast: {
+          refWord: 'kennen',
+          lead: '「wissen」接事實、資訊或 dass/wer/wie 子句；「kennen」接人、地點或書名等具體對象。',
+          body: 'die Antwort wissen（知道答案）、Bescheid wissen（心裡有數）、Wissenschaft（科學＝知識體系）。',
+        },
+        reminder: {
+          lead: '別混淆：「Ich kenne Berlin」（我熟悉柏林），但「Ich weiß, wo Berlin liegt」（我知道柏林在哪）。',
+        },
+      },
+      clozeItems: [
+        { scene: '提問', before: 'Ich möchte gern die Wahrheit ', blank: 'wissen', after: '.', translation: '我很想知道真相。' },
+        { scene: '確認', before: 'Das kann niemand sicher ', blank: 'wissen', after: '.', translation: '這件事沒有人能百分之百確定。' },
+        { scene: '時間', before: 'Wollen Sie die genaue Uhrzeit ', blank: 'wissen', after: '?', translation: '您想知道確切時間嗎？' },
+      ],
+      punchline: {
+        target: 'Wissen trägt Fakten fest im Kopf; kennen kennt Gesichter und Orte.',
+        native: '知道事實用 wissen，認識人與地方用 kennen。',
+      },
+      source: 'builtin',
+    },
+  ],
+  wu: [
+    {
+      wordId: 'wu:8',
+      word: '白相',
+      languageId: 'wu',
+      tagline: '白相（baq sian）= 出門晃晃、玩耍消遣',
+      diagram: { presetId: 'go', caption: '做生活（幹活／工作）' },
+      formula: { parts: ['入聲白 baq', '相 sian'], result: '白相（玩耍／逛逛）' },
+      primitiveScene:
+        '拋開正事、輕鬆出門走走看看，不論是孩子玩遊戲、大人逛外灘還是找朋友串門子，上海吳語裡一個地道詞「白相」就能全包。',
+      explanation: {
+        etymology: '吳語極具代表性的千年口語詞（本字多考作「勃相／白相」），首字「白」保留中古並母全濁聲母 b- 與入聲喉塞尾 -q（baq）。',
+        contrast: {
+          refWord: '寫意',
+          lead: '「白相」是動態出門玩耍嬉戲，「寫意」是靜態享受愜意自在的狀態。',
+          body: '白相人（愛玩／江湖客）、白相物事（玩具）、去外灘白相（去外灘逛逛）。',
+        },
+        reminder: {
+          lead: '注意「白」讀全濁入聲 baq，不可誤打成清音 paq，結尾必須補上喉塞尾 q。',
+        },
+      },
+      clozeItems: [
+        { scene: '週末', before: '禮拜天阿拉一淘去公園', blank: '白相', after: '。', reading: 'baq sian', translation: '星期天我們一起去公園玩。' },
+        { scene: '旅遊', before: '上海有交關好地方好', blank: '白相', after: '。', reading: 'baq sian', translation: '上海有很多好地方可以逛。' },
+        { scene: '招呼', before: '有空常來屋裡', blank: '白相', after: '！', reading: 'baq sian', translation: '有空常來家裡玩！' },
+      ],
+      punchline: {
+        target: '「白相（baq sian）」一出口，全濁 b- 加入聲 -q，滿滿江南煙火氣。',
+        native: '白相，就是上海話裡最道地的「玩耍、逛逛、串門子」。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'wu:11',
+      word: '曉得',
+      languageId: 'wu',
+      tagline: '曉得（shiau teq）= 天亮看清，心裡明白',
+      diagram: { presetId: 'know', caption: '勿曉得（不知道）' },
+      formula: { parts: ['天明破曉 shiau', '穩穩得著 teq'], result: '曉得（知道／懂得）' },
+      primitiveScene:
+        '像清晨天色大亮、眼前一切變得明明白白；吳語口語幾乎不說「知道」，而是用畫面感十足的「曉得」表達已經明瞭。',
+      explanation: {
+        etymology: '「曉」本義為天亮破曉，「得」保留入聲喉塞尾 teq；唐宋白話即已廣泛使用，在吳語中沿用至今。',
+        contrast: {
+          refWord: '明白',
+          lead: '「曉得」涵蓋日常所有「知道／懂得」，語氣自然親切；否定直接說「勿曉得（veq shiau teq）」。',
+          body: '我曉得（我知道）、儂曉得𠲎（你知道嗎）、勿曉得哪能辦（不知道怎麼辦）。',
+        },
+        reminder: {
+          lead: '「得」為入聲字，在吳語學堂拼音中拼作 teq（帶 -q 尾）。',
+        },
+      },
+      clozeItems: [
+        { scene: '回應', before: '好個，我已經', blank: '曉得', after: '了。', reading: 'shiau teq', translation: '好的，我已經知道了。' },
+        { scene: '提問', before: '儂', blank: '曉得', after: '外灘哪能走𠲎？', reading: 'shiau teq', translation: '你知道外灘怎麼走嗎？' },
+        { scene: '未知', before: '搿樁事體我真勿', blank: '曉得', after: '。', reading: 'shiau teq', translation: '這件事我真不知道。' },
+      ],
+      punchline: {
+        target: '天亮看明、心裡落定，吳語講一句「曉得（shiau teq）」。',
+        native: '曉得，就是像破曉一般看明白、心裡有數。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'wu:6',
+      word: '覅',
+      languageId: 'wu',
+      tagline: '覅（viau）= 「勿要」兩字俐落合音成一字',
+      diagram: { presetId: 'break', caption: '要（yau，想要／需要）' },
+      formula: { parts: ['勿 veq（聲母 v-）', '要 yau（韻母 -iau）'], result: '覅 viau（不要／別）' },
+      primitiveScene:
+        '急著勸阻別人「不要客氣、別緊張」時，把「勿（veq）」的濁擦聲母 v- 與「要（yau）」的韻母 -iau 快速揉成一個音節 viau，字形也直接寫成上「勿」下「要」的合體字「覅」。',
+      explanation: {
+        etymology: '典型的吳語合音造字（如同普通話「甭＝不用」），聲母取「勿」之全濁唇齒音 v-，韻母取「要」之 -iau。',
+        contrast: {
+          refWord: '勿',
+          lead: '「勿（veq）」單純否定（不／不是），「覅（viau）」帶有明確勸阻或拒絕意圖（不要／別）。',
+          body: '覅客氣（別客氣）、覅急（別著急）、覅忘記（別忘了）、覅去（別去）。',
+        },
+        reminder: {
+          lead: '發音開頭是全濁唇齒擦音 v-（下唇輕觸上齒並震動聲帶），拼作 viau。',
+        },
+      },
+      clozeItems: [
+        { scene: '禮貌', before: '大家自家朋友，', blank: '覅', after: '客氣！', reading: 'viau', translation: '大家自己朋友，別客氣！' },
+        { scene: '安撫', before: '慢慢叫來，', blank: '覅', after: '著急。', reading: 'viau', translation: '慢慢來，別著急。' },
+        { scene: '提醒', before: '落雨了，出門', blank: '覅', after: '忘記帶傘。', reading: 'viau', translation: '下雨了，出門別忘了帶傘。' },
+      ],
+      punchline: {
+        target: '上「勿」下「要」合體成「覅（viau）」，一字道盡吳語合音智慧。',
+        native: '覅，就是「勿要」合音而成的道地吳語「別／不要」。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'wu:17',
+      word: '靈光',
+      languageId: 'wu',
+      tagline: '靈光（lin kuaon）= 腦筋轉得快、點子真管用',
+      diagram: { presetId: 'see', caption: '戆（笨拙／不開竅）' },
+      formula: { parts: ['靈活 lin', '透亮 kuaon'], result: '靈光（好極了／聰明管用）' },
+      primitiveScene:
+        '燈泡一亮、機關順暢接通——無論是誇人腦筋活絡、讚美方法有效，還是說某樣工具特別好用，上海話都讚一句「交關靈光」！',
+      explanation: {
+        etymology: '「光」在吳語中保留宕攝圓唇鼻音韻母 -aon（kuaon），「靈光」從靈驗透亮引申為萬用好評詞。',
+        contrast: {
+          refWord: '結棍',
+          lead: '「靈光」偏聰明、管用、精緻到位；「結棍」偏強悍、厲害、硬核過人。',
+          body: '腦子靈光（聰明機靈）、搿個辦法蠻靈光（這招很管用）、吃起來交關靈光（味道好極了）。',
+        },
+        reminder: {
+          lead: '「光」的吳語拼音為 kuaon，注意特徵韻母 -aon 的拼寫。',
+        },
+      },
+      clozeItems: [
+        { scene: '讚美', before: '搿個小囡腦子交關', blank: '靈光', after: '。', reading: 'lin kuaon', translation: '這孩子腦筋非常機靈。' },
+        { scene: '工具', before: '新修好個機器用起來蠻', blank: '靈光', after: '。', reading: 'lin kuaon', translation: '新修好的機器用起來很順手。' },
+        { scene: '點子', before: '儂想出來個主意真', blank: '靈光', after: '！', reading: 'lin kuaon', translation: '你想出來的主意真棒！' },
+      ],
+      punchline: {
+        target: '點子通透、手感順暢，上海話一句「靈光（lin kuaon）」最高評價。',
+        native: '靈光，就是聰明機靈、特別管用、好極了。',
+      },
+      source: 'builtin',
+    },
+  ],
 }

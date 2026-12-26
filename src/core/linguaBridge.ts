@@ -38,8 +38,10 @@ export function linguaLangToPlugin(raw: string): LanguageId {
   if (s === 'ko' || s === 'korean') return 'korean'
   if (s === 'ja' || s === 'jp' || s === 'japanese-vocab') return 'japanese-vocab'
   if (s === 'es' || s === 'spanish') return 'spanish'
+  if (s === 'de' || s === 'german') return 'german'
   if (s === 'zh' || s === 'cmn' || s === 'chinese') return 'chinese'
   if (s === 'cantonese' || s === 'yue') return 'cantonese'
+  if (s === 'wu' || s === 'wuu' || s === 'shanghai') return 'wu'
   return 'english'
 }
 
@@ -53,8 +55,11 @@ export function pluginLangToLingua(lang: LanguageId): string {
       return 'ja'
     case 'spanish':
       return 'es'
+    case 'german':
+      return 'de'
     case 'chinese':
     case 'cantonese':
+    case 'wu':
       return 'zh'
     default:
       return 'en'
@@ -132,11 +137,15 @@ function defaultScriptLang(lang: LanguageId): string {
   switch (lang) {
     case 'cantonese':
       return 'zh-HK'
+    case 'wu':
+      return 'zh-CN'
     case 'korean':
     case 'korean-grammar':
       return 'ko'
     case 'spanish':
       return 'es'
+    case 'german':
+      return 'de'
     case 'japanese':
     case 'japanese-vocab':
       return 'ja'
