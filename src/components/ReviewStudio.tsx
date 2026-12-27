@@ -123,6 +123,7 @@ function FlashcardSession({
     () => getLanguageOptions(plugin.id, plugin.defaultOptions),
     [getLanguageOptions, plugin.id, plugin.defaultOptions],
   )
+  const effectiveSpeechLang = plugin.resolveSpeechLang?.(typingOptions) ?? plugin.speechLang
   const [order, setOrder] = useState<Lexeme[]>(() => initialWords)
   const [index, setIndex] = useState(0)
   const [flipped, setFlipped] = useState(false)
@@ -203,12 +204,12 @@ function FlashcardSession({
         rate('easy')
       } else if ((e.key === 'r' || e.key === 'R') && speechAvailable) {
         e.preventDefault()
-        speakText(current.script.text, plugin.speechLang, speechRate)
+        speakText(current.script.text, effectiveSpeechLang, speechRate)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [current, prev, next, rate, speechAvailable, plugin.speechLang, speechRate])
+  }, [current, prev, next, rate, speechAvailable, effectiveSpeechLang, speechRate])
 
   if (!current) {
     return (
@@ -247,7 +248,7 @@ function FlashcardSession({
               type="button"
               variant="ghost"
               size="icon"
-              onClick={() => speakText(current.script.text, plugin.speechLang, speechRate)}
+              onClick={() => speakText(current.script.text, effectiveSpeechLang, speechRate)}
               aria-label={`朗讀 ${current.script.text}`}
             >
               <Volume2 className="h-4 w-4" />
@@ -469,7 +470,12 @@ function QuizSession({
   speechRate,
   onRate,
 }: QuizSessionProps) {
-  const { preferences } = useAppStore()
+  const { getLanguageOptions, preferences } = useAppStore()
+  const langOptions = useMemo(
+    () => getLanguageOptions(plugin.id, plugin.defaultOptions),
+    [getLanguageOptions, plugin.id, plugin.defaultOptions],
+  )
+  const effectiveSpeechLang = plugin.resolveSpeechLang?.(langOptions) ?? plugin.speechLang
   const [direction, setDirection] = useState<QuizDirection>('word-to-meaning')
   const [deck, setDeck] = useState<Lexeme[]>(() => shuffle(initialWords))
   const [index, setIndex] = useState(0)
@@ -487,8 +493,8 @@ function QuizSession({
   // Auto-play audio for listening quiz questions
   useEffect(() => {
     if (direction !== 'audio-to-meaning' || !current || done || !speechAvailable) return
-    speakText(current.script.text, plugin.speechLang, speechRate)
-  }, [direction, current, done, speechAvailable, plugin.speechLang, speechRate])
+    speakText(current.script.text, effectiveSpeechLang, speechRate)
+  }, [direction, current, done, speechAvailable, effectiveSpeechLang, speechRate])
 
   const handlePick = useCallback(
     (option: Lexeme) => {
@@ -541,7 +547,7 @@ function QuizSession({
       }
       if ((e.key === 'r' || e.key === 'R') && speechAvailable) {
         e.preventDefault()
-        speakText(current.script.text, plugin.speechLang, speechRate)
+        speakText(current.script.text, effectiveSpeechLang, speechRate)
         return
       }
       if (pickedId === null) {
@@ -565,7 +571,7 @@ function QuizSession({
     handlePick,
     handleNext,
     speechAvailable,
-    plugin.speechLang,
+    effectiveSpeechLang,
     speechRate,
   ])
 
@@ -675,7 +681,7 @@ function QuizSession({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  onClick={() => speakText(current.script.text, plugin.speechLang, speechRate)}
+                  onClick={() => speakText(current.script.text, effectiveSpeechLang, speechRate)}
                   aria-label={`朗讀 ${current.script.text}`}
                 >
                   <Volume2 className="h-4 w-4" />
@@ -721,7 +727,7 @@ function QuizSession({
                 type="button"
                 variant="outline"
                 size="lg"
-                onClick={() => speakText(current.script.text, plugin.speechLang, speechRate)}
+                onClick={() => speakText(current.script.text, effectiveSpeechLang, speechRate)}
                 className="gap-2 border-brand/35"
               >
                 <Headphones className="h-4 w-4 text-brand" />
@@ -824,9 +830,21 @@ function QuizSession({
 }
 
 export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStudioProps) {
-  const { getProgress, getDueIds, toggleFavorite, reviewWordSrs, preferences, customDeconstructions } =
-    useAppStore()
+  const {
+    getProgress,
+    getDueIds,
+    getLanguageOptions,
+    toggleFavorite,
+    reviewWordSrs,
+    preferences,
+    customDeconstructions,
+  } = useAppStore()
   const progress = getProgress(plugin.id)
+  const langOptions = useMemo(
+    () => getLanguageOptions(plugin.id, plugin.defaultOptions),
+    [getLanguageOptions, plugin.id, plugin.defaultOptions],
+  )
+  const effectiveSpeechLang = plugin.resolveSpeechLang?.(langOptions) ?? plugin.speechLang
   const srsAlgorithm: SrsAlgorithm = preferences.srsAlgorithm ?? 'fsrs'
   const speechAvailable = isSpeechSupported()
   const [exportNotice, setExportNotice] = useState<string | null>(null)
@@ -1486,7 +1504,7 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
                           variant="ghost"
                           size="icon"
                           onClick={() =>
-                            speakText(word.script.text, plugin.speechLang, preferences.speechRate)
+                            speakText(word.script.text, effectiveSpeechLang, preferences.speechRate)
                           }
                           aria-label={`朗讀 ${word.script.text}`}
                         >

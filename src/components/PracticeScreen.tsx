@@ -303,16 +303,20 @@ export function PracticeScreen({
   )
   const totalLevels = levelCountFor(plugin.words.length)
 
+  const effectiveSpeechLang = plugin.resolveSpeechLang
+    ? plugin.resolveSpeechLang(typingOptions)
+    : plugin.speechLang
+
   // Speak helper & auto-speak in dictation mode or when autoSpeak is enabled
   const handleSpeak = useCallback(() => {
     if (!speechSupported || !word) return
-    speakText(word.script.text, plugin.speechLang, preferences.speechRate)
-  }, [speechSupported, word, plugin.speechLang, preferences.speechRate])
+    speakText(word.script.text, effectiveSpeechLang, preferences.speechRate)
+  }, [speechSupported, word, effectiveSpeechLang, preferences.speechRate])
 
   useEffect(() => {
     if (!speechSupported || !word || session.phase !== 'practicing') return
     if (scaffoldMode === 'dictation' || preferences.autoSpeak) {
-      speakText(word.script.text, plugin.speechLang, preferences.speechRate)
+      speakText(word.script.text, effectiveSpeechLang, preferences.speechRate)
     }
   }, [
     speechSupported,
@@ -322,7 +326,7 @@ export function PracticeScreen({
     sessionId,
     scaffoldMode,
     preferences.autoSpeak,
-    plugin.speechLang,
+    effectiveSpeechLang,
     preferences.speechRate,
   ])
 

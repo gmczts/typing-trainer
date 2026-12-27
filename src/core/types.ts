@@ -326,6 +326,7 @@ export interface LanguagePlugin {
   accentGuide?: AccentGuideEntry[]
   /** Optional option-aware resolvers for plugins whose encoding or keyboard changes with options. */
   resolveTyping?(word: Lexeme, options?: Record<string, string>): Lexeme['typing']
+  resolveSpeechLang?(options?: Record<string, string>): string
   resolveKeyboardProfile?(options?: Record<string, string>): KeyboardProfile
   resolveKeymapGroups?(options?: Record<string, string>): KeymapGroup[]
   resolveKeyCards?(options?: Record<string, string>): KeyCard[]

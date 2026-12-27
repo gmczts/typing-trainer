@@ -442,7 +442,11 @@ export function DictionaryView({ plugin, onPracticeWord, onOpenCard }: Dictionar
                         variant="ghost"
                         size="icon"
                         onClick={() =>
-                          speakText(word.script.text, plugin.speechLang, preferences.speechRate)
+                          speakText(
+                            word.script.text,
+                            plugin.resolveSpeechLang?.(typingOptions) ?? plugin.speechLang,
+                            preferences.speechRate,
+                          )
                         }
                         aria-label={`朗讀 ${word.script.text}`}
                       >

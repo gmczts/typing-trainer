@@ -21,6 +21,8 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+from poetry_extra_60 import EXTRA_CANTONESE_PHRASES, EXTRA_POEMS, EXTRA_UNITS
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = ROOT / "src" / "data" / "poetry-anthology.json"
 JYUTPING_CHARS_PATH = Path("/Users/wimccc/vibe/lichen-ime/schemas/dist/jyut6ping3.chars.dict.yaml")
@@ -92,6 +94,7 @@ CANTONESE_PHRASE_OVERRIDES: dict[str, str] = {
     "萬重山": "maan6 cung4 saan1",
     "更那堪": "gang3 naa5 ham1",
     "衝冠": "cung1 gun1",
+    **EXTRA_CANTONESE_PHRASES,
 }
 
 
@@ -249,6 +252,7 @@ UNITS = [
         "title": "元曲明清・散曲與清詞",
         "subtitle": "元代散曲意象疊映與清代納蘭詞、題畫詩的冷雋風致",
     },
+    *EXTRA_UNITS,
 ]
 
 # Format helper for clean authoring:
@@ -2606,6 +2610,7 @@ POEMS: list[dict] = [
             ),
         ],
     },
+    *EXTRA_POEMS,
 ]
 
 # Comprehensive Traditional -> Simplified (and variant -> canonical Traditional) mapping

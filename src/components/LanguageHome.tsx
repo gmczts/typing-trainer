@@ -195,29 +195,30 @@ export function LanguageHome({
         : `繼續第 ${nextLevel} 課`
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-3.5 px-3 py-3.5 sm:gap-5 sm:px-6 sm:py-6">
       {/* Workspace Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <Button
             type="button"
             variant="outline"
             size="icon"
             onClick={onBack}
             aria-label="返回語言總覽"
+            className="h-9 w-9 sm:h-10 sm:w-10"
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div className="min-w-0">
-            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-              <h1 className="font-display text-2xl font-bold leading-tight">{plugin.name}</h1>
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <h1 className="font-display text-xl sm:text-2xl font-bold leading-tight">{plugin.name}</h1>
               <span className="text-xs sm:text-sm text-muted-foreground">
                 {plugin.englishName}（{plugin.words.length.toLocaleString()} 條）
               </span>
             </div>
           </div>
         </div>
-        <Badge variant="secondary" className="max-w-full truncate">
+        <Badge variant="secondary" className="hidden max-w-full truncate sm:inline-flex">
           {plugin.tagline}
         </Badge>
       </div>

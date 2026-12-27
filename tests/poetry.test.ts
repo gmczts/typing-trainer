@@ -9,6 +9,7 @@ import {
   splitLineIntoClauses,
 } from '../src/core/poetryModes'
 import { exportBackupJson, migrateFromV1, validateAndParseBackup } from '../src/core/storage'
+import { isCantoneseLang } from '../src/core/speech'
 import { buildSmartMixedDeck, maskExampleCloze } from '../src/core/studyModes'
 import { ALL_LANGUAGE_IDS, emptyStorageV2 } from '../src/core/types'
 import { META_BY_ID } from '../src/languages/meta'
@@ -26,16 +27,33 @@ import {
 } from '../src/languages/poetry/adapter'
 
 describe('Classical Poetry plugin (src/languages/poetry/adapter.ts)', () => {
-  it('loads all 60 poems and 206 verse lines across 6 units matching META_BY_ID', () => {
+  it('loads all 120 poems and 358 verse lines across 10 units matching META_BY_ID while keeping original 0..205 locked', () => {
     expect(ALL_LANGUAGE_IDS).toContain('poetry')
     expect(poetryAdapter.id).toBe('poetry')
-    expect(POETRY_ANTHOLOGY.length).toBe(60)
-    expect(poetryAdapter.words.length).toBe(206)
-    expect(META_BY_ID.poetry.wordCount).toBe(206)
-    expect(poetryAdapter.units.length).toBe(6)
+    expect(POETRY_ANTHOLOGY.length).toBe(120)
+    expect(poetryAdapter.words.length).toBe(358)
+    expect(META_BY_ID.poetry.wordCount).toBe(358)
+    expect(poetryAdapter.units.length).toBe(10)
 
     const unitSum = poetryAdapter.units.reduce((sum, u) => sum + u.count, 0)
-    expect(unitSum).toBe(206)
+    expect(unitSum).toBe(358)
+
+    // Verify original curated deconstruction anchor indices remain 100% locked
+    expect(poetryAdapter.words[0]?.script.text).toBe('床前明月光，疑是地上霜。')
+    expect(poetryAdapter.words[4]?.script.text).toBe('白日依山盡，黃河入海流。')
+    expect(poetryAdapter.words[7]?.script.text).toBe('孤舟簑笠翁，獨釣寒江雪。')
+    expect(poetryAdapter.words[93]?.script.text).toBe('但願人長久，千里共嬋娟。')
+    expect(poetryAdapter.words[110]?.script.text).toBe('眾裡尋他千百度，驀然回首，那人卻在，燈火闌珊處。')
+    expect(poetryAdapter.words[136]?.script.text).toBe('知否，知否？應是綠肥紅瘦。')
+
+    // Verify speech locale resolution switches dynamically between zh-HK and zh-TW
+    expect(poetryAdapter.resolveSpeechLang?.({ pronunciation: 'cantonese' })).toBe('zh-HK')
+    expect(poetryAdapter.resolveSpeechLang?.({ inputScheme: 'jyutping' })).toBe('zh-HK')
+    expect(poetryAdapter.resolveSpeechLang?.({ inputScheme: 'lichen-yue' })).toBe('zh-HK')
+    expect(poetryAdapter.resolveSpeechLang?.({ pronunciation: 'mandarin', inputScheme: 'hanzi' })).toBe('zh-TW')
+    expect(isCantoneseLang('zh-HK')).toBe(true)
+    expect(isCantoneseLang('yue-Hant-HK')).toBe(true)
+    expect(isCantoneseLang('zh-TW')).toBe(false)
 
     const seenPoemIds = new Set<string>()
     for (const poem of POETRY_ANTHOLOGY) {
@@ -137,7 +155,7 @@ describe('Classical Poetry plugin (src/languages/poetry/adapter.ts)', () => {
     }
   })
 
-  it('supports Cantonese Jyutping (toneless & 1-6 toned), literary overrides, and LichenIME Double Jyutping across all 206 lines', () => {
+  it('supports Cantonese Jyutping (toneless & 1-6 toned), literary overrides, and LichenIME Double Jyutping across all 358 lines', () => {
     const line0 = poetryAdapter.words[0]! // 床前明月光，疑是地上霜。
     expect(line0.phonetics.secondary).toBe('cong4 cin4 ming4 jyut6 gwong1, ji4 si6 dei6 soeng6 soeng1')
 

@@ -258,7 +258,13 @@ export function WordDeconstructionCard({
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => speakText(word.script.text, plugin.speechLang, preferences.speechRate)}
+              onClick={() =>
+                speakText(
+                  word.script.text,
+                  plugin.resolveSpeechLang?.(typingOptions) ?? plugin.speechLang,
+                  preferences.speechRate,
+                )
+              }
               title="播放發音"
               aria-label="播放發音"
             >

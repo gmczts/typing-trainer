@@ -8,15 +8,22 @@
  * 4. 意象飛花令 (feihualing) — Traditional keyword imagery challenge across 14 poetic themes
  * 5. 碎玉拼句 (tiles)      — Zero-IME tactile character-tile reconstruction with optional distractors
  *
- * Fully integrated with FSRS-6 SRS, daily activity tracking, Web Speech recitation,
- * Earshot wood tactile SFX, and all 6 input schemes (漢字直打 / 全拼 / 四大雙拼).
+ * Highlights:
+ * - 120 verified classical masterpieces (358 couplets) across 10 literary units
+ * - Dedicated Cantonese (`zh-HK`) & Mandarin (`zh-TW`) sequential line-by-line recitation
+ *   with live active-line highlighting, speed toggle (0.75x / 0.9x / 1.0x), and per-line 粵/國 buttons
+ * - Mobile-first ergonomics: compact 1-row mode switcher, Radix slide-over bookshelf drawer,
+ *   clause-grouped verse wrapping (zero awkward single-char orphans), and sticky keyboard-aware input
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import * as Dialog from '@radix-ui/react-dialog'
 import {
   ArrowLeftRight,
   BookOpen,
   Check,
+  ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Dices,
   Eye,
@@ -24,13 +31,17 @@ import {
   Feather,
   Flame,
   Grid2X2,
+  Library,
   Lightbulb,
   RefreshCw,
   RotateCcw,
   Search,
+  SlidersHorizontal,
   Sparkles,
+  Square,
   Star,
   Volume2,
+  X,
   Zap,
 } from 'lucide-react'
 import {
@@ -43,12 +54,21 @@ import {
   type CoupletDirection,
   type FadeLevel,
   type PoetryStudioMode,
+  type VerseCharCell,
 } from '../core/poetryModes'
 import type { DeckKind } from '../core/router'
 import { playCompleteSound, playCorrectSound, playErrorSound } from '../core/sound'
-import { isSpeechSupported, speakText, stopSpeaking } from '../core/speech'
+import {
+  getVoiceAvailability,
+  isSpeechSupported,
+  speakSequence,
+  speakText,
+  stopSpeaking,
+  subscribeVoicesChanged,
+} from '../core/speech'
 import type { LanguagePlugin } from '../core/types'
 import { formatDuration, shuffle } from '../core/utils'
+import { useVisualViewportHeight } from '../hooks/useVisualViewport'
 import { isShuangpinScheme } from '../languages/chinese/shuangpin'
 import {
   POETRY_ANTHOLOGY,
@@ -85,22 +105,35 @@ const STUDIO_MODES: readonly {
   { id: 'copy', label: '賞讀臨摹', shortLabel: '臨摹', desc: '全篇賞析・逐句臨帖', icon: Feather },
   { id: 'fade', label: '階梯消隱', shortLabel: '消隱', desc: '首字→詩眼→全篇盲默', icon: EyeOff },
   { id: 'couplet', label: '上下對句', shortLabel: '對句', desc: '上句接下句・飛速提取', icon: ArrowLeftRight },
-  { id: 'feihualing', label: '意象飛花令', shortLabel: '飛花令', desc: '以字會詩・聯想成網', icon: Flame },
+  { id: 'feihualing', label: '意象飛花令', shortLabel: '飛花', desc: '以字會詩・聯想成網', icon: Flame },
   { id: 'tiles', label: '碎玉拼句', shortLabel: '拼句', desc: '免輸入法・節奏組詩', icon: Grid2X2 },
 ] as const
 
-const FADE_LEVELS: readonly { id: FadeLevel; label: string; hint: string }[] = [
-  { id: 'cue-first', label: 'Lv.1 留首字', hint: '保留每句首字作為提取線索' },
-  { id: 'poetic-eye', label: 'Lv.2 詩眼遮罩', hint: '遮罩煉字與核心意象詞' },
-  { id: 'blank', label: 'Lv.3 全篇盲默', hint: '僅留句格，可按 Tab 偷看一字' },
+const FADE_LEVELS: readonly { id: FadeLevel; label: string; shortLabel: string; hint: string }[] = [
+  { id: 'cue-first', label: 'Lv.1 留首字', shortLabel: '留首字', hint: '保留每句首字作為提取線索' },
+  { id: 'poetic-eye', label: 'Lv.2 詩眼遮罩', shortLabel: '遮詩眼', hint: '遮罩煉字與核心意象詞' },
+  { id: 'blank', label: 'Lv.3 全篇盲默', shortLabel: '全盲默', hint: '僅留句格，可按 Tab 偷看一字' },
 ] as const
 
+const SCHEME_OPTIONS = [
+  { value: 'hanzi', label: '漢字直打' },
+  { value: 'jyutping', label: '粵拼全拼' },
+  { value: 'lichen-yue', label: 'LichenIME 粵雙' },
+  { value: 'quanpin', label: '國語全拼' },
+  { value: 'flypy', label: '小鶴雙拼' },
+  { value: 'zrm', label: '自然碼' },
+  { value: 'mspy', label: '微軟雙拼' },
+  { value: 'sogou', label: '搜狗雙拼' },
+] as const
+
+const RECITE_RATES = [0.75, 0.9, 1.0] as const
+
 function inputPlaceholderFor(scheme: string): string {
-  if (scheme === 'lichen-yue') return '依 LichenIME 粵語雙拼鍵位輸入本句…'
-  if (scheme === 'jyutping') return '輸入粵拼 Jyutping（免空白，可帶 1–6 聲調）…'
+  if (scheme === 'lichen-yue') return '依 LichenIME 粵雙鍵位輸入…'
+  if (scheme === 'jyutping') return '輸入粵拼（免空白，可帶 1–6 聲）…'
   if (isShuangpinScheme(scheme)) return '依雙拼鍵位輸入本句…'
   if (scheme === 'quanpin') return '輸入漢語拼音（免空白）…'
-  return '直接輸入詩句漢字（免打標點、相容繁簡）…'
+  return '輸入詩句漢字（免標點、相容繁簡）…'
 }
 
 function getPronunciation(options: Record<string, string>): PoetryPronunciation {
@@ -111,6 +144,182 @@ function getPronunciation(options: Record<string, string>): PoetryPronunciation 
 
 function speechLangForPronunciation(pron: PoetryPronunciation): string {
   return pron === 'cantonese' ? 'zh-HK' : 'zh-TW'
+}
+
+/** Group cells by clause punctuation so 5-char and 7-char clauses stay intact on mobile screens. */
+function groupCellsByClause(cells: readonly VerseCharCell[]): VerseCharCell[][] {
+  const groups: VerseCharCell[][] = []
+  let current: VerseCharCell[] = []
+  for (const cell of cells) {
+    current.push(cell)
+    if (!cell.isHanzi && /[，。；？！?!]/.test(cell.char)) {
+      groups.push(current)
+      current = []
+    }
+  }
+  if (current.length > 0) groups.push(current)
+  return groups
+}
+
+/* ========================================================================== */
+/* Shared Bookshelf Content (used by both Desktop Sidebar & Mobile Drawer)    */
+/* ========================================================================== */
+
+interface BookshelfListProps {
+  pluginColor: string
+  selectedPoemId: string
+  selectedUnitId: string
+  searchQuery: string
+  filteredPoems: readonly EnrichedPoem[]
+  masteredPoemsCount: number
+  masteryMap: Record<string, number>
+  onSearchChange: (q: string) => void
+  onUnitChange: (unitId: string) => void
+  onSelectPoem: (poemId: string) => void
+  onOpenLevel: (level: number, focusWordId?: string) => void
+  selectedPoem: EnrichedPoem
+  listMaxHeightClass?: string
+}
+
+function BookshelfList({
+  pluginColor,
+  selectedPoemId,
+  selectedUnitId,
+  searchQuery,
+  filteredPoems,
+  masteredPoemsCount,
+  masteryMap,
+  onSearchChange,
+  onUnitChange,
+  onSelectPoem,
+  onOpenLevel,
+  selectedPoem,
+  listMaxHeightClass = 'max-h-[440px]',
+}: BookshelfListProps) {
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-semibold text-foreground">
+          典藏詩集（{POETRY_ANTHOLOGY.length} 首）
+        </span>
+        <span className="font-mono text-muted-foreground">
+          已習 {masteredPoemsCount}/{POETRY_ANTHOLOGY.length}
+        </span>
+      </div>
+      <Progress
+        value={Math.round((masteredPoemsCount / POETRY_ANTHOLOGY.length) * 100)}
+        className="h-1.5"
+        indicatorStyle={{ backgroundColor: pluginColor }}
+      />
+
+      {/* Search */}
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+        <Input
+          value={searchQuery}
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder="搜篇名、作者、名句、粵拼…"
+          className="h-9 pl-8 text-xs"
+        />
+      </div>
+
+      {/* Unit Filter Pills — horizontally scrollable on narrow viewports */}
+      <div className="thin-scroll flex flex-nowrap gap-1 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+        <button
+          type="button"
+          onClick={() => onUnitChange('all')}
+          className={cn(
+            'shrink-0 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer touch-manipulation',
+            selectedUnitId === 'all'
+              ? 'bg-primary text-primary-foreground'
+              : 'bg-surface-raised text-muted-foreground hover:text-foreground',
+          )}
+        >
+          全部 {POETRY_ANTHOLOGY.length}
+        </button>
+        {POETRY_UNITS_RAW.map((u) => (
+          <button
+            key={u.id}
+            type="button"
+            onClick={() => onUnitChange(u.id)}
+            className={cn(
+              'shrink-0 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer touch-manipulation',
+              selectedUnitId === u.id
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-surface-raised text-muted-foreground hover:text-foreground',
+            )}
+          >
+            {u.title.replace(/^.+・/, '')}
+          </button>
+        ))}
+      </div>
+
+      {/* Scrollable Poem List */}
+      <div className={cn('thin-scroll space-y-1.5 overflow-y-auto pr-1', listMaxHeightClass)}>
+        {filteredPoems.map((p) => {
+          const active = p.id === selectedPoemId
+          const practicedCount = p.lexemeIds.filter((id) => (masteryMap[id] ?? 0) >= 1).length
+          const allDone = practicedCount === p.lexemeIds.length
+          return (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => onSelectPoem(p.id)}
+              className={cn(
+                'flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition-colors cursor-pointer touch-manipulation',
+                active
+                  ? 'border-brand/60 bg-brand-soft'
+                  : 'border-border/70 bg-surface hover:border-border-strong hover:bg-surface-raised/60',
+              )}
+            >
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline gap-1.5">
+                  <span className={cn('truncate font-display text-sm font-bold', active && 'text-brand')}>
+                    {p.title}
+                  </span>
+                  <span className="shrink-0 text-[11px] text-muted-foreground">
+                    {p.dynasty}・{p.author}
+                  </span>
+                </div>
+                <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                  {p.lines[0]?.text}
+                </p>
+              </div>
+              <div className="shrink-0 flex items-center gap-1">
+                {allDone ? (
+                  <Check className="h-3.5 w-3.5 text-teal" />
+                ) : practicedCount > 0 ? (
+                  <span className="font-mono text-[10px] text-amber">
+                    {practicedCount}/{p.lines.length}
+                  </span>
+                ) : (
+                  <span className="font-mono text-[10px] text-muted-foreground/70">
+                    {p.lines.length}聯
+                  </span>
+                )}
+              </div>
+            </button>
+          )
+        })}
+        {filteredPoems.length === 0 && (
+          <p className="py-6 text-center text-xs text-muted-foreground">
+            找不到符合的詩詞篇目
+          </p>
+        )}
+      </div>
+
+      <div className="border-t border-border pt-2.5 flex items-center justify-between text-[11px] text-muted-foreground">
+        <span>也可依標準課次逐聯練習</span>
+        <button
+          type="button"
+          onClick={() => onOpenLevel(selectedPoem.level, selectedPoem.lexemeIds[0])}
+          className="font-semibold text-brand hover:underline cursor-pointer"
+        >
+          第 {selectedPoem.level} 課 →
+        </button>
+      </div>
+    </div>
+  )
 }
 
 /* ========================================================================== */
@@ -128,6 +337,8 @@ interface PoemStageProps {
   options: Record<string, string>
   showPinyin: boolean
   showNotes: boolean
+  reciteRate: number
+  onCycleReciteRate: () => void
   onTogglePinyin: () => void
   onToggleNotes: () => void
 }
@@ -143,6 +354,8 @@ function PoemStage({
   options,
   showPinyin,
   showNotes,
+  reciteRate,
+  onCycleReciteRate,
   onTogglePinyin,
   onToggleNotes,
 }: PoemStageProps) {
@@ -152,6 +365,9 @@ function PoemStage({
     toggleFavorite,
     recordPracticeSession,
   } = useAppStore()
+
+  const vvHeight = useVisualViewportHeight()
+  const isKeyboardTight = vvHeight !== null && vvHeight < 580
 
   const progress = getProgress('poetry')
   const scheme = options.inputScheme ?? 'hanzi'
@@ -173,10 +389,27 @@ function PoemStage({
   const [errorCount, setErrorCount] = useState(0)
   const [finished, setFinished] = useState(false)
   const [elapsedSec, setElapsedSec] = useState(0)
+  const [recitingLineIdx, setRecitingLineIdx] = useState<number | null>(null)
+  const [recitingLang, setRecitingLang] = useState<'zh-HK' | 'zh-TW' | null>(null)
+  const [voiceNotice, setVoiceNotice] = useState<string | null>(null)
+  const [, setVoiceTick] = useState(0)
+
   const startTimeRef = useRef<number | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
+  const lineRefs = useRef<Array<HTMLDivElement | null>>([])
+  const cancelReciteRef = useRef<(() => void) | null>(null)
   const isComposingRef = useRef(false)
 
+  useEffect(() => {
+    const unsub = subscribeVoicesChanged(() => setVoiceTick((t) => t + 1))
+    return () => {
+      unsub()
+      cancelReciteRef.current?.()
+      stopSpeaking()
+    }
+  }, [])
+
+  const cantoVoiceInfo = getVoiceAvailability('zh-HK')
   const activeLine = poem.lines[activeLineIdx] ?? poem.lines[0]!
   const activeLexemeId = poem.lexemeIds[activeLineIdx] ?? poem.lexemeIds[0]!
   const poemFavorited = poem.lexemeIds.some((id) => progress.favorites.includes(id))
@@ -196,20 +429,60 @@ function PoemStage({
     [inputValue, activeLine.text, activeLine.pinyin, activeLine.jyutping, options],
   )
 
-  const handleRecitePoem = useCallback(
-    (langOverride?: string) => {
-      const fullText = `${poem.title}。${poem.author}。${poem.lines.map((l) => l.text).join('')}`
-      speakText(fullText, langOverride ?? activeSpeechLang, preferences.speechRate)
-    },
-    [poem, activeSpeechLang, preferences.speechRate],
-  )
+  const handleStopRecite = () => {
+    cancelReciteRef.current?.()
+    cancelReciteRef.current = null
+    stopSpeaking()
+    setRecitingLineIdx(null)
+    setRecitingLang(null)
+  }
 
-  const handleReciteLine = useCallback(
-    (text: string, langOverride?: string) => {
-      speakText(text, langOverride ?? activeSpeechLang, preferences.speechRate)
-    },
-    [activeSpeechLang, preferences.speechRate],
-  )
+  const handleRecitePoem = (lang: 'zh-HK' | 'zh-TW') => {
+    if (recitingLang === lang && recitingLineIdx !== null) {
+      handleStopRecite()
+      return
+    }
+    handleStopRecite()
+    setVoiceNotice(null)
+
+    const segments = [`${poem.title}，${poem.author}`, ...poem.lines.map((l) => l.text)]
+    setRecitingLang(lang)
+    const cancel = speakSequence(segments, lang, {
+      rate: reciteRate,
+      pauseMs: 360,
+      onLineStart: (seqIdx) => {
+        // seqIdx 0 is title+author; seqIdx >= 1 maps to poem.lines[seqIdx - 1]
+        setRecitingLineIdx(seqIdx === 0 ? -1 : seqIdx - 1)
+      },
+      onComplete: () => {
+        setRecitingLineIdx(null)
+        setRecitingLang(null)
+        cancelReciteRef.current = null
+      },
+      onUnavailable: () => {
+        setRecitingLineIdx(null)
+        setRecitingLang(null)
+        cancelReciteRef.current = null
+        if (lang === 'zh-HK') {
+          setVoiceNotice(
+            '此瀏覽器尚未偵測到粵語語音包（請於 iOS／macOS 設定開啟「粵語（香港）Sinji」或 Android／Edge 啟用廣東話語音）。',
+          )
+        }
+      },
+    })
+    cancelReciteRef.current = cancel
+  }
+
+  const handleReciteSingleLine = (text: string, lang: 'zh-HK' | 'zh-TW') => {
+    handleStopRecite()
+    setVoiceNotice(null)
+    const ok = speakText(text, lang, reciteRate)
+    if (!ok && lang === 'zh-HK') {
+      setVoiceNotice(
+        '此瀏覽器尚未偵測到粵語語音包（請於系統語音設定啟用「粵語（香港）」即可原聲朗讀）。',
+      )
+    }
+  }
 
   const commitLineComplete = (skipped: boolean) => {
     const nextWrong = skipped
@@ -239,17 +512,21 @@ function PoemStage({
         seconds,
       })
     } else {
+      const nextIdx = activeLineIdx + 1
       setCompletedLines(nextCompleted)
       setWrongLineIds(nextWrong)
       setErrorCount(nextErrors)
-      setActiveLineIdx((i) => i + 1)
+      setActiveLineIdx(nextIdx)
       setInputValue('')
       setPeekCount(0)
       if (preferences.soundEffects) {
         if (skipped) playErrorSound()
         else playCorrectSound()
       }
-      window.requestAnimationFrame(() => inputRef.current?.focus())
+      window.requestAnimationFrame(() => {
+        inputRef.current?.focus()
+        lineRefs.current[nextIdx]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      })
     }
   }
 
@@ -260,7 +537,6 @@ function PoemStage({
     }
     setInputValue(val)
 
-    // Avoid firing premature mismatch/complete during active IME composition
     if (isComposingRef.current) return
 
     const res = evaluatePoetryText(val, activeLine.text, activeLine.pinyin, options, activeLine.jyutping)
@@ -287,7 +563,7 @@ function PoemStage({
   }
 
   const handleRestartPoem = () => {
-    stopSpeaking()
+    handleStopRecite()
     setActiveLineIdx(0)
     setInputValue('')
     setPeekCount(0)
@@ -300,17 +576,33 @@ function PoemStage({
     window.requestAnimationFrame(() => inputRef.current?.focus())
   }
 
-  // Keyboard shortcuts inside stage: Alt+R recite current line, Tab peek char in fade mode
+  // Keyboard shortcuts inside stage: Alt+R recite current line in active dialect, Alt+Y recite Cantonese
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyR') {
         e.preventDefault()
-        handleReciteLine(activeLine.text)
+        cancelReciteRef.current?.()
+        cancelReciteRef.current = null
+        stopSpeaking()
+        const targetLang = activeSpeechLang === 'zh-HK' ? 'zh-HK' : 'zh-TW'
+        const ok = speakText(activeLine.text, targetLang, reciteRate)
+        if (!ok && targetLang === 'zh-HK') {
+          setVoiceNotice('此瀏覽器尚未偵測到粵語語音包（請於系統語音設定啟用「粵語（香港）」即可原聲朗讀）。')
+        }
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyY') {
+        e.preventDefault()
+        cancelReciteRef.current?.()
+        cancelReciteRef.current = null
+        stopSpeaking()
+        const ok = speakText(activeLine.text, 'zh-HK', reciteRate)
+        if (!ok) {
+          setVoiceNotice('此瀏覽器尚未偵測到粵語語音包（請於系統語音設定啟用「粵語（香港）」即可原聲朗讀）。')
+        }
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [activeLine.text, handleReciteLine])
+  }, [activeLine.text, activeSpeechLang, reciteRate])
 
   const totalHanziInPoem = useMemo(
     () => poem.lines.reduce((sum, l) => sum + l.text.replace(/[^\u4e00-\u9fff]/g, '').length, 0),
@@ -323,76 +615,106 @@ function PoemStage({
       : 100
 
   return (
-    <div className="lichen-paper-card rounded-2xl p-5 sm:p-6 space-y-5">
+    <div className="lichen-paper-card rounded-2xl p-3.5 sm:p-6 space-y-4 sm:space-y-5">
       {/* Poem Archival Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
-        <div className="space-y-1.5 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded border border-brand/45 bg-brand-soft px-1.5 py-0.5 font-display text-xs font-bold text-brand">
-              {poem.dynasty}
-            </span>
-            <h2 className="font-display text-2xl font-bold tracking-wide text-foreground sm:text-[26px]">
-              {poem.title}
-            </h2>
-            {poem.subtitle && (
-              <span className="font-display text-sm text-muted-foreground">
-                · {poem.subtitle}
+      <div className="flex flex-col gap-2.5 border-b border-border pb-3 sm:flex-row sm:items-start sm:justify-between sm:gap-3 sm:pb-4">
+        <div className="flex items-start justify-between gap-2 min-w-0">
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded border border-brand/45 bg-brand-soft px-1.5 py-0.5 font-display text-xs font-bold text-brand">
+                {poem.dynasty}
               </span>
-            )}
+              <h2 className="font-display text-xl font-bold tracking-wide text-foreground sm:text-[26px]">
+                {poem.title}
+              </h2>
+              {poem.subtitle && (
+                <span className="font-display text-xs sm:text-sm text-muted-foreground">
+                  · {poem.subtitle}
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-muted-foreground">
+              <span className="font-semibold text-foreground">{poem.author}</span>
+              <span>{poem.form}</span>
+              {poem.rhyme && <span className="hidden sm:inline">押韻：{poem.rhyme}</span>}
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            <span className="font-semibold text-foreground">{poem.author}</span>
-            <span>{poem.form}</span>
-            {poem.rhyme && <span className="hidden sm:inline">押韻：{poem.rhyme}</span>}
-          </div>
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => toggleFavorite('poetry', poem.lexemeIds[0]!)}
+            aria-label={poemFavorited ? '取消收藏此詩' : '收藏此詩'}
+            title={poemFavorited ? '取消收藏此詩' : '收藏此詩'}
+            className={cn('h-8 w-8 shrink-0 sm:hidden touch-manipulation', poemFavorited && 'text-amber')}
+          >
+            <Star className={cn('h-4 w-4', poemFavorited && 'fill-current')} />
+          </Button>
         </div>
 
-        {/* Stage Toolbar */}
+        {/* Dedicated Cantonese & Mandarin Recitation + Display Controls */}
         <div className="flex flex-wrap items-center gap-1.5">
-          {speechAvailable && pronunciation === 'both' ? (
+          {speechAvailable && (
             <>
               <Button
                 type="button"
-                variant="outline"
+                variant={recitingLang === 'zh-HK' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => handleRecitePoem('zh-HK')}
-                title="粵語朗誦全詩"
-                className="h-8 text-xs"
+                title={
+                  cantoVoiceInfo.voiceName
+                    ? `粵語逐句朗讀全詩（${cantoVoiceInfo.voiceName} · Alt+Y 讀單句）`
+                    : '粵語逐句朗讀全詩（Alt+Y 讀單句）'
+                }
+                className={cn(
+                  'h-8 px-2.5 text-xs touch-manipulation',
+                  recitingLang === 'zh-HK'
+                    ? 'bg-brand text-white hover:bg-brand/90'
+                    : 'border-brand/40 text-brand hover:bg-brand-soft hover:text-brand',
+                )}
               >
-                <Volume2 className="h-3.5 w-3.5 text-brand" />
-                <span>粵誦</span>
+                {recitingLang === 'zh-HK' ? (
+                  <Square className="h-3 w-3 fill-current" />
+                ) : (
+                  <Volume2 className="h-3.5 w-3.5" />
+                )}
+                <span>{recitingLang === 'zh-HK' ? '停粵讀' : '粵讀'}</span>
               </Button>
+
               <Button
                 type="button"
-                variant="outline"
+                variant={recitingLang === 'zh-TW' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => handleRecitePoem('zh-TW')}
-                title="國語朗誦全詩"
-                className="h-8 text-xs"
+                title="國語逐句朗讀全詩（Alt+R 讀單句）"
+                className="h-8 px-2.5 text-xs touch-manipulation"
               >
-                <Volume2 className="h-3.5 w-3.5" />
-                <span>國誦</span>
+                {recitingLang === 'zh-TW' ? (
+                  <Square className="h-3 w-3 fill-current" />
+                ) : (
+                  <Volume2 className="h-3.5 w-3.5" />
+                )}
+                <span>{recitingLang === 'zh-TW' ? '停國讀' : '國讀'}</span>
               </Button>
+
+              <button
+                type="button"
+                onClick={onCycleReciteRate}
+                title="切換詩詞朗讀語速（0.75× 慢讀跟誦 / 0.9× 吟誦 / 1.0× 標準）"
+                className="h-8 rounded-lg border border-border bg-surface px-2 font-mono text-[11px] font-semibold text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground cursor-pointer touch-manipulation"
+              >
+                {reciteRate.toFixed(2).replace(/0$/, '')}×
+              </button>
             </>
-          ) : speechAvailable ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => handleRecitePoem()}
-              title={pronunciation === 'cantonese' ? '粵語朗誦全詩' : '國語朗誦全詩'}
-              className="h-8 text-xs"
-            >
-              <Volume2 className="h-3.5 w-3.5" />
-              <span>{pronunciation === 'cantonese' ? '粵語朗誦' : '朗誦'}</span>
-            </Button>
-          ) : null}
+          )}
+
           <Button
             type="button"
             variant={showPinyin ? 'secondary' : 'outline'}
             size="sm"
             onClick={onTogglePinyin}
-            className="h-8 text-xs"
+            className="h-8 px-2.5 text-xs touch-manipulation"
             aria-pressed={showPinyin}
           >
             {pronunciation === 'cantonese' ? '粵拼' : pronunciation === 'both' ? '雙註' : '拼音'}
@@ -402,7 +724,7 @@ function PoemStage({
             variant={showNotes ? 'secondary' : 'outline'}
             size="sm"
             onClick={onToggleNotes}
-            className="h-8 text-xs"
+            className="h-8 px-2.5 text-xs touch-manipulation"
             aria-pressed={showNotes}
           >
             譯註
@@ -414,17 +736,32 @@ function PoemStage({
             onClick={() => toggleFavorite('poetry', poem.lexemeIds[0]!)}
             aria-label={poemFavorited ? '取消收藏此詩' : '收藏此詩'}
             title={poemFavorited ? '取消收藏此詩' : '收藏此詩'}
-            className={cn('h-8 w-8', poemFavorited && 'text-amber')}
+            className={cn('hidden h-8 w-8 sm:inline-flex touch-manipulation', poemFavorited && 'text-amber')}
           >
             <Star className={cn('h-4 w-4', poemFavorited && 'fill-current')} />
           </Button>
         </div>
       </div>
 
+      {/* Honest Cantonese Voice Availability Notice (only shown if triggered on bare OS without zh-HK voice) */}
+      {voiceNotice && (
+        <div className="flex items-start justify-between gap-2 rounded-xl border border-amber/35 bg-amber-soft px-3 py-2 text-xs text-foreground">
+          <p className="leading-relaxed">{voiceNotice}</p>
+          <button
+            type="button"
+            onClick={() => setVoiceNotice(null)}
+            aria-label="關閉提示"
+            className="shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground cursor-pointer"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* Progressive Fade Level Selector (only in fade mode) */}
       {mode === 'fade' && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface-raised/70 p-2">
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="消隱背誦難度">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface-raised/70 p-1.5 sm:p-2">
+          <div className="grid w-full grid-cols-3 gap-1 sm:flex sm:w-auto sm:gap-1.5" role="group" aria-label="消隱背誦難度">
             {FADE_LEVELS.map((lvl) => {
               const active = fadeLevel === lvl.id
               return (
@@ -433,46 +770,51 @@ function PoemStage({
                   type="button"
                   onClick={() => onFadeLevelChange(lvl.id)}
                   className={cn(
-                    'rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
+                    'rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer touch-manipulation sm:px-3',
                     active
                       ? 'bg-primary text-primary-foreground shadow-xs'
                       : 'text-muted-foreground hover:bg-surface hover:text-foreground',
                   )}
                   aria-pressed={active}
                 >
-                  {lvl.label}
+                  <span className="hidden sm:inline">{lvl.label}</span>
+                  <span className="sm:hidden">{lvl.shortLabel}</span>
                 </button>
               )
             })}
           </div>
-          <span className="px-2 text-xs text-muted-foreground">
+          <span className="hidden px-2 text-xs text-muted-foreground sm:inline">
             {FADE_LEVELS.find((l) => l.id === fadeLevel)?.hint}
           </span>
         </div>
       )}
 
-      {/* Background Context Note (shown in copy mode or after completion) */}
-      {(mode === 'copy' || finished) && showNotes && (
-        <p className="rounded-xl border border-border bg-surface-raised/60 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
-          <span className="font-semibold text-foreground">題解與背景：</span>
+      {/* Background Context Note (hidden when mobile soft keyboard is open to preserve space) */}
+      {(mode === 'copy' || finished) && showNotes && !isKeyboardTight && (
+        <p className="rounded-xl border border-border bg-surface-raised/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground sm:px-3.5 sm:py-2.5">
+          <span className="font-semibold text-foreground">題解：</span>
           {poem.background}
         </p>
       )}
 
-      {/* Full Poem Stanza Sheet */}
+      {/* Full Poem Stanza Sheet with Clause-Grouped Wrapping */}
       <div className="space-y-2.5">
         {poem.lines.map((line, lIdx) => {
           const isDone = completedLines.includes(lIdx)
           const isActive = !finished && lIdx === activeLineIdx
+          const isReciting = recitingLineIdx === lIdx
           const effectiveFade = isDone || finished ? 'none' : mode === 'fade' ? fadeLevel : 'none'
           const cells = buildVerseCells(line, effectiveFade)
+          const clauseGroups = groupCellsByClause(cells)
 
-          // In fade mode, allow peeking up to `peekCount` hidden Hanzi beyond `matchedHanzi`
           let hiddenSeenAfterMatched = 0
 
           return (
             <div
               key={`${poem.id}-line-${lIdx}`}
+              ref={(el) => {
+                lineRefs.current[lIdx] = el
+              }}
               onClick={() => {
                 if (!finished && lIdx !== activeLineIdx) {
                   setActiveLineIdx(lIdx)
@@ -482,110 +824,134 @@ function PoemStage({
                 }
               }}
               className={cn(
-                'rounded-xl border px-4 py-3 transition-colors',
-                isActive
-                  ? 'border-brand/55 bg-surface shadow-xs'
-                  : isDone
-                    ? 'border-teal/25 bg-teal-soft/50'
-                    : 'border-border/70 bg-surface/55 cursor-pointer hover:border-border-strong',
+                'rounded-xl border px-3 py-2.5 transition-colors sm:px-4 sm:py-3',
+                isReciting
+                  ? 'border-teal bg-teal-soft/60 ring-1 ring-teal/35'
+                  : isActive
+                    ? 'border-brand/55 bg-surface shadow-xs'
+                    : isDone
+                      ? 'border-teal/25 bg-teal-soft/45'
+                      : 'border-border/70 bg-surface/55 cursor-pointer hover:border-border-strong',
               )}
             >
               <div className="flex items-start justify-between gap-2">
+                {/* Clause-grouped verse rendering so 5/7-char clauses stay intact on mobile */}
                 <div
                   lang="zh-TW"
-                  className="flex flex-wrap items-end gap-x-0.5 gap-y-2 font-display text-xl leading-relaxed tracking-wider sm:text-2xl"
+                  className="flex flex-wrap items-end gap-x-2.5 gap-y-2 font-display text-lg leading-relaxed tracking-wide sm:gap-x-3 sm:text-2xl sm:tracking-wider"
                 >
-                  {cells.map((cell, cIdx) => {
-                    if (!cell.isHanzi) {
-                      return (
-                        <span
-                          key={cIdx}
-                          className="mx-0.5 text-muted-foreground/80 select-none"
-                        >
-                          {cell.char}
-                        </span>
-                      )
-                    }
+                  {clauseGroups.map((group, gIdx) => (
+                    <span key={gIdx} className="inline-flex flex-wrap items-end gap-x-0.5">
+                      {group.map((cell, cIdx) => {
+                        if (!cell.isHanzi) {
+                          return (
+                            <span
+                              key={cIdx}
+                              className="mx-0.5 text-muted-foreground/80 select-none"
+                            >
+                              {cell.char}
+                            </span>
+                          )
+                        }
 
-                    const isMatched = isActive && cell.hanziIndex < matchedHanzi
-                    const isCursor = isActive && cell.hanziIndex === matchedHanzi
+                        const isMatched = isActive && cell.hanziIndex < matchedHanzi
+                        const isCursor = isActive && cell.hanziIndex === matchedHanzi
 
-                    let isVisible = isDone || finished || cell.visibleByDefault || isMatched
-                    let isPeeked = false
-                    if (!isVisible && isActive && cell.hanziIndex >= matchedHanzi) {
-                      if (hiddenSeenAfterMatched < peekCount) {
-                        isVisible = true
-                        isPeeked = true
-                      }
-                      hiddenSeenAfterMatched++
-                    }
+                        let isVisible = isDone || finished || cell.visibleByDefault || isMatched
+                        let isPeeked = false
+                        if (!isVisible && isActive && cell.hanziIndex >= matchedHanzi) {
+                          if (hiddenSeenAfterMatched < peekCount) {
+                            isVisible = true
+                            isPeeked = true
+                          }
+                          hiddenSeenAfterMatched++
+                        }
 
-                    const showRuby = showPinyin && (mode === 'copy' || isDone || finished || isMatched || isPeeked)
+                        const showRuby =
+                          showPinyin && (mode === 'copy' || isDone || finished || isMatched || isPeeked)
 
-                    return (
-                      <span
-                        key={cIdx}
-                        className="inline-flex flex-col items-center px-0.5"
-                      >
-                        {showRuby && (pronunciation === 'mandarin' || pronunciation === 'both') && (
-                          <span className="mb-0.5 font-mono text-[10px] leading-none text-muted-foreground">
-                            {cell.pinyin ?? ''}
-                          </span>
-                        )}
-                        {showRuby && (pronunciation === 'cantonese' || pronunciation === 'both') && (
+                        return (
                           <span
-                            className={cn(
-                              'mb-0.5 font-mono text-[10px] leading-none',
-                              cell.isEnteringTone
-                                ? 'font-semibold text-teal'
-                                : 'text-brand/85',
-                            )}
-                            title={cell.isEnteringTone ? '中古入聲字 (-p / -t / -k)' : undefined}
+                            key={cIdx}
+                            className="inline-flex flex-col items-center px-[1px] sm:px-0.5"
                           >
-                            {cell.jyutping ?? ''}
+                            {showRuby && (pronunciation === 'mandarin' || pronunciation === 'both') && (
+                              <span className="mb-0.5 font-mono text-[9px] leading-none text-muted-foreground sm:text-[10px]">
+                                {cell.pinyin ?? ''}
+                              </span>
+                            )}
+                            {showRuby && (pronunciation === 'cantonese' || pronunciation === 'both') && (
+                              <span
+                                className={cn(
+                                  'mb-0.5 font-mono text-[9px] leading-none sm:text-[10px]',
+                                  cell.isEnteringTone
+                                    ? 'font-semibold text-teal'
+                                    : 'text-brand/85',
+                                )}
+                                title={cell.isEnteringTone ? '中古入聲字 (-p / -t / -k)' : undefined}
+                              >
+                                {cell.jyutping ?? ''}
+                              </span>
+                            )}
+                            <span
+                              className={cn(
+                                'inline-flex h-7 min-w-[1.2em] items-center justify-center rounded px-0.5 transition-colors sm:h-8 sm:min-w-[1.25em]',
+                                isMatched
+                                  ? 'text-teal font-bold'
+                                  : isDone || finished
+                                    ? 'text-foreground'
+                                    : isCursor && hasMismatch
+                                      ? 'border-b-2 border-danger bg-danger-soft text-danger'
+                                      : isCursor
+                                        ? 'border-b-2 border-brand bg-brand-soft/60 text-foreground'
+                                        : isPeeked
+                                          ? 'bg-amber-soft text-amber font-semibold'
+                                          : !isVisible
+                                            ? 'border border-dashed border-border-strong bg-surface-raised text-transparent select-none'
+                                            : cell.isPoeticEye && mode === 'copy'
+                                              ? 'proofread-underline text-foreground'
+                                              : 'text-foreground/90',
+                              )}
+                              aria-label={isVisible ? cell.char : '待填詩字'}
+                            >
+                              {isVisible ? cell.char : '　'}
+                            </span>
                           </span>
-                        )}
-                        <span
-                          className={cn(
-                            'inline-flex h-8 min-w-[1.25em] items-center justify-center rounded px-0.5 transition-colors',
-                            isMatched
-                              ? 'text-teal font-bold'
-                              : isDone || finished
-                                ? 'text-foreground'
-                                : isCursor && hasMismatch
-                                  ? 'border-b-2 border-danger bg-danger-soft text-danger'
-                                  : isCursor
-                                    ? 'border-b-2 border-brand bg-brand-soft/60 text-foreground'
-                                    : isPeeked
-                                      ? 'bg-amber-soft text-amber font-semibold'
-                                      : !isVisible
-                                        ? 'border border-dashed border-border-strong bg-surface-raised text-transparent select-none'
-                                        : cell.isPoeticEye && mode === 'copy'
-                                          ? 'proofread-underline text-foreground'
-                                          : 'text-foreground/90',
-                          )}
-                          aria-label={isVisible ? cell.char : '待填詩字'}
-                        >
-                          {isVisible ? cell.char : '　'}
-                        </span>
-                      </span>
-                    )
-                  })}
+                        )
+                      })}
+                    </span>
+                  ))}
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1 pt-1">
+                {/* Per-line Cantonese & Mandarin quick recite buttons */}
+                <div className="flex shrink-0 items-center gap-0.5 pt-0.5">
                   {speechAvailable && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        handleReciteLine(line.text)
-                      }}
-                      aria-label={`朗讀第 ${lIdx + 1} 聯`}
-                      className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground cursor-pointer"
-                    >
-                      <Volume2 className="h-3.5 w-3.5" />
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleReciteSingleLine(line.text, 'zh-HK')
+                        }}
+                        aria-label={`粵語朗讀第 ${lIdx + 1} 聯`}
+                        title="粵語朗讀本聯"
+                        className="inline-flex h-7 items-center justify-center rounded-md px-1.5 text-[11px] font-bold text-brand/85 transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer touch-manipulation"
+                      >
+                        粵
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleReciteSingleLine(line.text, 'zh-TW')
+                        }}
+                        aria-label={`國語朗讀第 ${lIdx + 1} 聯`}
+                        title="國語朗讀本聯"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground cursor-pointer touch-manipulation"
+                      >
+                        <Volume2 className="h-3.5 w-3.5" />
+                      </button>
+                    </>
                   )}
                   {isDone && <Check className="h-4 w-4 text-teal" aria-label="已完成" />}
                 </div>
@@ -609,27 +975,27 @@ function PoemStage({
         })}
       </div>
 
-      {/* Active Typing Area OR Completion Summary */}
+      {/* Active Typing Area (Compact 1-row sticky bar on Mobile above OS keyboard) OR Completion Summary */}
       {!finished ? (
-        <div className="space-y-3 border-t border-border pt-4">
+        <div className="sticky bottom-0 z-10 -mx-3.5 rounded-b-2xl border-t border-border bg-surface/95 px-3.5 py-2.5 backdrop-blur-md space-y-2 sm:static sm:mx-0 sm:rounded-none sm:bg-transparent sm:px-0 sm:py-0 sm:pt-4 sm:backdrop-blur-none sm:space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span>
-              第 <strong className="font-mono text-foreground">{activeLineIdx + 1}</strong> / {poem.lines.length} 聯
+            <span className="min-w-0 truncate">
+              第 <strong className="font-mono text-foreground">{activeLineIdx + 1}</strong>/{poem.lines.length} 聯
               {scheme !== 'hanzi' && activeTyping.breakdown ? (
                 <span className="ml-2 font-mono text-[11px] text-teal">
                   {activeTyping.breakdown}
                 </span>
               ) : null}
             </span>
-            <span className="font-mono">
-              已對齊 {matchedHanzi} / {activeLine.text.replace(/[^\u4e00-\u9fff]/g, '').length} 字
+            <span className="shrink-0 font-mono">
+              {matchedHanzi} / {activeLine.text.replace(/[^\u4e00-\u9fff]/g, '').length} 字
             </span>
           </div>
 
           <div
             key={shakeKey}
             className={cn(
-              'flex flex-col gap-2 sm:flex-row sm:items-center',
+              'flex items-center gap-1.5 sm:gap-2',
               shakeKey > 0 && hasMismatch && 'animate-shake',
             )}
           >
@@ -654,7 +1020,7 @@ function PoemStage({
               spellCheck={false}
               placeholder={inputPlaceholderFor(scheme)}
               className={cn(
-                'practice-input h-12 flex-1 font-display text-lg tracking-wider',
+                'practice-input h-11 sm:h-12 min-w-0 flex-1 font-display text-base sm:text-lg tracking-wider',
                 hasMismatch && 'border-danger focus-visible:ring-danger',
               )}
             />
@@ -667,10 +1033,10 @@ function PoemStage({
                   size="sm"
                   onClick={handlePeekNextChar}
                   title="偷看下一個字 (Tab)"
-                  className="h-10 text-xs"
+                  className="h-11 px-2.5 text-xs touch-manipulation sm:h-10 sm:px-3"
                 >
                   <Lightbulb className="h-3.5 w-3.5" />
-                  <span>提示一字</span>
+                  <span className="hidden sm:inline">提示一字</span>
                 </Button>
               )}
               <Button
@@ -678,15 +1044,16 @@ function PoemStage({
                 variant="outline"
                 size="sm"
                 onClick={() => commitLineComplete(true)}
-                className="h-10 text-xs"
+                className="h-11 px-2.5 text-xs touch-manipulation sm:h-10 sm:px-3"
               >
-                跳過本聯
+                <span className="hidden sm:inline">跳過本聯</span>
+                <span className="sm:hidden">跳過</span>
               </Button>
             </div>
           </div>
 
           {/* Interactive Shuangpin / Cantonese Double Jyutping keyboard */}
-          {showDualKeyboard && keyboardProfile.kind !== 'none' && (
+          {showDualKeyboard && keyboardProfile.kind !== 'none' && !isKeyboardTight && (
             <div className="pt-1">
               <InteractiveKeyboard
                 profile={keyboardProfile}
@@ -694,8 +1061,8 @@ function PoemStage({
               />
             </div>
           )}
-          {(pronunciation === 'cantonese' || pronunciation === 'both') && showPinyin && (
-            <p className="text-[11px] text-muted-foreground">
+          {(pronunciation === 'cantonese' || pronunciation === 'both') && showPinyin && !isKeyboardTight && (
+            <p className="hidden text-[11px] text-muted-foreground sm:block">
               粵拼說明：<span className="font-semibold text-teal">青黛色音節</span>為保留中古漢語塞音韻尾的入聲字（-p / -t / -k），粵讀更貼近唐宋原韻。
             </p>
           )}
@@ -741,16 +1108,16 @@ function PoemStage({
 
           <div className="flex flex-wrap gap-2">
             {mode === 'copy' && (
-              <Button type="button" onClick={onSwitchToFade} className="lichen-solid-cta">
+              <Button type="button" onClick={onSwitchToFade} className="lichen-solid-cta h-10 touch-manipulation">
                 <EyeOff className="h-4 w-4" />
                 進階：階梯消隱背誦
               </Button>
             )}
-            <Button type="button" variant="outline" onClick={handleRestartPoem}>
+            <Button type="button" variant="outline" onClick={handleRestartPoem} className="h-10 touch-manipulation">
               <RotateCcw className="h-3.5 w-3.5" />
               重練本首
             </Button>
-            <Button type="button" variant="outline" onClick={onNextPoem}>
+            <Button type="button" variant="outline" onClick={onNextPoem} className="h-10 touch-manipulation">
               下一首名篇
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -767,10 +1134,10 @@ function PoemStage({
 
 interface CoupletArenaProps {
   options: Record<string, string>
-  speechLang: string
+  reciteRate: number
 }
 
-function CoupletArena({ options, speechLang }: CoupletArenaProps) {
+function CoupletArena({ options, reciteRate }: CoupletArenaProps) {
   const { preferences, reviewWordSrs } = useAppStore()
   const scheme = options.inputScheme ?? 'hanzi'
   const [unitFilter, setUnitFilter] = useState<string>('all')
@@ -785,14 +1152,14 @@ function CoupletArena({ options, speechLang }: CoupletArenaProps) {
   }, [direction, unitFilter, deckSeed])
 
   return (
-    <div className="space-y-4">
-      <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5">
+    <div className="space-y-3.5 sm:space-y-4">
+      <Card className="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto">
           {(
             [
-              { id: 'next', label: '上句 → 續下句' },
-              { id: 'prev', label: '下句 → 補上句' },
-              { id: 'mixed', label: '雙向隨機' },
+              { id: 'next', label: '上句 → 續下句', short: '上接下' },
+              { id: 'prev', label: '下句 → 補上句', short: '下補上' },
+              { id: 'mixed', label: '雙向隨機', short: '雙向' },
             ] as const
           ).map((d) => (
             <button
@@ -800,25 +1167,26 @@ function CoupletArena({ options, speechLang }: CoupletArenaProps) {
               type="button"
               onClick={() => setDirection(d.id)}
               className={cn(
-                'rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
+                'rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer touch-manipulation sm:px-3',
                 direction === d.id
                   ? 'border-transparent bg-primary text-primary-foreground'
                   : 'border-border bg-surface-raised text-muted-foreground hover:text-foreground',
               )}
             >
-              {d.label}
+              <span className="hidden sm:inline">{d.label}</span>
+              <span className="sm:hidden">{d.short}</span>
             </button>
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
           <select
             aria-label="篩選詩詞單元"
             value={unitFilter}
             onChange={(e) => setUnitFilter(e.target.value)}
-            className="h-8 rounded-lg border border-border bg-surface px-2.5 text-xs text-foreground"
+            className="h-9 flex-1 rounded-lg border border-border bg-surface px-2.5 text-xs text-foreground sm:h-8 sm:flex-none"
           >
-            <option value="all">全部 60 首名篇</option>
+            <option value="all">全部 {POETRY_ANTHOLOGY.length} 首名篇</option>
             {POETRY_UNITS_RAW.map((u) => (
               <option key={u.id} value={u.id}>
                 {u.title}
@@ -830,7 +1198,7 @@ function CoupletArena({ options, speechLang }: CoupletArenaProps) {
             variant="outline"
             size="sm"
             onClick={() => setDeckSeed((s) => s + 1)}
-            className="h-8 text-xs"
+            className="h-9 sm:h-8 text-xs shrink-0 touch-manipulation"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             換一批
@@ -842,9 +1210,8 @@ function CoupletArena({ options, speechLang }: CoupletArenaProps) {
         key={`${direction}:${unitFilter}:${deckSeed}:${scheme}`}
         deck={deck}
         options={options}
-        speechLang={speechLang}
         soundEffects={preferences.soundEffects}
-        speechRate={preferences.speechRate}
+        reciteRate={reciteRate}
         onGrade={(lexemeId, quality) => reviewWordSrs('poetry', lexemeId, quality)}
         onRestart={() => setDeckSeed((s) => s + 1)}
       />
@@ -855,9 +1222,8 @@ function CoupletArena({ options, speechLang }: CoupletArenaProps) {
 interface CoupletSessionProps {
   deck: ReturnType<typeof buildCoupletPrompts>
   options: Record<string, string>
-  speechLang: string
   soundEffects: boolean
-  speechRate: number
+  reciteRate: number
   onGrade: (lexemeId: string, quality: 'again' | 'good') => void
   onRestart: () => void
 }
@@ -865,9 +1231,8 @@ interface CoupletSessionProps {
 function CoupletSession({
   deck,
   options,
-  speechLang,
   soundEffects,
-  speechRate,
+  reciteRate,
   onGrade,
   onRestart,
 }: CoupletSessionProps) {
@@ -951,9 +1316,9 @@ function CoupletSession({
   const pronunciation = getPronunciation(options)
 
   return (
-    <div className="lichen-paper-card rounded-2xl p-6 space-y-5">
+    <div className="lichen-paper-card rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge variant="brand">
             {current.direction === 'next' ? '上句 → 續寫下句' : '下句 → 補寫上句'}
           </Badge>
@@ -963,7 +1328,7 @@ function CoupletSession({
         </div>
         <div className="flex items-center gap-3 font-mono">
           <span>
-            第 {index + 1} / {deck.length} 題
+            {index + 1} / {deck.length}
           </span>
           {streak > 0 && <span className="font-bold text-brand">連對 {streak}</span>}
         </div>
@@ -972,13 +1337,13 @@ function CoupletSession({
       <Progress value={Math.round((index / deck.length) * 100)} className="h-1.5" />
 
       {/* Couplet Display */}
-      <div className="rounded-xl border border-border bg-surface p-5 text-center space-y-3">
+      <div className="rounded-xl border border-border bg-surface p-4 sm:p-5 text-center space-y-3">
         {current.direction === 'next' ? (
           <>
-            <div lang="zh-TW" className="font-display text-2xl font-bold tracking-wider sm:text-3xl">
+            <div lang="zh-TW" className="font-display text-xl font-bold tracking-wider sm:text-3xl">
               {current.promptText}，
             </div>
-            <div className="font-display text-xl tracking-widest text-muted-foreground sm:text-2xl">
+            <div className="font-display text-lg tracking-widest text-muted-foreground sm:text-2xl">
               {revealed ? (
                 <span className="text-brand font-bold">{current.answerText}</span>
               ) : (
@@ -988,14 +1353,14 @@ function CoupletSession({
           </>
         ) : (
           <>
-            <div className="font-display text-xl tracking-widest text-muted-foreground sm:text-2xl">
+            <div className="font-display text-lg tracking-widest text-muted-foreground sm:text-2xl">
               {revealed ? (
                 <span className="text-brand font-bold">{current.answerText}</span>
               ) : (
                 <span>{'□ '.repeat(current.answerText.replace(/[^\u4e00-\u9fff]/g, '').length).trim()}</span>
               )}
             </div>
-            <div lang="zh-TW" className="font-display text-2xl font-bold tracking-wider sm:text-3xl">
+            <div lang="zh-TW" className="font-display text-xl font-bold tracking-wider sm:text-3xl">
               ，{current.promptText}。
             </div>
           </>
@@ -1014,7 +1379,7 @@ function CoupletSession({
         )}
       </div>
 
-      <div key={shakeKey} className={cn('flex flex-col gap-2 sm:flex-row', shakeKey > 0 && hadMistake && 'animate-shake')}>
+      <div key={shakeKey} className={cn('space-y-2.5 sm:space-y-0 sm:flex sm:gap-2', shakeKey > 0 && hadMistake && 'animate-shake')}>
         <Input
           key={current.id}
           value={inputValue}
@@ -1031,47 +1396,60 @@ function CoupletSession({
           autoCorrect="off"
           spellCheck={false}
           placeholder={inputPlaceholderFor(scheme)}
-          className="practice-input h-12 flex-1 font-display text-lg tracking-wider"
+          className="practice-input h-11 sm:h-12 flex-1 font-display text-base sm:text-lg tracking-wider"
         />
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex flex-wrap shrink-0 items-center justify-end gap-1.5">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => setShowGloss((v) => !v)}
-            className="h-10 text-xs"
+            className="h-10 text-xs touch-manipulation"
           >
             <Lightbulb className="h-3.5 w-3.5" />
-            <span>譯意提示</span>
+            <span>譯意</span>
           </Button>
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => setRevealed(true)}
-            className="h-10 text-xs"
+            className="h-10 text-xs touch-manipulation"
           >
             <Eye className="h-3.5 w-3.5" />
-            <span>看答案</span>
+            <span>答案</span>
           </Button>
           {isSpeechSupported() && (
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={() => speakText(current.fullLineText, speechLang, speechRate)}
-              aria-label="朗讀整聯"
-              className="h-10 w-10"
-            >
-              <Volume2 className="h-4 w-4" />
-            </Button>
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => speakText(current.fullLineText, 'zh-HK', reciteRate)}
+                aria-label="粵語朗讀整聯"
+                className="h-10 border-brand/40 text-xs text-brand hover:bg-brand-soft touch-manipulation"
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+                <span>粵</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => speakText(current.fullLineText, 'zh-TW', reciteRate)}
+                aria-label="國語朗讀整聯"
+                className="h-10 w-10 touch-manipulation"
+              >
+                <Volume2 className="h-4 w-4" />
+              </Button>
+            </>
           )}
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={() => advance(false)}
-            className="h-10 text-xs"
+            className="h-10 text-xs touch-manipulation"
           >
             跳過
           </Button>
@@ -1085,7 +1463,7 @@ function CoupletSession({
 /* Sub-panel C: Imagery Feihualing (意象飛花令)                               */
 /* ========================================================================== */
 
-function FeihualingArena({ options, speechLang }: { options: Record<string, string>; speechLang: string }) {
+function FeihualingArena({ options, reciteRate }: { options: Record<string, string>; reciteRate: number }) {
   const { preferences, reviewWordSrs } = useAppStore()
   const keywordStats = useMemo(() => getFeihualingKeywordStats(POETRY_ANTHOLOGY), [])
   const [keyword, setKeyword] = useState<string>('月')
@@ -1108,22 +1486,23 @@ function FeihualingArena({ options, speechLang }: { options: Record<string, stri
   }
 
   return (
-    <div className="space-y-4">
-      <Card className="p-4 space-y-3">
+    <div className="space-y-3.5 sm:space-y-4">
+      <Card className="p-3.5 sm:p-4 space-y-2.5 sm:space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="font-display text-base font-bold">選擇飛花令字</h3>
-            <p className="text-xs text-muted-foreground">
-              以單一意象貫穿歷代名篇，強化橫向聯想記憶
+            <h3 className="font-display text-sm sm:text-base font-bold">選擇飛花令字</h3>
+            <p className="hidden text-xs text-muted-foreground sm:block">
+              以單一意象貫穿 120 首歷代名篇，強化橫向聯想記憶
             </p>
           </div>
-          <Button type="button" variant="outline" size="sm" onClick={pickRandomKeyword} className="h-8 text-xs">
+          <Button type="button" variant="outline" size="sm" onClick={pickRandomKeyword} className="h-8 text-xs touch-manipulation">
             <Dices className="h-3.5 w-3.5" />
             隨機抽令
           </Button>
         </div>
 
-        <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+        {/* Horizontally scrollable on mobile; crisp 7-col grid on sm+ */}
+        <div className="thin-scroll flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:grid sm:grid-cols-7 sm:overflow-visible sm:pb-0">
           {keywordStats.map((k) => {
             const active = keyword === k.keyword
             return (
@@ -1135,13 +1514,13 @@ function FeihualingArena({ options, speechLang }: { options: Record<string, stri
                   setRoundSeed((s) => s + 1)
                 }}
                 className={cn(
-                  'flex flex-col items-center rounded-xl border px-2 py-2 transition-colors cursor-pointer',
+                  'flex min-w-[54px] shrink-0 flex-col items-center rounded-xl border px-2 py-2 transition-colors cursor-pointer touch-manipulation sm:min-w-0',
                   active
                     ? 'border-brand bg-brand text-white shadow-xs'
                     : 'border-border bg-surface hover:border-border-strong hover:bg-surface-raised',
                 )}
               >
-                <span className="font-display text-lg font-bold leading-none">{k.keyword}</span>
+                <span className="font-display text-base sm:text-lg font-bold leading-none">{k.keyword}</span>
                 <span
                   className={cn(
                     'mt-1 font-mono text-[10px]',
@@ -1161,9 +1540,8 @@ function FeihualingArena({ options, speechLang }: { options: Record<string, stri
         keyword={keyword}
         deck={deck}
         options={options}
-        speechLang={speechLang}
         soundEffects={preferences.soundEffects}
-        speechRate={preferences.speechRate}
+        reciteRate={reciteRate}
         onGrade={(lexemeId, quality) => reviewWordSrs('poetry', lexemeId, quality)}
         onReplay={() => setRoundSeed((s) => s + 1)}
         onRandomKeyword={pickRandomKeyword}
@@ -1176,9 +1554,8 @@ interface FeihualingSessionProps {
   keyword: string
   deck: ReturnType<typeof buildFeihualingDeck>
   options: Record<string, string>
-  speechLang: string
   soundEffects: boolean
-  speechRate: number
+  reciteRate: number
   onGrade: (lexemeId: string, quality: 'again' | 'good') => void
   onReplay: () => void
   onRandomKeyword: () => void
@@ -1188,9 +1565,8 @@ function FeihualingSession({
   keyword,
   deck,
   options,
-  speechLang,
   soundEffects,
-  speechRate,
+  reciteRate,
   onGrade,
   onReplay,
   onRandomKeyword,
@@ -1216,7 +1592,7 @@ function FeihualingSession({
         <p className="text-sm text-muted-foreground">
           本輪接出 <strong className="font-mono text-foreground">{score}</strong> / {deck.length} 句名句
         </p>
-        <div className="flex justify-center gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
           <Button type="button" onClick={onRandomKeyword} className="lichen-solid-cta">
             <Dices className="h-4 w-4" />
             換下一個令字
@@ -1265,9 +1641,9 @@ function FeihualingSession({
   const pronunciation = getPronunciation(options)
 
   return (
-    <div className="lichen-paper-card rounded-2xl p-6 space-y-5">
+    <div className="lichen-paper-card rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <span className="inline-grid h-8 w-8 place-items-center rounded-lg border-2 border-brand bg-brand-soft font-display text-base font-bold text-brand">
             {keyword}
           </span>
@@ -1276,20 +1652,20 @@ function FeihualingSession({
           </span>
         </div>
         <span className="font-mono">
-          第 {index + 1} / {deck.length} 令 · 已接 {score} 句
+          第 {index + 1}/{deck.length} 令 · 已接 {score}
         </span>
       </div>
 
       <Progress value={Math.round((index / deck.length) * 100)} className="h-1.5" />
 
-      <div className="rounded-xl border border-border bg-surface p-5 text-center space-y-3">
+      <div className="rounded-xl border border-border bg-surface p-4 sm:p-5 text-center space-y-3">
         {current.companionClause && current.companionPosition === 'before' && (
-          <p className="font-display text-base text-muted-foreground">
+          <p className="font-display text-sm sm:text-base text-muted-foreground">
             上句提示：{current.companionClause}，
           </p>
         )}
 
-        <div lang="zh-TW" className="font-display text-2xl font-bold tracking-[0.2em] sm:text-3xl">
+        <div lang="zh-TW" className="font-display text-2xl font-bold tracking-[0.18em] sm:text-3xl sm:tracking-[0.2em]">
           {revealed ? (
             <span className="text-foreground">{current.clauseText}</span>
           ) : (
@@ -1308,7 +1684,7 @@ function FeihualingSession({
         </div>
 
         {current.companionClause && current.companionPosition === 'after' && (
-          <p className="font-display text-base text-muted-foreground">
+          <p className="font-display text-sm sm:text-base text-muted-foreground">
             下句提示：，{current.companionClause}。
           </p>
         )}
@@ -1316,7 +1692,7 @@ function FeihualingSession({
         <p className="mx-auto max-w-xl text-xs text-muted-foreground">{current.translation}</p>
       </div>
 
-      <div key={shakeKey} className={cn('flex flex-col gap-2 sm:flex-row', shakeKey > 0 && hadMistake && 'animate-shake')}>
+      <div key={shakeKey} className={cn('space-y-2.5 sm:space-y-0 sm:flex sm:gap-2', shakeKey > 0 && hadMistake && 'animate-shake')}>
         <Input
           key={current.id}
           value={inputValue}
@@ -1333,37 +1709,50 @@ function FeihualingSession({
           autoCorrect="off"
           spellCheck={false}
           placeholder={`打出含「${keyword}」字的完整詩句…`}
-          className="practice-input h-12 flex-1 font-display text-lg tracking-wider"
+          className="practice-input h-11 sm:h-12 flex-1 font-display text-base sm:text-lg tracking-wider"
         />
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex flex-wrap shrink-0 items-center justify-end gap-1.5">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => setRevealed(true)}
-            className="h-10 text-xs"
+            className="h-10 text-xs touch-manipulation"
           >
             <Eye className="h-3.5 w-3.5" />
             看句
           </Button>
           {isSpeechSupported() && (
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={() => speakText(current.clauseText, speechLang, speechRate)}
-              aria-label="朗讀本句"
-              className="h-10 w-10"
-            >
-              <Volume2 className="h-4 w-4" />
-            </Button>
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => speakText(current.clauseText, 'zh-HK', reciteRate)}
+                aria-label="粵語朗讀本句"
+                className="h-10 border-brand/40 text-xs text-brand hover:bg-brand-soft touch-manipulation"
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+                <span>粵</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => speakText(current.clauseText, 'zh-TW', reciteRate)}
+                aria-label="國語朗讀本句"
+                className="h-10 w-10 touch-manipulation"
+              >
+                <Volume2 className="h-4 w-4" />
+              </Button>
+            </>
           )}
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={() => advance(false)}
-            className="h-10 text-xs"
+            className="h-10 text-xs touch-manipulation"
           >
             跳過
           </Button>
@@ -1396,9 +1785,11 @@ function FeihualingSession({
 function TileAssemblyArena({
   selectedPoem,
   speechLang,
+  reciteRate,
 }: {
   selectedPoem: EnrichedPoem
   speechLang: string
+  reciteRate: number
 }) {
   const { preferences, reviewWordSrs } = useAppStore()
   const [poem, setPoem] = useState<EnrichedPoem>(selectedPoem)
@@ -1432,9 +1823,9 @@ function TileAssemblyArena({
   }
 
   return (
-    <div className="space-y-4">
-      <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="space-y-3.5 sm:space-y-4">
+      <Card className="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <select
             aria-label="選擇要拼句的詩詞"
             value={poem.id}
@@ -1446,7 +1837,7 @@ function TileAssemblyArena({
                 setSeed((s) => s + 1)
               }
             }}
-            className="h-8 rounded-lg border border-border bg-surface px-2.5 text-xs text-foreground"
+            className="h-9 flex-1 rounded-lg border border-border bg-surface px-2.5 text-xs text-foreground sm:h-8 sm:flex-none"
           >
             {POETRY_ANTHOLOGY.map((p) => (
               <option key={p.id} value={p.id}>
@@ -1462,21 +1853,21 @@ function TileAssemblyArena({
               setSeed((s) => s + 1)
             }}
             className={cn(
-              'rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer',
+              'h-9 sm:h-8 rounded-lg border px-2.5 text-xs font-semibold transition-colors cursor-pointer touch-manipulation',
               hardMode
                 ? 'border-brand bg-brand-soft text-brand'
                 : 'border-border bg-surface-raised text-muted-foreground hover:text-foreground',
             )}
             aria-pressed={hardMode}
           >
-            {hardMode ? '干擾字挑戰 (+3 字)' : '標準拼句'}
+            {hardMode ? '干擾字 (+3)' : '標準拼句'}
           </button>
-        </div>
 
-        <Button type="button" variant="outline" size="sm" onClick={pickRandomLine} className="h-8 text-xs">
-          <Dices className="h-3.5 w-3.5" />
-          隨機名句
-        </Button>
+          <Button type="button" variant="outline" size="sm" onClick={pickRandomLine} className="h-9 sm:h-8 text-xs touch-manipulation">
+            <Dices className="h-3.5 w-3.5" />
+            隨機
+          </Button>
+        </div>
       </Card>
 
       <TilePuzzleSession
@@ -1484,7 +1875,7 @@ function TileAssemblyArena({
         puzzle={puzzle}
         speechLang={speechLang}
         soundEffects={preferences.soundEffects}
-        speechRate={preferences.speechRate}
+        reciteRate={reciteRate}
         onComplete={(lexemeId, clean) => reviewWordSrs('poetry', lexemeId, clean ? 'good' : 'hard')}
         onNext={goNextLine}
       />
@@ -1496,14 +1887,14 @@ function TilePuzzleSession({
   puzzle,
   speechLang,
   soundEffects,
-  speechRate,
+  reciteRate,
   onComplete,
   onNext,
 }: {
   puzzle: ReturnType<typeof buildTilePuzzle>
   speechLang: string
   soundEffects: boolean
-  speechRate: number
+  reciteRate: number
   onComplete: (lexemeId: string, clean: boolean) => void
   onNext: () => void
 }) {
@@ -1552,44 +1943,56 @@ function TilePuzzleSession({
   }
 
   return (
-    <div className="lichen-paper-card rounded-2xl p-6 space-y-5">
+    <div className="lichen-paper-card rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>
-          {puzzle.poem.dynasty}・{puzzle.poem.author}《{puzzle.poem.title}》 · 第 {puzzle.lineIndex + 1} / {puzzle.poem.lines.length} 聯
+          {puzzle.poem.dynasty}・{puzzle.poem.author}《{puzzle.poem.title}》 · {puzzle.lineIndex + 1}/{puzzle.poem.lines.length} 聯
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {isSpeechSupported() && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => speakText(puzzle.line.text, speechLang, speechRate)}
-              className="h-7 text-xs"
-            >
-              <Volume2 className="h-3.5 w-3.5" />
-              聽讀音
-            </Button>
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => speakText(puzzle.line.text, 'zh-HK', reciteRate)}
+                className="h-8 border-brand/40 text-xs text-brand hover:bg-brand-soft touch-manipulation"
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+                粵讀
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => speakText(puzzle.line.text, 'zh-TW', reciteRate)}
+                className="h-8 text-xs touch-manipulation"
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+                國讀
+              </Button>
+            </>
           )}
           <span className="font-mono">
-            {placedTileIds.length} / {puzzle.targetHanzi.length} 字
+            {placedTileIds.length}/{puzzle.targetHanzi.length}
           </span>
         </div>
       </div>
 
       {/* Translation Cue */}
-      <p className="rounded-xl border border-border bg-surface-raised/60 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
+      <p className="rounded-xl border border-border bg-surface-raised/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground sm:px-3.5 sm:py-2.5">
         <span className="font-semibold text-foreground">白話線索：</span>
         {puzzle.line.translation}
       </p>
 
       {/* Target Slots */}
-      <div className="flex flex-wrap items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-5">
+      <div className="flex flex-wrap items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-4 sm:px-4 sm:py-5">
         {puzzle.slots.map((slot, sIdx) => {
           if (!slot.isHanzi) {
             return (
               <span
                 key={sIdx}
-                className="mx-1 font-display text-xl text-muted-foreground select-none"
+                className="mx-0.5 font-display text-lg text-muted-foreground select-none sm:mx-1 sm:text-xl"
               >
                 {slot.char}
               </span>
@@ -1602,7 +2005,7 @@ function TilePuzzleSession({
             <span
               key={sIdx}
               className={cn(
-                'grid h-11 w-11 place-items-center rounded-lg border font-display text-xl font-bold transition-colors',
+                'grid h-10 w-10 place-items-center rounded-lg border font-display text-lg font-bold transition-colors sm:h-11 sm:w-11 sm:text-xl',
                 placedTile
                   ? 'border-teal/40 bg-teal-soft text-teal'
                   : isCurrentSlot
@@ -1630,7 +2033,7 @@ function TilePuzzleSession({
                   disabled={used}
                   onClick={() => handlePickTile(tile.id)}
                   className={cn(
-                    'grid h-12 w-12 place-items-center rounded-xl border font-display text-xl font-bold shadow-xs transition-all cursor-pointer',
+                    'grid h-11 w-11 place-items-center rounded-xl border font-display text-lg font-bold shadow-xs transition-all cursor-pointer touch-manipulation sm:h-12 sm:w-12 sm:text-xl',
                     used
                       ? 'border-border/40 bg-surface-raised/40 text-muted-foreground/25 cursor-default shadow-none'
                       : flashing
@@ -1645,7 +2048,7 @@ function TilePuzzleSession({
           </div>
 
           <div className="flex justify-center gap-2 pt-1">
-            <Button type="button" variant="outline" size="sm" onClick={handleHintNext} className="text-xs">
+            <Button type="button" variant="outline" size="sm" onClick={handleHintNext} className="h-9 text-xs touch-manipulation">
               <Lightbulb className="h-3.5 w-3.5" />
               提示下一字
             </Button>
@@ -1655,7 +2058,7 @@ function TilePuzzleSession({
               size="sm"
               onClick={() => setPlacedTileIds([])}
               disabled={placedTileIds.length === 0}
-              className="text-xs"
+              className="h-9 text-xs touch-manipulation"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               重排
@@ -1675,7 +2078,7 @@ function TilePuzzleSession({
               <p className="text-xs text-muted-foreground">{puzzle.line.note}</p>
             )}
           </div>
-          <Button type="button" onClick={onNext} className="lichen-solid-cta">
+          <Button type="button" onClick={onNext} className="lichen-solid-cta h-10 touch-manipulation">
             下一聯
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -1717,6 +2120,11 @@ export function PoetryStudio({
   const [selectedPoemId, setSelectedPoemId] = useState<string>(POETRY_ANTHOLOGY[0]!.id)
   const [showPinyin, setShowPinyin] = useState(true)
   const [showNotes, setShowNotes] = useState(true)
+  const [reciteRateIdx, setReciteRateIdx] = useState<number>(1) // default 0.9x poetry cadence
+  const [mobileBookshelfOpen, setMobileBookshelfOpen] = useState(false)
+  const [mobileSettingsOpen, setMobileSettingsOpen] = useState(false)
+
+  const reciteRate = RECITE_RATES[reciteRateIdx] ?? 0.9
 
   const selectedPoem = useMemo(
     () => POETRY_ANTHOLOGY.find((p) => p.id === selectedPoemId) ?? POETRY_ANTHOLOGY[0]!,
@@ -1732,7 +2140,7 @@ export function PoetryStudio({
         p.title.toLowerCase().includes(q) ||
         p.author.toLowerCase().includes(q) ||
         p.dynasty.toLowerCase().includes(q) ||
-        p.lines.some((l) => l.text.includes(q))
+        p.lines.some((l) => l.text.includes(q) || l.jyutping.toLowerCase().includes(q))
       )
     })
   }, [selectedUnitId, searchQuery])
@@ -1745,18 +2153,22 @@ export function PoetryStudio({
     [progress.mastery],
   )
 
-  const handleNextPoem = () => {
+  const handleStepPoem = (delta: 1 | -1) => {
     const list = filteredPoems.length > 0 ? filteredPoems : POETRY_ANTHOLOGY
     const curIdx = list.findIndex((p) => p.id === selectedPoem.id)
-    const next = list[(curIdx + 1) % list.length] ?? POETRY_ANTHOLOGY[0]!
-    setSelectedPoemId(next.id)
+    const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + list.length) % list.length
+    setSelectedPoemId(list[nextIdx]!.id)
   }
 
+  const activeSchemeLabel =
+    SCHEME_OPTIONS.find((s) => s.value === scheme)?.label ?? '漢字直打'
+
   return (
-    <div className="space-y-5">
-      {/* Mode Strip + Input Scheme Switcher */}
-      <Card className="p-3.5 sm:p-4 space-y-3">
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
+    <div className="space-y-3.5 sm:space-y-5">
+      {/* Mode Strip + Pronunciation & Input Scheme Switcher */}
+      <Card className="p-2.5 sm:p-4 space-y-2.5 sm:space-y-3">
+        {/* Mobile: sleek 1-row 5-mode pill bar (~40px). Desktop/sm+: descriptive 5-column cards */}
+        <div className="grid grid-cols-5 gap-1 sm:gap-1.5">
           {STUDIO_MODES.map((m) => {
             const Icon = m.icon
             const active = mode === m.id
@@ -1766,27 +2178,67 @@ export function PoetryStudio({
                 type="button"
                 onClick={() => setMode(m.id)}
                 className={cn(
-                  'flex flex-col items-start gap-0.5 rounded-xl border px-3 py-2.5 text-left transition-colors cursor-pointer',
+                  'flex flex-col items-center justify-center gap-0.5 rounded-xl border px-1.5 py-2 text-center transition-colors cursor-pointer touch-manipulation sm:items-start sm:px-3 sm:py-2.5 sm:text-left',
                   active
                     ? 'border-brand bg-brand-soft text-foreground'
                     : 'border-border bg-surface hover:border-border-strong hover:bg-surface-raised/60',
                 )}
                 aria-pressed={active}
               >
-                <div className="flex items-center gap-1.5 text-xs font-bold">
-                  <Icon className={cn('h-3.5 w-3.5', active ? 'text-brand' : 'text-muted-foreground')} />
-                  <span className={cn(active && 'text-brand')}>{m.label}</span>
+                <div className="flex items-center gap-1 text-[11px] font-bold sm:gap-1.5 sm:text-xs">
+                  <Icon className={cn('h-3.5 w-3.5 shrink-0', active ? 'text-brand' : 'text-muted-foreground')} />
+                  <span className={cn('hidden sm:inline', active && 'text-brand')}>{m.label}</span>
+                  <span className={cn('sm:hidden', active && 'text-brand')}>{m.shortLabel}</span>
                 </div>
-                <span className="text-[11px] text-muted-foreground line-clamp-1">{m.desc}</span>
+                <span className="hidden text-[11px] text-muted-foreground line-clamp-1 sm:block">{m.desc}</span>
               </button>
             )
           })}
         </div>
 
-        {/* Pronunciation + Input Scheme + Quick Actions Bar */}
-        <div className="space-y-2.5 border-t border-border pt-3">
+        {/* Mobile Compact Quick Control Row: 1-tap 國/粵/雙 + expandable Input/Deck drawer */}
+        <div className="flex items-center justify-between gap-2 border-t border-border pt-2 sm:hidden">
+          <div className="inline-flex items-center gap-1" role="group" aria-label="快速切換國粵音">
+            {(
+              [
+                { value: 'mandarin', label: '國' },
+                { value: 'cantonese', label: '粵' },
+                { value: 'both', label: '雙註' },
+              ] as const
+            ).map((p) => (
+              <button
+                key={p.value}
+                type="button"
+                onClick={() => setLanguageOption('poetry', 'pronunciation', p.value)}
+                className={cn(
+                  'h-7 rounded-full border px-2.5 text-xs font-semibold transition-colors cursor-pointer touch-manipulation',
+                  pronunciation === p.value
+                    ? 'border-brand bg-brand text-white'
+                    : 'border-border bg-surface text-muted-foreground',
+                )}
+                aria-pressed={pronunciation === p.value}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileSettingsOpen((v) => !v)}
+            className="inline-flex h-7 items-center gap-1 rounded-full border border-border bg-surface-raised px-2.5 text-[11px] font-medium text-foreground cursor-pointer touch-manipulation"
+            aria-expanded={mobileSettingsOpen}
+          >
+            <SlidersHorizontal className="h-3 w-3 text-muted-foreground" />
+            <span className="max-w-[96px] truncate">{activeSchemeLabel}</span>
+            <ChevronDown className={cn('h-3 w-3 transition-transform', mobileSettingsOpen && 'rotate-180')} />
+          </button>
+        </div>
+
+        {/* Full Settings Row (always visible on sm+, toggleable on mobile) */}
+        <div className={cn('space-y-2.5 border-t border-border pt-2.5 sm:pt-3', !mobileSettingsOpen && 'hidden sm:block')}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="hidden flex-wrap items-center gap-1.5 sm:flex">
               <span className="text-xs font-semibold text-muted-foreground">注音與朗誦：</span>
               {(
                 [
@@ -1859,24 +2311,13 @@ export function PoetryStudio({
 
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs font-semibold text-muted-foreground">輸入方式：</span>
-            {(
-              [
-                { value: 'hanzi', label: '漢字直打' },
-                { value: 'jyutping', label: '粵拼全拼' },
-                { value: 'lichen-yue', label: 'LichenIME 粵雙' },
-                { value: 'quanpin', label: '國語全拼' },
-                { value: 'flypy', label: '小鶴雙拼' },
-                { value: 'zrm', label: '自然碼' },
-                { value: 'mspy', label: '微軟雙拼' },
-                { value: 'sogou', label: '搜狗雙拼' },
-              ] as const
-            ).map((opt) => (
+            {SCHEME_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
                 type="button"
                 onClick={() => handleSelectScheme(opt.value)}
                 className={cn(
-                  'rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors cursor-pointer',
+                  'rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors cursor-pointer touch-manipulation',
                   scheme === opt.value
                     ? 'border-foreground bg-foreground text-background'
                     : 'border-border bg-surface text-muted-foreground hover:text-foreground',
@@ -1892,129 +2333,107 @@ export function PoetryStudio({
 
       {/* Main Content Area by Mode */}
       {mode === 'copy' || mode === 'fade' ? (
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[310px_1fr]">
-          {/* Left Anthology Bookshelf */}
-          <Card className="p-4 space-y-3">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-foreground">
-                典藏詩集（{POETRY_ANTHOLOGY.length} 首）
+        <div className="grid grid-cols-1 items-start gap-3.5 lg:grid-cols-[310px_1fr] lg:gap-5">
+          {/* Mobile/Tablet 1-Row Compact Poem Switcher + Drawer Trigger (< lg) */}
+          <div className="flex items-center gap-1.5 lg:hidden">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => handleStepPoem(-1)}
+              aria-label="上一首詩詞"
+              className="h-10 w-10 shrink-0 touch-manipulation"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+
+            <button
+              type="button"
+              onClick={() => setMobileBookshelfOpen(true)}
+              className="flex h-10 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3 text-left shadow-xs transition-colors hover:border-border-strong cursor-pointer touch-manipulation"
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <Library className="h-4 w-4 shrink-0 text-brand" />
+                <span className="truncate font-display text-sm font-bold text-foreground">
+                  《{selectedPoem.title}》
+                </span>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {selectedPoem.author}
+                </span>
               </span>
-              <span className="font-mono text-muted-foreground">
-                已習 {masteredPoemsCount}/{POETRY_ANTHOLOGY.length}
+              <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+                {selectedPoem.poemIndex + 1}/{POETRY_ANTHOLOGY.length} ▾
               </span>
-            </div>
-            <Progress
-              value={Math.round((masteredPoemsCount / POETRY_ANTHOLOGY.length) * 100)}
-              className="h-1.5"
-              indicatorStyle={{ backgroundColor: plugin.color }}
+            </button>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => handleStepPoem(1)}
+              aria-label="下一首詩詞"
+              className="h-10 w-10 shrink-0 touch-manipulation"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+
+          {/* Mobile Bookshelf Sheet Drawer (Radix Dialog) */}
+          <Dialog.Root open={mobileBookshelfOpen} onOpenChange={setMobileBookshelfOpen}>
+            <Dialog.Portal>
+              <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs" />
+              <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-hidden rounded-t-2xl border-t border-border bg-surface p-4 shadow-xl focus:outline-none">
+                <div className="mb-3 flex items-center justify-between">
+                  <Dialog.Title className="font-display text-base font-bold text-foreground">
+                    挑選古典詩詞（{POETRY_ANTHOLOGY.length} 首）
+                  </Dialog.Title>
+                  <Dialog.Close asChild>
+                    <Button type="button" variant="ghost" size="icon" aria-label="關閉書目" className="h-8 w-8">
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </Dialog.Close>
+                </div>
+                <BookshelfList
+                  pluginColor={plugin.color}
+                  selectedPoemId={selectedPoem.id}
+                  selectedUnitId={selectedUnitId}
+                  searchQuery={searchQuery}
+                  filteredPoems={filteredPoems}
+                  masteredPoemsCount={masteredPoemsCount}
+                  masteryMap={progress.mastery}
+                  onSearchChange={setSearchQuery}
+                  onUnitChange={setSelectedUnitId}
+                  onSelectPoem={(id) => {
+                    setSelectedPoemId(id)
+                    setMobileBookshelfOpen(false)
+                  }}
+                  onOpenLevel={(lvl, focusId) => {
+                    setMobileBookshelfOpen(false)
+                    onStartLevel(lvl, focusId)
+                  }}
+                  selectedPoem={selectedPoem}
+                  listMaxHeightClass="max-h-[52dvh]"
+                />
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
+
+          {/* Desktop Left Anthology Bookshelf (lg+) */}
+          <Card className="hidden p-4 lg:block">
+            <BookshelfList
+              pluginColor={plugin.color}
+              selectedPoemId={selectedPoem.id}
+              selectedUnitId={selectedUnitId}
+              searchQuery={searchQuery}
+              filteredPoems={filteredPoems}
+              masteredPoemsCount={masteredPoemsCount}
+              masteryMap={progress.mastery}
+              onSearchChange={setSearchQuery}
+              onUnitChange={setSelectedUnitId}
+              onSelectPoem={setSelectedPoemId}
+              onOpenLevel={onStartLevel}
+              selectedPoem={selectedPoem}
             />
-
-            {/* Search */}
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="搜篇名、作者、名句…"
-                className="h-8 pl-8 text-xs"
-              />
-            </div>
-
-            {/* Unit Filter Pills */}
-            <div className="flex flex-wrap gap-1">
-              <button
-                type="button"
-                onClick={() => setSelectedUnitId('all')}
-                className={cn(
-                  'rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer',
-                  selectedUnitId === 'all'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-surface-raised text-muted-foreground hover:text-foreground',
-                )}
-              >
-                全部
-              </button>
-              {POETRY_UNITS_RAW.map((u) => (
-                <button
-                  key={u.id}
-                  type="button"
-                  onClick={() => setSelectedUnitId(u.id)}
-                  className={cn(
-                    'rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer',
-                    selectedUnitId === u.id
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-surface-raised text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  {u.title.replace(/^.+・/, '')}
-                </button>
-              ))}
-            </div>
-
-            {/* Scrollable Poem List */}
-            <div className="thin-scroll max-h-[420px] space-y-1.5 overflow-y-auto pr-1">
-              {filteredPoems.map((p) => {
-                const active = p.id === selectedPoem.id
-                const practicedCount = p.lexemeIds.filter((id) => (progress.mastery[id] ?? 0) >= 1).length
-                const allDone = practicedCount === p.lexemeIds.length
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setSelectedPoemId(p.id)}
-                    className={cn(
-                      'flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer',
-                      active
-                        ? 'border-brand/60 bg-brand-soft'
-                        : 'border-border/70 bg-surface hover:border-border-strong hover:bg-surface-raised/60',
-                    )}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline gap-1.5">
-                        <span className={cn('truncate font-display text-sm font-bold', active && 'text-brand')}>
-                          {p.title}
-                        </span>
-                        <span className="shrink-0 text-[11px] text-muted-foreground">
-                          {p.dynasty}・{p.author}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-                        {p.lines[0]?.text}
-                      </p>
-                    </div>
-                    <div className="shrink-0 flex items-center gap-1">
-                      {allDone ? (
-                        <Check className="h-3.5 w-3.5 text-teal" />
-                      ) : practicedCount > 0 ? (
-                        <span className="font-mono text-[10px] text-amber">
-                          {practicedCount}/{p.lines.length}
-                        </span>
-                      ) : (
-                        <span className="font-mono text-[10px] text-muted-foreground/70">
-                          {p.lines.length}聯
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                )
-              })}
-              {filteredPoems.length === 0 && (
-                <p className="py-6 text-center text-xs text-muted-foreground">
-                  找不到符合的詩詞篇目
-                </p>
-              )}
-            </div>
-
-            <div className="border-t border-border pt-2.5 flex items-center justify-between text-[11px] text-muted-foreground">
-              <span>也可依標準課次逐聯練習</span>
-              <button
-                type="button"
-                onClick={() => onStartLevel(selectedPoem.level, selectedPoem.lexemeIds[0])}
-                className="font-semibold text-brand hover:underline cursor-pointer"
-              >
-                第 {selectedPoem.level} 課 →
-              </button>
-            </div>
           </Card>
 
           {/* Right Archival Poem Stage */}
@@ -2029,20 +2448,22 @@ export function PoetryStudio({
               setMode('fade')
               setFadeLevel('cue-first')
             }}
-            onNextPoem={handleNextPoem}
+            onNextPoem={() => handleStepPoem(1)}
             options={options}
             showPinyin={showPinyin}
             showNotes={showNotes}
+            reciteRate={reciteRate}
+            onCycleReciteRate={() => setReciteRateIdx((i) => (i + 1) % RECITE_RATES.length)}
             onTogglePinyin={() => setShowPinyin((v) => !v)}
             onToggleNotes={() => setShowNotes((v) => !v)}
           />
         </div>
       ) : mode === 'couplet' ? (
-        <CoupletArena options={options} speechLang={activeSpeechLang} />
+        <CoupletArena options={options} reciteRate={reciteRate} />
       ) : mode === 'feihualing' ? (
-        <FeihualingArena options={options} speechLang={activeSpeechLang} />
+        <FeihualingArena options={options} reciteRate={reciteRate} />
       ) : (
-        <TileAssemblyArena selectedPoem={selectedPoem} speechLang={activeSpeechLang} />
+        <TileAssemblyArena selectedPoem={selectedPoem} speechLang={activeSpeechLang} reciteRate={reciteRate} />
       )}
     </div>
   )

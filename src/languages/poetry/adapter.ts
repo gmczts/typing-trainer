@@ -871,12 +871,19 @@ function resolvePoetryKeyCards(opts?: Record<string, string>): KeyCard[] {
   return cached
 }
 
+function resolvePoetrySpeechLang(opts?: Record<string, string>): string {
+  if (opts?.pronunciation === 'cantonese' || isCantonesePoetryScheme(opts?.inputScheme)) {
+    return 'zh-HK'
+  }
+  return 'zh-TW'
+}
+
 export const poetryAdapter: LanguagePlugin = {
   id: 'poetry',
   name: '古典詩詞',
   nativeEmblem: '詩',
   englishName: 'Classical Poetry · 唐詩宋詞元曲',
-  tagline: '60 首名篇 · 206 聯 · 普粵雙音／粵拼粵雙／五種漸進模式',
+  tagline: '120 首名篇 · 358 聯 · 普粵雙音／粵語朗讀／五種漸進模式',
   color: '#8e3226',
   speechLang: 'zh-TW',
   isStub: false,
@@ -897,6 +904,7 @@ export const poetryAdapter: LanguagePlugin = {
   keymapGroups: poetryKeymapGroups,
   keyCards: poetryKeyCards,
   resolveTyping: resolvePoetryTyping,
+  resolveSpeechLang: resolvePoetrySpeechLang,
   resolveKeyboardProfile: resolvePoetryKeyboardProfile,
   resolveKeymapGroups: resolvePoetryKeymapGroups,
   resolveKeyCards: resolvePoetryKeyCards,
