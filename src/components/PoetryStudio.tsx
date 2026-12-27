@@ -54,8 +54,10 @@ import {
   POETRY_ANTHOLOGY,
   POETRY_UNITS_RAW,
   evaluatePoetryText,
+  isCantonesePoetryScheme,
   resolvePoetryTypingForText,
   type EnrichedPoem,
+  type PoetryPronunciation,
 } from '../languages/poetry/adapter'
 import { cn } from '../lib/utils'
 import { useAppStore } from '../state/appStore'
@@ -94,9 +96,21 @@ const FADE_LEVELS: readonly { id: FadeLevel; label: string; hint: string }[] = [
 ] as const
 
 function inputPlaceholderFor(scheme: string): string {
+  if (scheme === 'lichen-yue') return '依 LichenIME 粵語雙拼鍵位輸入本句…'
+  if (scheme === 'jyutping') return '輸入粵拼 Jyutping（免空白，可帶 1–6 聲調）…'
   if (isShuangpinScheme(scheme)) return '依雙拼鍵位輸入本句…'
   if (scheme === 'quanpin') return '輸入漢語拼音（免空白）…'
   return '直接輸入詩句漢字（免打標點、相容繁簡）…'
+}
+
+function getPronunciation(options: Record<string, string>): PoetryPronunciation {
+  const p = options.pronunciation
+  if (p === 'cantonese' || p === 'both') return p
+  return 'mandarin'
+}
+
+function speechLangForPronunciation(pron: PoetryPronunciation): string {
+  return pron === 'cantonese' ? 'zh-HK' : 'zh-TW'
 }
 
 /* ========================================================================== */
@@ -141,7 +155,9 @@ function PoemStage({
 
   const progress = getProgress('poetry')
   const scheme = options.inputScheme ?? 'hanzi'
-  const isShuangpin = isShuangpinScheme(scheme)
+  const pronunciation = getPronunciation(options)
+  const activeSpeechLang = speechLangForPronunciation(pronunciation)
+  const showDualKeyboard = isShuangpinScheme(scheme) || scheme === 'lichen-yue'
   const keyboardProfile = useMemo(
     () => (plugin.resolveKeyboardProfile ? plugin.resolveKeyboardProfile(options) : plugin.keyboardProfile),
     [plugin, options],
@@ -166,30 +182,33 @@ function PoemStage({
   const poemFavorited = poem.lexemeIds.some((id) => progress.favorites.includes(id))
 
   const evalResult = useMemo(
-    () => evaluatePoetryText(inputValue, activeLine.text, activeLine.pinyin, options),
-    [inputValue, activeLine.text, activeLine.pinyin, options],
+    () => evaluatePoetryText(inputValue, activeLine.text, activeLine.pinyin, options, activeLine.jyutping),
+    [inputValue, activeLine.text, activeLine.pinyin, activeLine.jyutping, options],
   )
 
   const activeTyping = useMemo(
-    () => resolvePoetryTypingForText(activeLine.text, activeLine.pinyin, options),
-    [activeLine.text, activeLine.pinyin, options],
+    () => resolvePoetryTypingForText(activeLine.text, activeLine.pinyin, options, activeLine.jyutping),
+    [activeLine.text, activeLine.pinyin, activeLine.jyutping, options],
   )
 
   const { matchedHanzi, hasMismatch } = useMemo(
-    () => countMatchedHanzi(inputValue, activeLine.text, activeLine.pinyin, options),
-    [inputValue, activeLine.text, activeLine.pinyin, options],
+    () => countMatchedHanzi(inputValue, activeLine.text, activeLine.pinyin, options, activeLine.jyutping),
+    [inputValue, activeLine.text, activeLine.pinyin, activeLine.jyutping, options],
   )
 
-  const handleRecitePoem = useCallback(() => {
-    const fullText = `${poem.title}。${poem.author}。${poem.lines.map((l) => l.text).join('')}`
-    speakText(fullText, plugin.speechLang, preferences.speechRate)
-  }, [poem, plugin.speechLang, preferences.speechRate])
+  const handleRecitePoem = useCallback(
+    (langOverride?: string) => {
+      const fullText = `${poem.title}。${poem.author}。${poem.lines.map((l) => l.text).join('')}`
+      speakText(fullText, langOverride ?? activeSpeechLang, preferences.speechRate)
+    },
+    [poem, activeSpeechLang, preferences.speechRate],
+  )
 
   const handleReciteLine = useCallback(
-    (text: string) => {
-      speakText(text, plugin.speechLang, preferences.speechRate)
+    (text: string, langOverride?: string) => {
+      speakText(text, langOverride ?? activeSpeechLang, preferences.speechRate)
     },
-    [plugin.speechLang, preferences.speechRate],
+    [activeSpeechLang, preferences.speechRate],
   )
 
   const commitLineComplete = (skipped: boolean) => {
@@ -244,7 +263,7 @@ function PoemStage({
     // Avoid firing premature mismatch/complete during active IME composition
     if (isComposingRef.current) return
 
-    const res = evaluatePoetryText(val, activeLine.text, activeLine.pinyin, options)
+    const res = evaluatePoetryText(val, activeLine.text, activeLine.pinyin, options, activeLine.jyutping)
     if (res.status === 'match') {
       commitLineComplete(false)
     } else if (res.status === 'mismatch') {
@@ -330,19 +349,44 @@ function PoemStage({
 
         {/* Stage Toolbar */}
         <div className="flex flex-wrap items-center gap-1.5">
-          {speechAvailable && (
+          {speechAvailable && pronunciation === 'both' ? (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => handleRecitePoem('zh-HK')}
+                title="粵語朗誦全詩"
+                className="h-8 text-xs"
+              >
+                <Volume2 className="h-3.5 w-3.5 text-brand" />
+                <span>粵誦</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => handleRecitePoem('zh-TW')}
+                title="國語朗誦全詩"
+                className="h-8 text-xs"
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+                <span>國誦</span>
+              </Button>
+            </>
+          ) : speechAvailable ? (
             <Button
               type="button"
               variant="outline"
               size="sm"
-              onClick={handleRecitePoem}
-              title="朗誦全詩"
+              onClick={() => handleRecitePoem()}
+              title={pronunciation === 'cantonese' ? '粵語朗誦全詩' : '國語朗誦全詩'}
               className="h-8 text-xs"
             >
               <Volume2 className="h-3.5 w-3.5" />
-              <span>朗誦</span>
+              <span>{pronunciation === 'cantonese' ? '粵語朗誦' : '朗誦'}</span>
             </Button>
-          )}
+          ) : null}
           <Button
             type="button"
             variant={showPinyin ? 'secondary' : 'outline'}
@@ -351,7 +395,7 @@ function PoemStage({
             className="h-8 text-xs"
             aria-pressed={showPinyin}
           >
-            拼音
+            {pronunciation === 'cantonese' ? '粵拼' : pronunciation === 'both' ? '雙註' : '拼音'}
           </Button>
           <Button
             type="button"
@@ -483,9 +527,22 @@ function PoemStage({
                         key={cIdx}
                         className="inline-flex flex-col items-center px-0.5"
                       >
-                        {showRuby && (
+                        {showRuby && (pronunciation === 'mandarin' || pronunciation === 'both') && (
                           <span className="mb-0.5 font-mono text-[10px] leading-none text-muted-foreground">
                             {cell.pinyin ?? ''}
+                          </span>
+                        )}
+                        {showRuby && (pronunciation === 'cantonese' || pronunciation === 'both') && (
+                          <span
+                            className={cn(
+                              'mb-0.5 font-mono text-[10px] leading-none',
+                              cell.isEnteringTone
+                                ? 'font-semibold text-teal'
+                                : 'text-brand/85',
+                            )}
+                            title={cell.isEnteringTone ? '中古入聲字 (-p / -t / -k)' : undefined}
+                          >
+                            {cell.jyutping ?? ''}
                           </span>
                         )}
                         <span
@@ -628,14 +685,19 @@ function PoemStage({
             </div>
           </div>
 
-          {/* Interactive Shuangpin keyboard when practicing poetry in Shuangpin mode */}
-          {isShuangpin && keyboardProfile.kind !== 'none' && (
+          {/* Interactive Shuangpin / Cantonese Double Jyutping keyboard */}
+          {showDualKeyboard && keyboardProfile.kind !== 'none' && (
             <div className="pt-1">
               <InteractiveKeyboard
                 profile={keyboardProfile}
                 expectedKeys={evalResult.expectedKeys}
               />
             </div>
+          )}
+          {(pronunciation === 'cantonese' || pronunciation === 'both') && showPinyin && (
+            <p className="text-[11px] text-muted-foreground">
+              粵拼說明：<span className="font-semibold text-teal">青黛色音節</span>為保留中古漢語塞音韻尾的入聲字（-p / -t / -k），粵讀更貼近唐宋原韻。
+            </p>
           )}
         </div>
       ) : (
@@ -864,7 +926,13 @@ function CoupletSession({
   const handleChange = (val: string) => {
     setInputValue(val)
     if (isComposingRef.current) return
-    const res = evaluatePoetryText(val, current.answerText, current.answerPinyin, options)
+    const res = evaluatePoetryText(
+      val,
+      current.answerText,
+      current.answerPinyin,
+      options,
+      current.answerJyutping,
+    )
     if (res.status === 'match') {
       advance(!hadMistake && !revealed)
     } else if (res.status === 'mismatch') {
@@ -874,7 +942,13 @@ function CoupletSession({
     }
   }
 
-  const typingHint = resolvePoetryTypingForText(current.answerText, current.answerPinyin, options)
+  const typingHint = resolvePoetryTypingForText(
+    current.answerText,
+    current.answerPinyin,
+    options,
+    current.answerJyutping,
+  )
+  const pronunciation = getPronunciation(options)
 
   return (
     <div className="lichen-paper-card rounded-2xl p-6 space-y-5">
@@ -931,6 +1005,9 @@ function CoupletSession({
           <p className="mx-auto max-w-xl text-xs leading-relaxed text-muted-foreground pt-1">
             白話譯意：{current.translation}
           </p>
+        )}
+        {revealed && (pronunciation === 'cantonese' || pronunciation === 'both') && (
+          <p className="font-mono text-xs text-brand/90">粵拼：{current.answerJyutping}</p>
         )}
         {revealed && scheme !== 'hanzi' && typingHint.breakdown && (
           <p className="font-mono text-xs text-teal">{typingHint.breakdown}</p>
@@ -1169,7 +1246,13 @@ function FeihualingSession({
   const handleChange = (val: string) => {
     setInputValue(val)
     if (isComposingRef.current) return
-    const res = evaluatePoetryText(val, current.clauseText, current.clausePinyin, options)
+    const res = evaluatePoetryText(
+      val,
+      current.clauseText,
+      current.clausePinyin,
+      options,
+      current.clauseJyutping,
+    )
     if (res.status === 'match') {
       advance(!hadMistake && !revealed)
     } else if (res.status === 'mismatch') {
@@ -1178,6 +1261,8 @@ function FeihualingSession({
       if (soundEffects) playErrorSound()
     }
   }
+
+  const pronunciation = getPronunciation(options)
 
   return (
     <div className="lichen-paper-card rounded-2xl p-6 space-y-5">
@@ -1285,9 +1370,19 @@ function FeihualingSession({
         </div>
       </div>
 
+      {revealed && (pronunciation === 'cantonese' || pronunciation === 'both') && (
+        <p className="font-mono text-xs text-brand/90 text-center">粵拼：{current.clauseJyutping}</p>
+      )}
       {scheme !== 'hanzi' && revealed && (
         <p className="font-mono text-xs text-teal text-center">
-          {resolvePoetryTypingForText(current.clauseText, current.clausePinyin, options).breakdown}
+          {
+            resolvePoetryTypingForText(
+              current.clauseText,
+              current.clausePinyin,
+              options,
+              current.clauseJyutping,
+            ).breakdown
+          }
         </p>
       )}
     </div>
@@ -1571,8 +1666,11 @@ function TilePuzzleSession({
         <div className="animate-pop flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal/35 bg-teal-soft/55 p-4">
           <div className="space-y-0.5">
             <div className="font-display text-sm font-bold text-foreground">
-              拼句成功！{puzzle.line.pinyin}
+              拼句成功！{speechLang === 'zh-HK' ? puzzle.line.jyutping : puzzle.line.pinyin}
             </div>
+            {speechLang !== 'zh-HK' && (
+              <p className="font-mono text-[11px] text-brand/85">粵拼：{puzzle.line.jyutping}</p>
+            )}
             {puzzle.line.note && (
               <p className="text-xs text-muted-foreground">{puzzle.line.note}</p>
             )}
@@ -1602,6 +1700,15 @@ export function PoetryStudio({
   const dueCount = getDueIds('poetry').length
   const options = getLanguageOptions('poetry', plugin.defaultOptions)
   const scheme = options.inputScheme ?? 'hanzi'
+  const pronunciation = getPronunciation(options)
+  const activeSpeechLang = speechLangForPronunciation(pronunciation)
+
+  const handleSelectScheme = (nextScheme: string) => {
+    setLanguageOption('poetry', 'inputScheme', nextScheme)
+    if (isCantonesePoetryScheme(nextScheme) && pronunciation === 'mandarin') {
+      setLanguageOption('poetry', 'pronunciation', 'cantonese')
+    }
+  }
 
   const [mode, setMode] = useState<PoetryStudioMode>('copy')
   const [fadeLevel, setFadeLevel] = useState<FadeLevel>('cue-first')
@@ -1676,14 +1783,88 @@ export function PoetryStudio({
           })}
         </div>
 
-        {/* Input Scheme + Quick Actions Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+        {/* Pronunciation + Input Scheme + Quick Actions Bar */}
+        <div className="space-y-2.5 border-t border-border pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-semibold text-muted-foreground">注音與朗誦：</span>
+              {(
+                [
+                  { value: 'mandarin', label: '國語拼音' },
+                  { value: 'cantonese', label: '粵音粵拼' },
+                  { value: 'both', label: '普粵雙註' },
+                ] as const
+              ).map((p) => (
+                <button
+                  key={p.value}
+                  type="button"
+                  onClick={() => setLanguageOption('poetry', 'pronunciation', p.value)}
+                  className={cn(
+                    'rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors cursor-pointer',
+                    pronunciation === p.value
+                      ? 'border-brand bg-brand text-white'
+                      : 'border-border bg-surface text-muted-foreground hover:text-foreground',
+                  )}
+                  aria-pressed={pronunciation === p.value}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => onStartDeck('smart')}
+                className="h-7 text-xs"
+              >
+                <Sparkles className="h-3 w-3 text-teal" />
+                智慧混練
+              </Button>
+              {dueCount > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onStartDeck('due')}
+                  className="h-7 border-brand/40 text-xs text-brand hover:bg-brand-soft"
+                >
+                  <RefreshCw className="h-3 w-3" />
+                  到期複習 ({dueCount})
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => onStartDeck('sprint')}
+                className="h-7 text-xs"
+              >
+                <Zap className="h-3 w-3 text-amber" />
+                60 秒衝刺
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => onOpenCards()}
+                className="h-7 text-xs"
+              >
+                意象賞析卡
+              </Button>
+            </div>
+          </div>
+
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs font-semibold text-muted-foreground">輸入方式：</span>
             {(
               [
                 { value: 'hanzi', label: '漢字直打' },
-                { value: 'quanpin', label: '全拼' },
+                { value: 'jyutping', label: '粵拼全拼' },
+                { value: 'lichen-yue', label: 'LichenIME 粵雙' },
+                { value: 'quanpin', label: '國語全拼' },
                 { value: 'flypy', label: '小鶴雙拼' },
                 { value: 'zrm', label: '自然碼' },
                 { value: 'mspy', label: '微軟雙拼' },
@@ -1693,7 +1874,7 @@ export function PoetryStudio({
               <button
                 key={opt.value}
                 type="button"
-                onClick={() => setLanguageOption('poetry', 'inputScheme', opt.value)}
+                onClick={() => handleSelectScheme(opt.value)}
                 className={cn(
                   'rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors cursor-pointer',
                   scheme === opt.value
@@ -1705,50 +1886,6 @@ export function PoetryStudio({
                 {opt.label}
               </button>
             ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => onStartDeck('smart')}
-              className="h-7 text-xs"
-            >
-              <Sparkles className="h-3 w-3 text-teal" />
-              智慧混練
-            </Button>
-            {dueCount > 0 && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => onStartDeck('due')}
-                className="h-7 border-brand/40 text-xs text-brand hover:bg-brand-soft"
-              >
-                <RefreshCw className="h-3 w-3" />
-                到期複習 ({dueCount})
-              </Button>
-            )}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => onStartDeck('sprint')}
-              className="h-7 text-xs"
-            >
-              <Zap className="h-3 w-3 text-amber" />
-              60 秒衝刺
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onOpenCards()}
-              className="h-7 text-xs"
-            >
-              意象賞析卡
-            </Button>
           </div>
         </div>
       </Card>
@@ -1901,11 +2038,11 @@ export function PoetryStudio({
           />
         </div>
       ) : mode === 'couplet' ? (
-        <CoupletArena options={options} speechLang={plugin.speechLang} />
+        <CoupletArena options={options} speechLang={activeSpeechLang} />
       ) : mode === 'feihualing' ? (
-        <FeihualingArena options={options} speechLang={plugin.speechLang} />
+        <FeihualingArena options={options} speechLang={activeSpeechLang} />
       ) : (
-        <TileAssemblyArena selectedPoem={selectedPoem} speechLang={plugin.speechLang} />
+        <TileAssemblyArena selectedPoem={selectedPoem} speechLang={activeSpeechLang} />
       )}
     </div>
   )

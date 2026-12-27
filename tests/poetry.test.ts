@@ -17,6 +17,7 @@ import {
   evaluatePoetryText,
   extractHanzi,
   normalizePoetryHanzi,
+  parsePoetryJyutping,
   parsePoetryPinyin,
   poetryAdapter,
   poetryEvaluate,
@@ -46,7 +47,12 @@ describe('Classical Poetry plugin (src/languages/poetry/adapter.ts)', () => {
       for (const line of poem.lines) {
         const hanzi = extractHanzi(line.text)
         const syllables = parsePoetryPinyin(line.pinyin)
-        expect(syllables.length, `Mismatch in ${poem.id}: ${line.text}`).toBe(hanzi.length)
+        const jySyllables = parsePoetryJyutping(line.jyutping)
+        expect(syllables.length, `Pinyin mismatch in ${poem.id}: ${line.text}`).toBe(hanzi.length)
+        expect(jySyllables.length, `Jyutping mismatch in ${poem.id}: ${line.text}`).toBe(hanzi.length)
+        for (const jy of jySyllables) {
+          expect(jy.full).toMatch(/^[a-z]+[1-6]$/)
+        }
         for (const eye of line.poeticEyes) {
           expect(line.text).toContain(eye)
         }
@@ -130,6 +136,66 @@ describe('Classical Poetry plugin (src/languages/poetry/adapter.ts)', () => {
       }
     }
   })
+
+  it('supports Cantonese Jyutping (toneless & 1-6 toned), literary overrides, and LichenIME Double Jyutping across all 206 lines', () => {
+    const line0 = poetryAdapter.words[0]! // 床前明月光，疑是地上霜。
+    expect(line0.phonetics.secondary).toBe('cong4 cin4 ming4 jyut6 gwong1, ji4 si6 dei6 soeng6 soeng1')
+
+    // Toneless & toned Jyutping matching
+    expect(
+      poetryMatches('congcinmingjyutgwongjisideisoengsoeng', line0, {
+        inputScheme: 'jyutping',
+        toneMode: 'toneless',
+      }),
+    ).toBe(true)
+    expect(
+      poetryMatches('cong4cin4ming4jyut6gwong1ji4si6dei6soeng6soeng1', line0, {
+        inputScheme: 'jyutping',
+        toneMode: 'numbered',
+      }),
+    ).toBe(true)
+    // Wrong Cantonese tone rejected
+    expect(
+      poetryMatches('cong1cin4ming4jyut6gwong1ji4si6dei6soeng6soeng1', line0, {
+        inputScheme: 'jyutping',
+        toneMode: 'numbered',
+      }),
+    ).toBe(false)
+
+    // Key classical literary Cantonese readings & entering-tone rhymes
+    const saixiaqu = POETRY_ANTHOLOGY.find((p) => p.id === 'tang-saixiaqu')!
+    expect(saixiaqu.lines[0]!.jyutping).toContain('sin4 jyu1')
+    expect(saixiaqu.lines[1]!.jyutping).toContain('hing1 kei4')
+
+    const niannujiao = POETRY_ANTHOLOGY.find((p) => p.id === 'song-niannujiao')!
+    expect(niannujiao.lines[3]!.jyutping).toContain('jyu5 sin3 gwaan1 gan1')
+
+    const jiangxue = POETRY_ANTHOLOGY.find((p) => p.id === 'tang-jiangxue')!
+    const jiangxueCells = buildVerseCells(jiangxue.lines[0]!, 'none').filter((c) => c.isHanzi)
+    expect(jiangxueCells.find((c) => c.char === '絕')?.isEnteringTone).toBe(true)
+    expect(jiangxueCells.find((c) => c.char === '滅')?.isEnteringTone).toBe(true)
+
+    // LichenIME Cantonese Double Jyutping (2 keys/char) across all 206 lines + interactive keyboard
+    const yueProfile = poetryAdapter.resolveKeyboardProfile?.({ inputScheme: 'lichen-yue' })
+    expect(yueProfile?.kind).toBe('qwerty-dual')
+    expect(poetryAdapter.resolveKeymapGroups?.({ inputScheme: 'lichen-yue' }).length).toBeGreaterThan(2)
+    expect(poetryAdapter.resolveKeyCards?.({ inputScheme: 'lichen-yue' }).length).toBe(26)
+
+    for (const word of poetryAdapter.words) {
+      const typing = resolvePoetryTyping(word, { inputScheme: 'lichen-yue', toneMode: 'toneless' })
+      const hanziLen = extractHanzi(word.script.text).length
+      expect(typing.canonical.length).toBe(hanziLen * 2)
+      expect(
+        poetryMatches(typing.canonical, word, { inputScheme: 'lichen-yue', toneMode: 'toneless' }),
+      ).toBe(true)
+      expect(
+        poetryMatches(typing.strictAnswer ?? '', word, {
+          inputScheme: 'lichen-yue',
+          toneMode: 'numbered',
+        }),
+      ).toBe(true)
+    }
+  })
 })
 
 describe('Poetry Studio 5 progressive learning mode engines (src/core/poetryModes.ts)', () => {
@@ -164,9 +230,17 @@ describe('Poetry Studio 5 progressive learning mode engines (src/core/poetryMode
 
     for (const prompt of nextPrompts.slice(0, 30)) {
       expect(prompt.direction).toBe('next')
-      expect(evaluatePoetryText(prompt.answerText, prompt.answerText, prompt.answerPinyin, { inputScheme: 'hanzi' }).status).toBe('match')
+      expect(
+        evaluatePoetryText(prompt.answerText, prompt.answerText, prompt.answerPinyin, { inputScheme: 'hanzi' }, prompt.answerJyutping).status,
+      ).toBe('match')
       const qp = parsePoetryPinyin(prompt.answerPinyin).map((s) => s.plain).join('')
-      expect(evaluatePoetryText(qp, prompt.answerText, prompt.answerPinyin, { inputScheme: 'quanpin' }).status).toBe('match')
+      expect(
+        evaluatePoetryText(qp, prompt.answerText, prompt.answerPinyin, { inputScheme: 'quanpin' }, prompt.answerJyutping).status,
+      ).toBe('match')
+      const jy = parsePoetryJyutping(prompt.answerJyutping).map((s) => s.plain).join('')
+      expect(
+        evaluatePoetryText(jy, prompt.answerText, prompt.answerPinyin, { inputScheme: 'jyutping' }, prompt.answerJyutping).status,
+      ).toBe('match')
     }
 
     const clauses = splitLineIntoClauses(POETRY_ANTHOLOGY[0]!.lines[0]!)

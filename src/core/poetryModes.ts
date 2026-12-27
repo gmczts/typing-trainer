@@ -1,9 +1,9 @@
 /**
  * Pure domain engines for the 5 Classical Poetry Learning Modes:
- * 1. Read & Copy (賞讀臨摹) — live per-Hanzi visual alignment
+ * 1. Read & Copy (賞讀臨摹) — live per-Hanzi visual alignment with Mandarin + Cantonese ruby
  * 2. Progressive Fade Recitation (階梯消隱背誦) — Lv.1 Cue-First / Lv.2 Poetic Eyes / Lv.3 Full Blank + single-char peek
- * 3. Couplet Call & Response (上下對句) — 上句→下句 / 下句→上句 / 隨機混練 with exact 1-to-1 sliced Pinyin
- * 4. Imagery Feihualing (意象飛花令) — 12 classic imagery keywords across the full anthology
+ * 3. Couplet Call & Response (上下對句) — 上句→下句 / 下句→上句 / 隨機混練 with 1-to-1 sliced Pinyin & Jyutping
+ * 4. Imagery Feihualing (意象飛花令) — 14 classic imagery keywords across the full anthology
  * 5. Verse Tile Assembly (碎玉拼句) — zero-IME tactile character-tile reconstruction with optional distractors
  */
 
@@ -11,6 +11,7 @@ import {
   extractHanzi,
   isHanziChar,
   normalizePoetryHanzi,
+  parsePoetryJyutping,
   parsePoetryPinyin,
   type EnrichedPoem,
   type PoetryLine,
@@ -35,16 +36,20 @@ export interface VerseCharCell {
   isPoeticEye: boolean
   /** Whether this char is initially visible (unmasked) in the given fade level */
   visibleByDefault: boolean
-  /** Corresponding toned pinyin syllable for this Hanzi (if available) */
+  /** Corresponding toned Mandarin pinyin syllable for this Hanzi */
   pinyin?: string
+  /** Corresponding toned Cantonese Jyutping syllable for this Hanzi */
+  jyutping?: string
+  /** True when the Cantonese reading ends in Middle Chinese entering-tone coda (-p/-t/-k) */
+  isEnteringTone?: boolean
 }
 
 /**
- * Split a verse line into annotated cells with 1-to-1 pinyin mapping and
- * per-mode visibility flags for Read & Copy and Progressive Fade.
+ * Split a verse line into annotated cells with 1-to-1 Mandarin pinyin & Cantonese jyutping
+ * mapping and per-mode visibility flags for Read & Copy and Progressive Fade.
  */
 export function buildVerseCells(
-  line: Pick<PoetryLine, 'text' | 'pinyin' | 'poeticEyes'>,
+  line: Pick<PoetryLine, 'text' | 'pinyin' | 'jyutping' | 'poeticEyes'>,
   fadeLevel: FadeLevel | 'none',
 ): VerseCharCell[] {
   const text = line.text
@@ -52,6 +57,7 @@ export function buildVerseCells(
     .trim()
     .split(/[\s,，、;；?!？！·]+/)
     .filter(Boolean)
+  const jyutpingSyllables = parsePoetryJyutping(line.jyutping)
 
   // Mark character offsets belonging to any poeticEye substring
   const eyeOffsets = new Set<number>()
@@ -97,6 +103,7 @@ export function buildVerseCells(
       visibleByDefault = false
     }
 
+    const jy = jyutpingSyllables[hanziIndex]
     cells.push({
       char: ch,
       isHanzi: true,
@@ -104,6 +111,8 @@ export function buildVerseCells(
       isPoeticEye: isEye,
       visibleByDefault,
       pinyin: pinyinTokens[hanziIndex],
+      jyutping: jy?.full,
+      isEnteringTone: jy?.isEntering,
     })
     hanziIndex++
     atClauseStart = false
@@ -114,13 +123,14 @@ export function buildVerseCells(
 
 /**
  * Compute how many leading Hanzi characters of `targetText` are currently matched
- * by `userInput`, under Hanzi, Quanpin, or Shuangpin input schemes.
+ * by `userInput`, under Hanzi, Jyutping, LichenIME Cantonese Double, Quanpin, or Mandarin Shuangpin.
  */
 export function countMatchedHanzi(
   userInput: string,
   targetText: string,
   targetPinyin: string,
   options?: Record<string, string>,
+  targetJyutping?: string,
 ): { matchedHanzi: number; hasMismatch: boolean } {
   const scheme = options?.inputScheme ?? 'hanzi'
   const toneMode = options?.toneMode ?? 'toneless'
@@ -131,7 +141,6 @@ export function countMatchedHanzi(
     const normTarget = normalizePoetryHanzi(targetText)
     const normInput = normalizePoetryHanzi(trimmed)
     if (!normInput) {
-      // IME Latin composition in progress
       return { matchedHanzi: 0, hasMismatch: false }
     }
     let matched = 0
@@ -143,7 +152,38 @@ export function countMatchedHanzi(
     }
   }
 
-  // Pinyin or Shuangpin: map matched code prefix back to complete syllables (= Hanzi count)
+  if (scheme === 'jyutping') {
+    const jyList = parsePoetryJyutping(targetJyutping ?? '')
+    const numbered = toneMode === 'numbered' || /[1-6]/.test(trimmed)
+    const normInput = trimmed.toLowerCase().replace(/[^a-z0-9]/g, '')
+    let cursor = 0
+    let matchedHanzi = 0
+    for (const syl of jyList) {
+      const code = numbered ? syl.full : syl.plain
+      const slice = normInput.slice(cursor, cursor + code.length)
+      if (slice.length === 0) return { matchedHanzi, hasMismatch: false }
+      if (slice === code) {
+        cursor += code.length
+        matchedHanzi++
+      } else if (code.startsWith(slice)) {
+        return { matchedHanzi, hasMismatch: false }
+      } else {
+        return { matchedHanzi, hasMismatch: true }
+      }
+    }
+    return { matchedHanzi, hasMismatch: cursor < normInput.length }
+  }
+
+  if (scheme === 'lichen-yue') {
+    const jyList = parsePoetryJyutping(targetJyutping ?? '')
+    const numbered = toneMode === 'numbered' || /[1-6]/.test(trimmed)
+    const normInput = trimmed.toLowerCase().replace(/[^a-z0-9]/g, '')
+    const perCharLen = numbered ? 3 : 2
+    const fullMatched = Math.min(jyList.length, Math.floor(normInput.length / perCharLen))
+    return { matchedHanzi: fullMatched, hasMismatch: false }
+  }
+
+  // Mandarin Quanpin or Shuangpin
   const syllables = parsePoetryPinyin(targetPinyin)
   const numbered = toneMode === 'numbered' || /[0-9]/.test(trimmed)
 
@@ -167,7 +207,7 @@ export function countMatchedHanzi(
     return { matchedHanzi, hasMismatch: cursor < normInput.length }
   }
 
-  // Shuangpin: 2 keys per char (or 3 with tone digit)
+  // Mandarin Shuangpin: 2 keys per char (or 3 with tone digit)
   const normInput = trimmed.toLowerCase().replace(/[^a-z0-9;]/g, '')
   const perCharLen = numbered ? 3 : 2
   const fullMatched = Math.min(syllables.length, Math.floor(normInput.length / perCharLen))
@@ -175,37 +215,46 @@ export function countMatchedHanzi(
 }
 
 /* -------------------------------------------------------------------------- */
-/* Exact clause slicer (preserves 1-to-1 pinyin alignment for any sub-clause) */
+/* Exact clause slicer (preserves 1-to-1 pinyin & jyutping alignment)         */
 /* -------------------------------------------------------------------------- */
 
 export interface SlicedClause {
   text: string
   pinyin: string
+  jyutping: string
   hanziCount: number
 }
 
 /**
- * Split a verse line on major clause punctuation (`，`, `；`, `？`, `！`, `。`, `、`)
- * while slicing its 1-to-1 pinyin tokens with exact character offsets.
+ * Split a verse line on major clause punctuation (`，`, `；`, `？`, `！`, `。`)
+ * while slicing both its 1-to-1 Mandarin pinyin and Cantonese jyutping tokens accurately.
  */
-export function splitLineIntoClauses(line: Pick<PoetryLine, 'text' | 'pinyin'>): SlicedClause[] {
+export function splitLineIntoClauses(
+  line: Pick<PoetryLine, 'text' | 'pinyin' | 'jyutping'>,
+): SlicedClause[] {
   const pinyinTokens = line.pinyin
+    .trim()
+    .split(/[\s,，、;；?!？！·]+/)
+    .filter(Boolean)
+  const jyutpingTokens = line.jyutping
     .trim()
     .split(/[\s,，、;；?!？！·]+/)
     .filter(Boolean)
 
   const rawParts = line.text.split(/[，。；？！?!]+/).map((s) => s.trim()).filter(Boolean)
   const clauses: SlicedClause[] = []
-  let pyCursor = 0
+  let cursor = 0
 
   for (const part of rawParts) {
     const hanziCount = extractHanzi(part).length
     if (hanziCount === 0) continue
-    const slice = pinyinTokens.slice(pyCursor, pyCursor + hanziCount)
-    pyCursor += hanziCount
+    const pySlice = pinyinTokens.slice(cursor, cursor + hanziCount)
+    const jySlice = jyutpingTokens.slice(cursor, cursor + hanziCount)
+    cursor += hanziCount
     clauses.push({
       text: part,
-      pinyin: slice.join(' '),
+      pinyin: pySlice.join(' '),
+      jyutping: jySlice.join(' '),
       hanziCount,
     })
   }
@@ -225,16 +274,12 @@ export interface CoupletPrompt {
   promptText: string
   answerText: string
   answerPinyin: string
+  answerJyutping: string
   fullLineText: string
   translation: string
   note?: string
 }
 
-/**
- * Build Couplet Call & Response prompts from the selected poems.
- * Prefers natural two-clause couplets within a single line (e.g. 床前明月光 <-> 疑是地上霜),
- * and pairs adjacent lines for poems with single-clause lines.
- */
 export function buildCoupletPrompts(
   poems: readonly EnrichedPoem[],
   direction: CoupletDirection,
@@ -267,15 +312,16 @@ export function buildCoupletPrompts(
           promptText: resolvedDir === 'next' ? first.text : second.text,
           answerText: resolvedDir === 'next' ? second.text : first.text,
           answerPinyin: resolvedDir === 'next' ? second.pinyin : first.pinyin,
+          answerJyutping: resolvedDir === 'next' ? second.jyutping : first.jyutping,
           fullLineText: line.text,
           translation: line.translation,
           note: line.note,
         })
       } else if (clauses.length >= 3) {
-        // Multi-clause ci/qu line: prompt with first clause(s), answer with the iconic concluding clause
         const last = clauses[clauses.length - 1]!
         const headText = clauses.slice(0, -1).map((c) => c.text).join('，')
         const headPinyin = clauses.slice(0, -1).map((c) => c.pinyin).join(' ')
+        const headJyutping = clauses.slice(0, -1).map((c) => c.jyutping).join(' ')
         if (last.hanziCount >= 3) {
           const resolvedDir: 'next' | 'prev' =
             direction === 'mixed' ? (idx % 2 === 0 ? 'next' : 'prev') : direction
@@ -288,6 +334,7 @@ export function buildCoupletPrompts(
             promptText: resolvedDir === 'next' ? headText : last.text,
             answerText: resolvedDir === 'next' ? last.text : headText,
             answerPinyin: resolvedDir === 'next' ? last.pinyin : headPinyin,
+            answerJyutping: resolvedDir === 'next' ? last.jyutping : headJyutping,
             fullLineText: line.text,
             translation: line.translation,
             note: line.note,
@@ -318,11 +365,12 @@ export interface FeihualingItem {
   /** Target poetic clause containing the keyword */
   clauseText: string
   clausePinyin: string
+  clauseJyutping: string
   /** Neighboring clause clue from the same line (makes every prompt uniquely solvable) */
   companionClause?: string
   companionPosition?: 'before' | 'after'
   translation: string
-  /** Masked display with keyword highlighted, e.g. "□□明【月】□" */
+  /** Masked display with keyword highlighted, e.g. "□□明月□" */
   maskedPreview: string
 }
 
@@ -393,6 +441,7 @@ export function buildFeihualingDeck(
           lexemeId,
           clauseText: clause.text,
           clausePinyin: clause.pinyin,
+          clauseJyutping: clause.jyutping,
           companionClause,
           companionPosition,
           translation: line.translation,
@@ -464,11 +513,6 @@ function seededShuffle<T>(items: readonly T[], seed: number): T[] {
   return arr
 }
 
-/**
- * Build a zero-IME character tile assembly puzzle for a verse line.
- * Keeps punctuation as visual rhythm anchors and shuffles all Hanzi characters
- * plus `distractorCount` (0..4) thematic distractor characters from other poems.
- */
 export function buildTilePuzzle(
   poem: EnrichedPoem,
   lineIndex: number,
@@ -499,7 +543,6 @@ export function buildTilePuzzle(
     isDistractor: false,
   }))
 
-  // Pick plausible poetic distractor chars not already present in the target line
   if (distractorCount > 0) {
     const targetSet = new Set(targetHanzi)
     const candidateChars: string[] = []

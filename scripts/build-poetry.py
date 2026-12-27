@@ -18,10 +18,167 @@ from __future__ import annotations
 
 import json
 import re
+from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = ROOT / "src" / "data" / "poetry-anthology.json"
+JYUTPING_CHARS_PATH = Path("/Users/wimccc/vibe/lichen-ime/schemas/dist/jyut6ping3.chars.dict.yaml")
+
+JYUTPING_TOKEN_RE = re.compile(r"^[a-z]+[1-6]$")
+
+# Classical Cantonese literary single-character defaults (prefer 文讀 over colloquial 白讀)
+CANTONESE_CHAR_LITERARY: dict[str, str] = {
+    "生": "sang1",
+    "行": "hang4",
+    "到": "dou3",
+    "寺": "zi6",
+    "病": "bing6",
+    "鏡": "ging3",
+    "聽": "ting1",
+    "昨": "zok6",
+    "簾": "lim4",
+    "院": "jyun6",
+    "料": "liu6",
+    "簟": "dim6",
+    "酹": "leoi6",
+    "潦": "liu4",
+    "殷": "jan1",
+    "塞": "coi3",
+    "唧": "zik1",
+    "這": "ze3",
+}
+
+# Exact phrase-level classical Cantonese polyphone overrides (longest match wins)
+CANTONESE_PHRASE_OVERRIDES: dict[str, str] = {
+    "地上": "dei6 soeng6",
+    "青苔上": "cing1 toi4 soeng6",
+    "路上": "lou6 soeng6",
+    "石上": "sek6 soeng6",
+    "原上": "jyun4 soeng6",
+    "江上": "gong1 soeng6",
+    "天上": "tin1 soeng6",
+    "身上": "san1 soeng6",
+    "海上": "hoi2 soeng6",
+    "彈琴": "taan4 kam4",
+    "單于": "sin4 jyu1",
+    "輕騎": "hing1 kei4",
+    "少小": "siu3 siu2",
+    "少年": "siu3 nin4",
+    "不勝": "bat1 sing1",
+    "千載": "cin1 zoi2",
+    "參差": "cam1 ci1",
+    "風一更": "fung1 jat1 gang1",
+    "雪一更": "syut3 jat1 gang1",
+    "淚千行": "leoi6 cin1 hong4",
+    "燕然": "jin1 jin4",
+    "羽扇綸巾": "jyu5 sin3 gwaan1 gan1",
+    "忽見": "fat1 jin6",
+    "的盧": "dik1 lou4",
+    "傍地走": "bong6 dei6 zau2",
+    "興盡": "hing3 zeon6",
+    "但為君故": "daan6 wai6 gwan1 gu3",
+    "為探看": "wai6 taam3 hon3",
+    "無數": "mou4 sou3",
+    "思量": "si1 loeng4",
+    "挑燈": "tiu1 dang1",
+    "白了": "baak6 liu5",
+    "做了": "zou6 liu5",
+    "好逑": "hou2 kau4",
+    "朝辭": "ziu1 ci4",
+    "朝如青絲": "ziu1 jyu4 cing1 si1",
+    "朝朝暮暮": "ziu1 ziu1 mou6 mou6",
+    "朝露": "ziu1 lou6",
+    "萬重山": "maan6 cung4 saan1",
+    "更那堪": "gang3 naa5 ham1",
+    "衝冠": "cung1 gun1",
+}
+
+
+def load_jyutping_chars() -> dict[str, str]:
+    """Load canonical (highest-weight) Cantonese Jyutping per character from rime-cantonese."""
+    if not JYUTPING_CHARS_PATH.exists():
+        raise FileNotFoundError(
+            f"Missing {JYUTPING_CHARS_PATH}; required to rebuild Cantonese Jyutping readings."
+        )
+    readings: dict[str, list[tuple[float, str]]] = defaultdict(list)
+    in_body = False
+    with JYUTPING_CHARS_PATH.open("r", encoding="utf-8") as fh:
+        for raw_line in fh:
+            line = raw_line.strip()
+            if line == "...":
+                in_body = True
+                continue
+            if not in_body or not line or line.startswith("#"):
+                continue
+            parts = line.split("\t")
+            if len(parts) < 2:
+                continue
+            ch, jp = parts[0], parts[1]
+            if len(ch) != 1 or not JYUTPING_TOKEN_RE.match(jp):
+                continue
+            if len(parts) == 2:
+                weight = 100.0
+            else:
+                wt = parts[2]
+                if wt.endswith("%"):
+                    weight = float(wt[:-1])
+                else:
+                    try:
+                        weight = float(wt)
+                    except ValueError:
+                        weight = 10.0
+            readings[ch].append((weight, jp))
+
+    best: dict[str, str] = {}
+    for ch, cands in readings.items():
+        cands.sort(key=lambda item: -item[0])
+        best[ch] = cands[0][1]
+    best.update(CANTONESE_CHAR_LITERARY)
+    return best
+
+
+def resolve_line_jyutping(text: str, char_map: dict[str, str]) -> str:
+    """Resolve exact 1-to-1 Cantonese Jyutping for a verse line using phrase overrides + literary map."""
+    hanzi = HANZI_RE.findall(text)
+    hanzi_str = "".join(hanzi)
+    n = len(hanzi_str)
+    out: list[str] = []
+    # Sort phrase overrides longest-first for greedy maximal match
+    phrases = sorted(CANTONESE_PHRASE_OVERRIDES.items(), key=lambda kv: -len(kv[0]))
+
+    i = 0
+    while i < n:
+        matched = False
+        for phrase, jp_str in phrases:
+            plen = len(phrase)
+            if hanzi_str.startswith(phrase, i):
+                tokens = jp_str.split()
+                assert len(tokens) == plen, f"Phrase override length mismatch for {phrase}: {jp_str}"
+                out.extend(tokens)
+                i += plen
+                matched = True
+                break
+        if matched:
+            continue
+        ch = hanzi_str[i]
+        if ch not in char_map:
+            raise KeyError(f"No Cantonese Jyutping reading found for {ch!r} in {text!r}")
+        out.append(char_map[ch])
+        i += 1
+
+    # Re-insert comma separators matching the original clause punctuation for clean readability
+    parts = [p for p in re.split(r"([，。、；？！?!]+)", text) if p]
+    formatted_groups: list[str] = []
+    cursor = 0
+    for seg in parts:
+        seg_hz = HANZI_RE.findall(seg)
+        if not seg_hz:
+            continue
+        formatted_groups.append(" ".join(out[cursor : cursor + len(seg_hz)]))
+        cursor += len(seg_hz)
+    assert cursor == len(out)
+    return ", ".join(formatted_groups)
 
 TONE_MAP: dict[str, tuple[str, int]] = {
     "ā": ("a", 1), "á": ("a", 2), "ǎ": ("a", 3), "à": ("a", 4),
@@ -2638,6 +2795,7 @@ def parse_pinyin_tokens(pinyin: str) -> list[str]:
 
 
 def validate_and_build() -> dict:
+    char_jyutping_map = load_jyutping_chars()
     seen_ids: set[str] = set()
     unit_ids = {u["id"] for u in UNITS}
     total_lines = 0
@@ -2664,6 +2822,15 @@ def validate_and_build() -> dict:
                     f"  text  : {text} ({''.join(hanzi)})\n"
                     f"  pinyin: {line['pinyin']} ({syllables})"
                 )
+            jyutping = resolve_line_jyutping(text, char_jyutping_map)
+            jp_tokens = [t for t in re.split(r"[\s,，、;；?!？！·]+", jyutping) if t]
+            if len(jp_tokens) != len(hanzi):
+                raise AssertionError(
+                    f"{pid} line {idx + 1}: hanzi count {len(hanzi)} != jyutping count {len(jp_tokens)}"
+                )
+            for tok in jp_tokens:
+                assert JYUTPING_TOKEN_RE.match(tok), f"Invalid jyutping token {tok!r} in {pid}"
+            line["jyutping"] = jyutping
             for ch in hanzi:
                 used_hanzi.add(ch)
             assert line["translation"].strip(), f"Empty translation in {pid} line {idx + 1}"

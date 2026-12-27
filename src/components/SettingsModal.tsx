@@ -182,12 +182,25 @@ const LANGUAGE_DEFAULT_SPECS: LangDefaultOptionSpec[] = [
   },
   {
     lang: 'poetry',
+    optionId: 'pronunciation',
+    label: '古典詩詞注音與朗誦',
+    defaultValue: 'mandarin',
+    choices: [
+      { value: 'mandarin', label: '國語拼音（國語朗誦）' },
+      { value: 'cantonese', label: '粵音粵拼（粵語朗誦）' },
+      { value: 'both', label: '普粵雙註（入聲高亮）' },
+    ],
+  },
+  {
+    lang: 'poetry',
     optionId: 'inputScheme',
     label: '古典詩詞輸入方案',
     defaultValue: 'hanzi',
     choices: [
       { value: 'hanzi', label: '漢字直打' },
-      { value: 'quanpin', label: '全拼' },
+      { value: 'jyutping', label: '粵拼全拼' },
+      { value: 'lichen-yue', label: 'LichenIME 粵雙' },
+      { value: 'quanpin', label: '國語全拼' },
       { value: 'flypy', label: '小鶴雙拼' },
       { value: 'zrm', label: '自然碼' },
       { value: 'mspy', label: '微軟雙拼' },
@@ -197,11 +210,11 @@ const LANGUAGE_DEFAULT_SPECS: LangDefaultOptionSpec[] = [
   {
     lang: 'poetry',
     optionId: 'toneMode',
-    label: '古典詩詞拼音聲調',
+    label: '古典詩詞拼音／粵拼聲調',
     defaultValue: 'toneless',
     choices: [
       { value: 'toneless', label: '無聲調' },
-      { value: 'numbered', label: '數字聲調 (1–4)' },
+      { value: 'numbered', label: '數字聲調（國 1–4 / 粵 1–6）' },
     ],
   },
 ]
