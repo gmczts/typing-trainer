@@ -18,6 +18,7 @@ export type LanguageId =
   | 'japanese'
   | 'japanese-vocab'
   | 'chinese'
+  | 'poetry'
 
 export const ALL_LANGUAGE_IDS: readonly LanguageId[] = [
   'english',
@@ -32,6 +33,7 @@ export const ALL_LANGUAGE_IDS: readonly LanguageId[] = [
   'japanese',
   'japanese-vocab',
   'chinese',
+  'poetry',
 ] as const
 
 export const WORDS_PER_LEVEL = 10
@@ -529,6 +531,7 @@ export function emptyStorageV2(theme: Theme = 'light'): StorageSchemaV2 {
       japanese: emptyProgress(),
       'japanese-vocab': emptyProgress(),
       chinese: emptyProgress(),
+      poetry: emptyProgress(),
     },
     activity: [],
     customDeconstructions: {},

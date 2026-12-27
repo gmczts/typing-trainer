@@ -180,6 +180,30 @@ const LANGUAGE_DEFAULT_SPECS: LangDefaultOptionSpec[] = [
       { value: 'relaxed-q', label: '寬鬆（可省 -q）' },
     ],
   },
+  {
+    lang: 'poetry',
+    optionId: 'inputScheme',
+    label: '古典詩詞輸入方案',
+    defaultValue: 'hanzi',
+    choices: [
+      { value: 'hanzi', label: '漢字直打' },
+      { value: 'quanpin', label: '全拼' },
+      { value: 'flypy', label: '小鶴雙拼' },
+      { value: 'zrm', label: '自然碼' },
+      { value: 'mspy', label: '微軟雙拼' },
+      { value: 'sogou', label: '搜狗雙拼' },
+    ],
+  },
+  {
+    lang: 'poetry',
+    optionId: 'toneMode',
+    label: '古典詩詞拼音聲調',
+    defaultValue: 'toneless',
+    choices: [
+      { value: 'toneless', label: '無聲調' },
+      { value: 'numbered', label: '數字聲調 (1–4)' },
+    ],
+  },
 ]
 
 function ToggleRow({

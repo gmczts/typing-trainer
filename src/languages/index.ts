@@ -26,6 +26,7 @@ const loaders: Record<LanguageId, () => Promise<LanguagePlugin>> = {
   'japanese-vocab': async () =>
     (await import('./japanese-vocab/adapter')).japaneseVocabAdapter,
   chinese: async () => (await import('./chinese/adapter')).chineseAdapter,
+  poetry: async () => (await import('./poetry/adapter')).poetryAdapter,
 }
 
 /** One cached promise per language — each plugin chunk is fetched at most once. */

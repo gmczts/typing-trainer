@@ -62,6 +62,7 @@ export function pluginLangToLingua(lang: LanguageId): string {
     case 'chinese':
     case 'cantonese':
     case 'wu':
+    case 'poetry':
       return 'zh'
     default:
       return 'en'
@@ -155,6 +156,8 @@ function defaultScriptLang(lang: LanguageId): string {
       return 'ja'
     case 'chinese':
       return 'zh-CN'
+    case 'poetry':
+      return 'zh-TW'
     default:
       return 'en'
   }

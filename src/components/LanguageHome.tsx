@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import {
   ArrowLeft,
   BookMarked,
@@ -9,6 +9,7 @@ import {
   Compass,
   Keyboard,
   Layers,
+  Loader2,
   Play,
   RefreshCw,
   Search,
@@ -31,6 +32,10 @@ import { Progress } from './ui/progress'
 import { cn } from '../lib/utils'
 
 const LESSONS_PER_PAGE = 24
+
+const LazyPoetryStudio = lazy(() =>
+  import('./PoetryStudio').then((m) => ({ default: m.PoetryStudio })),
+)
 
 export interface LanguageHomeProps {
   plugin: LanguagePlugin
@@ -172,12 +177,14 @@ export function LanguageHome({
     }
   }
 
+  const isPoetry = plugin.id === 'poetry'
+
   const tabs: { id: WorkspaceTab; label: string; shortLabel: string; icon: typeof BookOpen; badge?: number }[] = [
-    { id: 'learn', label: '課程與進度', shortLabel: '課程', icon: BookOpen },
-    { id: 'cards', label: '拆詞工坊', shortLabel: '拆詞', icon: BookMarked },
+    { id: 'learn', label: isPoetry ? '詩詞專練' : '課程與進度', shortLabel: isPoetry ? '詩詞' : '課程', icon: BookOpen },
+    { id: 'cards', label: isPoetry ? '意象賞析' : '拆詞工坊', shortLabel: isPoetry ? '賞析' : '拆詞', icon: BookMarked },
     { id: 'review', label: '複習工坊', shortLabel: '複習', icon: Layers, badge: dueCount },
-    { id: 'lexicon', label: '辭典', shortLabel: '辭典', icon: Search },
-    { id: 'lab', label: '音系與鍵盤', shortLabel: '鍵盤', icon: Keyboard },
+    { id: 'lexicon', label: isPoetry ? '詩句總覽' : '辭典', shortLabel: isPoetry ? '總覽' : '辭典', icon: Search },
+    { id: 'lab', label: isPoetry ? '格律與雙拼' : '音系與鍵盤', shortLabel: isPoetry ? '格律' : '鍵盤', icon: Keyboard },
   ]
 
   const primaryCtaLabel =
@@ -249,8 +256,26 @@ export function LanguageHome({
         })}
       </nav>
 
-      {/* Tab 1: Learn (Hero Progress Card + Semantic Tiered Curriculum) */}
-      {activeTab === 'learn' && (
+      {/* Tab 1: Learn (Bespoke PoetryStudio for poetry; Hero Progress + Tiered Curriculum for other languages) */}
+      {activeTab === 'learn' && isPoetry && (
+        <Suspense
+          fallback={
+            <div className="flex min-h-[320px] items-center justify-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="h-5 w-5 animate-spin text-brand" />
+              <span>正在載入詩詞工坊…</span>
+            </div>
+          }
+        >
+          <LazyPoetryStudio
+            plugin={plugin}
+            onStartDeck={onStartDeck}
+            onStartLevel={onStartLevel}
+            onOpenCards={(wordId) => onTabChange('cards', wordId)}
+          />
+        </Suspense>
+      )}
+
+      {activeTab === 'learn' && !isPoetry && (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[320px_1fr]">
           {/* Left: Hero Progress Card */}
           <Card className="p-5 space-y-4">

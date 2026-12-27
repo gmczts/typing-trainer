@@ -1367,4 +1367,210 @@ export const MULTILINGUAL_DECONSTRUCTIONS: Partial<Record<LanguageId, WordDecons
       source: 'builtin',
     },
   ],
+  poetry: [
+    {
+      wordId: 'poetry:0',
+      word: '床前明月光，疑是地上霜。',
+      languageId: 'poetry',
+      tagline: '靜夜思 = 以寒霜錯覺寫月色，以一仰一俯收盡客愁',
+      diagram: {
+        svg: '<svg viewBox="0 0 320 120" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="248" cy="30" r="15" stroke="var(--brand, #c9381f)" stroke-width="2"/><line x1="234" y1="44" x2="112" y2="92" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/><line x1="242" y1="50" x2="156" y2="92" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="44" y="66" width="60" height="26" rx="3" stroke="currentColor" stroke-width="1.8"/><line x1="26" y1="92" x2="294" y2="92" stroke="currentColor" stroke-width="1.6"/><line x1="110" y1="98" x2="188" y2="98" stroke="var(--brand, #c9381f)" stroke-width="2" stroke-dasharray="6 4"/></svg>',
+        caption: '明月斜照地面 → 銀白如霜 → 仰望與低頭之間湧起鄉愁',
+      },
+      formula: { parts: ['銀白月色', '半醒寒意'], result: '疑是地上霜' },
+      primitiveScene:
+        '秋夜客舍裡半夢半醒，一道冷白光線斜斜落在地磚上。人在微涼恍惚中誤以為結了早霜，循光抬頭見圓月，旋即垂目想起遙遠家園。',
+      explanation: {
+        etymology: '唐代李白五言絕句，押下平七陽韻（光、霜、鄉）。全詩二十字全用極日常口語，不見半點生僻字，卻能穿透千年。',
+        contrast: {
+          refWord: '「疑是」vs.「宛如」',
+          lead: '「疑是」寫的是剎那間未經思考的真實錯覺，比純粹修辭的「宛如」更貼近深夜獨醒的孤清體感。',
+          body: '上聯由視覺（明月光）瞬間轉入觸覺與溫度（地上霜），下聯「舉頭」「低頭」用兩個極小動作完成由外景入內心的情緒大轉折。',
+        },
+        reminder: {
+          lead: '「床」一說為井欄，一說為胡床／臥榻；無論何解，重點都在「獨處清冷之夜」。',
+        },
+      },
+      clozeItems: [
+        { scene: '錯覺起筆', before: '床前明月光，', blank: '疑是地上霜', after: '。', translation: '床前灑落皎潔月光，恍惚間彷彿地上結了寒霜。' },
+        { scene: '仰觀外景', before: '', blank: '舉頭望明月', after: '，低頭思故鄉。', translation: '抬頭凝望天邊明月，低頭思念遙遠故鄉。' },
+        { scene: '歸束鄉心', before: '舉頭望明月，', blank: '低頭思故鄉', after: '。', translation: '低垂雙眼之際，滿腔思鄉之情自然湧現。' },
+      ],
+      punchline: {
+        target: '床前明月光，疑是地上霜；舉頭望明月，低頭思故鄉。',
+        native: '不寫一字「苦」與「冷」，只憑一片似霜月光，就讓千年旅人同感秋夜孤寒。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'poetry:4',
+      word: '白日依山盡，黃河入海流。',
+      languageId: 'poetry',
+      tagline: '登鸛雀樓 = 視覺向天際展開，格局向上一層推進',
+      diagram: {
+        svg: '<svg viewBox="0 0 320 120" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M24 94 L82 44 L132 76 L176 48 L224 94" stroke="currentColor" stroke-width="1.8"/><circle cx="110" cy="48" r="12" stroke="var(--brand, #c9381f)" stroke-width="2"/><path d="M180 94 Q230 78 296 92" stroke="currentColor" stroke-width="1.8"/><path d="M242 54 L276 54 L276 28 L259 16 L242 28 Z" stroke="currentColor" stroke-width="1.6"/><path d="M259 46 L259 24" stroke="var(--brand, #c9381f)" stroke-width="1.8"/></svg>',
+        caption: '前兩句水平拉開山河天地，後兩句垂直拔高一層樓臺',
+      },
+      formula: { parts: ['水平極目（山盡・海流）', '垂直登高（更上一層）'], result: '盛唐進取氣象' },
+      primitiveScene:
+        '站在蒲州黃河東岸的鸛雀樓上：西邊紅日正貼著群山輪廓緩緩沒入，腳下黃河則一路奔湧向東大海；視線到了盡頭，腳步便自然想再往上一層。',
+      explanation: {
+        etymology: '盛唐王之渙五言絕句，通篇四句皆對仗（白日對黃河、依山盡對入海流、欲窮對更上、千里目對一層樓），氣度宏大。',
+        contrast: {
+          refWord: '「依山盡」vs.「入海流」',
+          lead: '一靜一動、一西一東、一收一放——二十字裡裝進了整個中原大地的地理座標。',
+          body: '「窮」不是貧窮，而是動詞「極盡、望到盡頭」；因為實景寫得極闊，後二句說理才毫無說教感。',
+        },
+        reminder: {
+          lead: '押下平十一尤韻（流、樓）；前聯平仄「仄仄平平仄，平平仄仄平」是最標準的五言音律示範。',
+        },
+      },
+      clozeItems: [
+        { scene: '落日西沉', before: '', blank: '白日依山盡', after: '，黃河入海流。', translation: '夕陽依傍群山緩緩西沉。' },
+        { scene: '大河奔海', before: '白日依山盡，', blank: '黃河入海流', after: '。', translation: '滔滔黃河奔流向東注入大海。' },
+        { scene: '境界昇華', before: '欲窮千里目，', blank: '更上一層樓', after: '。', translation: '想看得更遠，就再登上一層高樓。' },
+      ],
+      punchline: {
+        target: '欲窮千里目，更上一層樓。',
+        native: '前兩句打開天地視野，後兩句把登樓動作昇華為永不止步的格局。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'poetry:7',
+      word: '孤舟簑笠翁，獨釣寒江雪。',
+      languageId: 'poetry',
+      tagline: '江雪 = 極大空白留白裡，一筆孤高不群的寒江墨點',
+      diagram: {
+        svg: '<svg viewBox="0 0 320 120" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M22 92 Q90 86 160 92 T298 90" stroke="currentColor" stroke-width="1.5"/><path d="M114 86 L206 86 L192 96 L128 96 Z" stroke="currentColor" stroke-width="1.8"/><path d="M148 64 L162 54 L176 64 Z" stroke="var(--brand, #c9381f)" stroke-width="1.8"/><line x1="162" y1="64" x2="162" y2="86" stroke="currentColor" stroke-width="1.8"/><path d="M174 72 Q204 54 222 88" stroke="var(--brand, #c9381f)" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="72" cy="30" r="2" fill="currentColor"/><circle cx="242" cy="28" r="2" fill="currentColor"/><circle cx="116" cy="22" r="2" fill="currentColor"/></svg>',
+        caption: '千山萬徑皆空（外框留白）→ 鏡頭驟縮至孤舟釣翁一點',
+      },
+      formula: { parts: ['千山萬徑（極大冰封）', '孤舟獨釣（極小定點）'], result: '孤高不屈風骨' },
+      primitiveScene:
+        '大雪封住無數山頭與小徑，飛鳥絕跡、行人斷絕。整張宣紙白茫茫一片，唯獨江心浮著一葉小舟，披簑戴笠的老翁正靜靜垂線釣雪。',
+      explanation: {
+        etymology: '唐代柳宗元貶居永州所作，押短促剛勁的入聲九屑韻（絕、滅、雪）。更巧的是四句首字暗藏「千萬孤獨」四字！',
+        contrast: {
+          refWord: '「釣魚」vs.「釣雪」',
+          lead: '天寒江凍原無魚可釣，偏寫「獨釣寒江雪」——釣的不是魚，而是一份不向世俗低頭的孤清心志。',
+          body: '前兩句「千山」「萬徑」把空間推到極大，後兩句「孤舟」「獨釣」將焦點縮到極小，形成極具張力的國畫留白構圖。',
+        },
+        reminder: {
+          lead: '「簑」讀 suō（草編雨衣），與「蓑」通；打字時輸入「蓑」或「簑」皆可過關。',
+        },
+      },
+      clozeItems: [
+        { scene: '冰封留白', before: '千山鳥飛絕，', blank: '萬徑人蹤滅', after: '。', translation: '群山飛鳥絕跡，萬條小徑也無人蹤。' },
+        { scene: '江心孤影', before: '', blank: '孤舟簑笠翁', after: '，獨釣寒江雪。', translation: '一葉孤舟上披簑戴笠的老翁。' },
+        { scene: '點題風骨', before: '孤舟簑笠翁，', blank: '獨釣寒江雪', after: '。', translation: '獨自在嚴寒江面上垂釣滿江飛雪。' },
+      ],
+      punchline: {
+        target: '千山鳥飛絕，萬徑人蹤滅；孤舟簑笠翁，獨釣寒江雪。',
+        native: '首字暗藏「千萬孤獨」，以極致寂靜的留白映照絕不妥協的骨氣。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'poetry:93',
+      word: '但願人長久，千里共嬋娟。',
+      languageId: 'poetry',
+      tagline: '水調歌頭 = 從出世凌空回落人間，用一輪共月縫合千里相思',
+      diagram: {
+        svg: '<svg viewBox="0 0 320 120" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="160" cy="34" r="16" stroke="var(--brand, #c9381f)" stroke-width="2"/><line x1="146" y1="48" x2="66" y2="94" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/><line x1="174" y1="48" x2="254" y2="94" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="62" cy="96" r="4" fill="currentColor"/><circle cx="258" cy="96" r="4" fill="currentColor"/><path d="M72 96 Q160 76 248 96" stroke="var(--brand, #c9381f)" stroke-width="1.6"/></svg>',
+        caption: '天上一輪嬋娟，同時照亮千里之外兩端的思念',
+      },
+      formula: { parts: ['千里相隔（空間阻絕）', '共賞一月（心靈相通）'], result: '豁達祝願' },
+      primitiveScene:
+        '中秋夜蘇軾在密州望月思念七年未見的弟弟蘇轍：先想乘風飛上月宮，轉念覺得高處孤寒不如留在人間；最後釋懷，只要兩端平安長久，抬頭便共享同一輪明月。',
+      explanation: {
+        etymology: '北宋蘇軾熙寧九年中秋作，「嬋娟」原指姿態美好，唐宋以來常借代明月（如孟郊「嬋娟江上月」）。',
+        contrast: {
+          refWord: '「怨別離」vs.「共嬋娟」',
+          lead: '多數懷人詞停留在「月圓人不圓」的遺憾，東坡卻把悲歡離合比作陰晴圓缺，用寬廣胸懷將苦愁化為祝福。',
+          body: '上句「人有悲歡離合，月有陰晴圓缺」以自然常理自我寬解，下句「但願人長久，千里共嬋娟」瞬間拉出全詞最溫暖的高光。',
+        },
+        reminder: {
+          lead: '「嬋娟」讀 chán juān，切記「嬋」為翹舌音 chán。',
+        },
+      },
+      clozeItems: [
+        { scene: '把酒問天', before: '明月幾時有，', blank: '把酒問青天', after: '。', translation: '端起酒杯向青天發問明月何時誕生。' },
+        { scene: '人生常理', before: '人有悲歡離合，', blank: '月有陰晴圓缺', after: '，此事古難全。', translation: '月有陰晴圓缺，世事自古難兩全。' },
+        { scene: '千古祝願', before: '但願人長久，', blank: '千里共嬋娟', after: '。', translation: '願彼此長久平安，千里之外共享明月。' },
+      ],
+      punchline: {
+        target: '但願人長久，千里共嬋娟。',
+        native: '距離拆散了團聚，卻拆不散抬頭共享同一輪月光的心意。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'poetry:110',
+      word: '眾裡尋他千百度，驀然回首，那人卻在，燈火闌珊處。',
+      languageId: 'poetry',
+      tagline: '青玉案・元夕 = 萬燈熱鬧作陪襯，回眸冷清處見真我',
+      diagram: {
+        svg: '<svg viewBox="0 0 320 120" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="62" cy="48" r="10" stroke="currentColor" stroke-width="1.5"/><circle cx="94" cy="40" r="12" stroke="currentColor" stroke-width="1.5"/><circle cx="128" cy="50" r="10" stroke="currentColor" stroke-width="1.5"/><circle cx="80" cy="70" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M148 60 Q188 30 226 58" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 4"/><circle cx="252" cy="64" r="13" stroke="var(--brand, #c9381f)" stroke-width="2.2"/><circle cx="252" cy="64" r="3.5" fill="var(--brand, #c9381f)"/></svg>',
+        caption: '左側繁華燈海千樹 → 一記回頭 → 右側稀疏處獨亮一燈',
+      },
+      formula: { parts: ['繁華萬燈（反襯）', '驀然回首（頓悟）'], result: '燈火闌珊處' },
+      primitiveScene:
+        '元宵夜臨安街頭花燈如晝、車馬喧騰，你在萬千人潮中苦尋千百遍都撲空；就在燈會將散、忽然轉身回望冷清角落的那一秒，那人正安靜站在微弱燈火下。',
+      explanation: {
+        etymology: '南宋辛棄疾作。清末學者王國維在《人間詞話》中引此句為古今成大事業、大學問者必經的第三重「豁然頓悟」境界。',
+        contrast: {
+          refWord: '「花千樹」vs.「燈火闌珊」',
+          lead: '前面鋪陳八句極致璀璨，全為了最後一句「燈火闌珊」的反差蓄勢——不隨波逐流者，自然不在最喧囂處。',
+          body: '「驀然」寫不經意間的頓悟瞬間；「闌珊」意為稀疏暗淡，既寫實景燈火將殘，亦象徵詞人自守孤高的節操。',
+        },
+        reminder: {
+          lead: '「驀然」讀 mò rán（突然），切勿誤讀作 mù rán。',
+        },
+      },
+      clozeItems: [
+        { scene: '元宵盛景', before: '東風夜放花千樹，更吹落、', blank: '星如雨', after: '。', translation: '春風彷彿吹開千樹花燈，又吹落滿天如星雨般的焰火。' },
+        { scene: '苦尋頓悟', before: '眾裡尋他千百度，', blank: '驀然回首', after: '，那人卻在，燈火闌珊處。', translation: '在人群中尋找千百遍後忽然回頭。' },
+        { scene: '冷清真境', before: '那人卻在，', blank: '燈火闌珊處', after: '。', translation: '她正靜靜立在燈火稀疏暗淡的角落。' },
+      ],
+      punchline: {
+        target: '眾裡尋他千百度，驀然回首，那人卻在，燈火闌珊處。',
+        native: '真正值得守候的人與答案，往往不在最喧鬧的燈海中央，而在安靜的轉身處。',
+      },
+      source: 'builtin',
+    },
+    {
+      wordId: 'poetry:136',
+      word: '知否，知否？應是綠肥紅瘦。',
+      languageId: 'poetry',
+      tagline: '如夢令 = 以「肥」「瘦」二字賦予草木體態，四字寫盡惜春',
+      diagram: {
+        svg: '<svg viewBox="0 0 320 120" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M52 94 Q102 68 144 42" stroke="currentColor" stroke-width="1.8"/><ellipse cx="106" cy="52" rx="26" ry="13" transform="rotate(-20 106 52)" stroke="currentColor" stroke-width="1.9"/><ellipse cx="128" cy="76" rx="22" ry="11" transform="rotate(14 128 76)" stroke="currentColor" stroke-width="1.8"/><path d="M214 48 Q228 38 232 54 Q218 62 214 48 Z" stroke="var(--brand, #c9381f)" stroke-width="2"/><path d="M242 78 Q254 70 256 84 Q244 90 242 78 Z" stroke="var(--brand, #c9381f)" stroke-width="1.8" stroke-dasharray="3 2"/></svg>',
+        caption: '左：雨後飽滿舒展之綠葉（綠肥）｜右：風後零落稀薄之殘花（紅瘦）',
+      },
+      formula: { parts: ['綠（葉）＋肥（茂盛）', '紅（花）＋瘦（凋零）'], result: '四字定格暮春畫面' },
+      primitiveScene:
+        '春夜一場急風細雨後，晨起問捲簾侍女海棠花如何，侍女漫不經心說「還跟昨天一樣」；女詞人連聲追問「你知道嗎？經過風雨，早就該是綠葉豐滿、紅花凋零了！」',
+      explanation: {
+        etymology: '北宋李清照青年成名之作，僅三十三字卻藏著完整的問答戲劇張力，憑「綠肥紅瘦」四字轟動汴京詞壇。',
+        contrast: {
+          refWord: '「海棠依舊」vs.「綠肥紅瘦」',
+          lead: '侍女眼裡是粗枝大葉的「依舊」，詞人心裡卻是一片花瓣都放不下的細膩惜春——兩句對照立見神韻。',
+          body: '以色彩字「綠」「紅」借代葉與花，再以形容體態的「肥」「瘦」擬人化，凝縮度與畫面感雙雙封神。',
+        },
+        reminder: {
+          lead: '「雨疏風驟」的「疏」指雨點稀疏、「驟」指風勢急猛，正因為風大才把紅花吹「瘦」。',
+        },
+      },
+      clozeItems: [
+        { scene: '春夜風雨', before: '昨夜', blank: '雨疏風驟', after: '，濃睡不消殘酒。', translation: '昨夜雨疏風急，沉睡仍未消去殘酒。' },
+        { scene: '對話張力', before: '試問捲簾人，卻道', blank: '海棠依舊', after: '。', translation: '問捲簾侍女，她卻回答海棠花依舊。' },
+        { scene: '千古煉字', before: '知否，知否？應是', blank: '綠肥紅瘦', after: '。', translation: '你知道嗎？現在應當是綠葉繁茂、紅花稀疏了。' },
+      ],
+      punchline: {
+        target: '知否，知否？應是綠肥紅瘦。',
+        native: '四個字同時完成了借代、對仗、色彩對比與惜春深情，是宋詞煉字的最高示範。',
+      },
+      source: 'builtin',
+    },
+  ],
 }

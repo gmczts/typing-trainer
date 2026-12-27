@@ -24,14 +24,16 @@ const EMBLEM_FALLBACK: Record<LanguageId, string> = {
   japanese: 'あ',
   'japanese-vocab': '語',
   chinese: '拼',
+  poetry: '詩',
 }
 
-type LangCategory = 'all' | 'active' | 'grammar' | 'sinitic' | 'european' | 'jk'
+type LangCategory = 'all' | 'active' | 'poetry' | 'grammar' | 'sinitic' | 'european' | 'jk'
 type SortMode = 'smart' | 'default'
 
 const CATEGORY_TABS: readonly { id: LangCategory; label: string }[] = [
   { id: 'all', label: '全部' },
   { id: 'active', label: '進行中' },
+  { id: 'poetry', label: '古典詩詞' },
   { id: 'grammar', label: '文法專區' },
   { id: 'sinitic', label: '漢語方言' },
   { id: 'european', label: '歐語' },
@@ -45,7 +47,7 @@ const GRAMMAR_IDS = new Set<LanguageId>([
   'german-grammar',
 ])
 
-const LANG_GROUP: Record<LanguageId, Exclude<LangCategory, 'all' | 'active' | 'grammar'>> = {
+const LANG_GROUP: Record<LanguageId, Exclude<LangCategory, 'all' | 'active' | 'grammar' | 'poetry'>> = {
   english: 'european',
   spanish: 'european',
   'spanish-grammar': 'european',
@@ -54,6 +56,7 @@ const LANG_GROUP: Record<LanguageId, Exclude<LangCategory, 'all' | 'active' | 'g
   cantonese: 'sinitic',
   wu: 'sinitic',
   chinese: 'sinitic',
+  poetry: 'sinitic',
   korean: 'jk',
   'korean-grammar': 'jk',
   japanese: 'jk',
@@ -112,6 +115,7 @@ export function HomeScreen({ onSelect, onQuickReview }: HomeScreenProps) {
     const filtered = enriched.filter((item) => {
       if (category === 'all') return true
       if (category === 'active') return item.started || item.dueCount > 0
+      if (category === 'poetry') return item.meta.id === 'poetry'
       if (category === 'grammar') return GRAMMAR_IDS.has(item.meta.id)
       return LANG_GROUP[item.meta.id] === category
     })
