@@ -421,7 +421,7 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
     >
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] animate-pop" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[88vh] w-[min(95vw,600px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-surface text-foreground shadow-xl focus:outline-none">
+        <Dialog.Content className="fixed left-1/2 top-[calc(var(--vv)/2)] z-50 flex max-h-[calc(var(--vv)-1.5rem)] w-[min(95vw,600px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-surface text-foreground shadow-xl focus:outline-none">
           {/* Header */}
           <div className="flex items-start justify-between gap-4 border-b border-border px-6 pb-4 pt-5">
             <div>
@@ -587,7 +587,7 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
               <div className="space-y-4">
                 <div className="space-y-2">
                   <div className="text-xs font-semibold text-muted-foreground">預設練習模式（Alt+M 循環切換）</div>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {SCAFFOLD_MODES.map((m) => (
                       <button
                         key={m.value}
