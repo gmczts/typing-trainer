@@ -300,12 +300,14 @@ export function buildShuangpinKeyboardProfile(schemeId: ShuangpinSchemeId): Keyb
     caps[k] = {
       top: ini ?? '—',
       bottom: fins.join(' · '),
+      bottomLines: fins.length > 0 ? [fins.join(' ')] : undefined,
     }
   }
 
   return {
     kind: 'qwerty-dual',
     caps,
+    finalColorFamily: 'mandarin',
     legend: spec.legend,
   }
 }

@@ -76,8 +76,10 @@ export interface LichenCantoneseSchemeSpec {
   zeroInitialAliasVowels: readonly string[]
   /** Final body (toneless lowercase Jyutping) -> single physical key. */
   finals: Record<string, string>
-  /** Compact bottom-cap labels for the interactive 26-key QWERTY keyboard. */
+  /** Compact bottom-cap labels for the interactive 26-key QWERTY keyboard (legacy single-string summary). */
   keyCapFinals: Record<string, string>
+  /** Complete 1–2 line final layout per keycap (mirrors LichenIME v21.5.1 full-finals display). */
+  keyCapFinalLines: Record<string, string[]>
   /** Grouped reference tables for KeymapLabView & KeymapDrill. */
   finalGroups: FinalGroupDef[]
   /** Keyboard legend line. */
@@ -152,6 +154,14 @@ export const LICHEN_CANTONESE_SCHEMES: Record<LichenCantoneseSchemeId, LichenCan
       b: 'ou',
       n: 'n',
       m: 'm',
+    },
+    keyCapFinalLines: {
+      q: ['iu ik'], w: ['ai aai'], e: ['e ei'], r: ['an aan'], t: ['at aat'],
+      y: ['ing eng'], u: ['u ui'], i: ['i ip'], o: ['o'], p: ['au aau'],
+      a: ['a aa'], s: ['ong ok'], d: ['ang aang'], f: ['am aam', 'ap aap'], g: ['ung uk'],
+      h: ['on ot'], j: ['in it', 'im'], k: ['eoi', 'eon eot'], l: ['oeng oi', 'oek oe'],
+      z: ['ek'], x: ['ak aak'], c: ['un ut'], v: ['yun yu', 'yut ng'], b: ['ou'],
+      n: ['—'], m: ['m'],
     },
     finalGroups: [
       {
@@ -287,6 +297,14 @@ export const LICHEN_CANTONESE_SCHEMES: Record<LichenCantoneseSchemeId, LichenCan
       n: 'am · ap',
       m: 'in · it',
     },
+    keyCapFinalLines: {
+      q: ['ang aang'], w: ['oi on'], e: ['ei'], r: ['oeng', 'oek oe'], t: ['iu'],
+      y: ['ong ok'], u: ['ui u'], i: ['i ip'], o: ['o ot'], p: ['e ek'],
+      a: ['aa a'], s: ['ou'], d: ['au aau'], f: ['eoi m', 'eon eot'], g: ['yun un', 'yut ut'],
+      h: ['ing eng'], j: ['ung uk'], k: ['ai aai'], l: ['an aan'],
+      z: ['im'], x: ['ak aak'], c: ['at aat'], v: ['ik'], b: ['yu ng'],
+      n: ['am aam', 'ap aap'], m: ['in it'],
+    },
     finalGroups: [
       {
         title: '韻母 · a 韻',
@@ -414,6 +432,14 @@ export const LICHEN_CANTONESE_SCHEMES: Record<LichenCantoneseSchemeId, LichenCan
       b: 'ik',
       n: 'in · it',
       m: 'ong · ok',
+    },
+    keyCapFinalLines: {
+      q: ['iu'], w: ['ak aak', 'ang aang'], e: ['ei'], r: ['yun un', 'yut ut'], t: ['im', 'eon eot'],
+      y: ['aan', 'on ot'], u: ['am aam', 'ap aap'], i: ['i ip'], o: ['o'], p: ['e ek'],
+      a: ['aa a'], s: ['at aat'], d: ['an'], f: ['ai'], g: ['eoi', 'ui m'],
+      h: ['ing eng'], j: ['ung uk'], k: ['ou'], l: ['au aau'],
+      z: ['aai'], x: ['oi'], c: ['yu u', 'ng'], v: ['oeng', 'oek oe'], b: ['ik'],
+      n: ['in it'], m: ['ong ok'],
     },
     finalGroups: [
       {
@@ -543,6 +569,14 @@ export const LICHEN_CANTONESE_SCHEMES: Record<LichenCantoneseSchemeId, LichenCan
       b: 'ik',
       n: 'am · ap',
       m: 'ong · ok',
+    },
+    keyCapFinalLines: {
+      q: ['iu'], w: ['at aat'], e: ['an'], r: ['oeng', 'oek oe'], t: ['im', 'eon eot'],
+      y: ['aan', 'on ot'], u: ['ing eng'], i: ['ai'], o: ['in it'], p: ['e ek'],
+      a: ['aa a'], s: ['ei'], d: ['au aau'], f: ['eoi', 'ui m'], g: ['yun un', 'yut ut'],
+      h: ['ung uk'], j: ['o'], k: ['ou'], l: ['i ip'],
+      z: ['aai'], x: ['oi'], c: ['yu u', 'ng'], v: ['ak aak', 'ang aang'], b: ['ik'],
+      n: ['am aam', 'ap aap'], m: ['ong ok'],
     },
     finalGroups: [
       {
@@ -891,11 +925,13 @@ export function buildLichenCantoneseKeyboardProfile(
     caps[key] = {
       top: initMap.get(key),
       bottom: spec.keyCapFinals[key],
+      bottomLines: spec.keyCapFinalLines[key],
     }
   }
   return {
     kind: 'qwerty-dual',
     caps,
+    finalColorFamily: 'cantonese',
     legend: spec.legend,
   }
 }

@@ -528,15 +528,25 @@ for (const g of SGPB_FINAL_GROUPS) {
 
 const sgpbKeyboardCaps: Record<string, KeyboardKeyCap> = {}
 for (const key of 'abcdefghijklmnopqrstuvwxyz') {
+  const bottom = sgpbFinalMap.get(key)
+  const toks = bottom ? bottom.split(' · ').filter(Boolean) : []
+  const bottomLines =
+    toks.length >= 3
+      ? [toks.slice(0, 2).join(' '), toks.slice(2).join(' ')]
+      : toks.length > 0
+        ? [toks.join(' ')]
+        : undefined
   sgpbKeyboardCaps[key] = {
     top: sgpbInitialMap.get(key),
-    bottom: sgpbFinalMap.get(key),
+    bottom,
+    bottomLines,
   }
 }
 
 const sgpbKeyboardProfile: KeyboardProfile = {
   kind: 'qwerty-dual',
   caps: sgpbKeyboardCaps,
+  finalColorFamily: 'cantonese',
   referenceImageUrl: sgpbKeymapUrl,
   referenceImageAlt: 'SGPB 粵語雙拼完整鍵位圖',
   legend: 'SGPB 雙拼 · 上行聲母（gw→R · kw→U · ng→V）｜下行韻母家族',

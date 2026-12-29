@@ -253,6 +253,8 @@ export interface LanguageOptionDef {
 export interface KeyboardKeyCap {
   top?: string
   bottom?: string
+  /** Optional explicit 1–2 line final layout for per-final color-coded keycaps (e.g. ["yun un", "yut ut"]). */
+  bottomLines?: string[]
   shift?: string
 }
 
@@ -260,6 +262,8 @@ export interface KeyboardKeyCap {
 export interface KeyboardProfile {
   kind: 'qwerty-dual' | 'qwerty-jamo' | 'accent-bar' | 'none'
   caps?: Record<string, KeyboardKeyCap>
+  /** When set on `qwerty-dual`, colors each final by usage tier with adjacent anti-collision. */
+  finalColorFamily?: 'cantonese' | 'mandarin'
   accentKeys?: string[]
   referenceImageUrl?: string
   referenceImageAlt?: string

@@ -1,3 +1,9 @@
+import {
+  FINAL_TIER_CSS_VARS,
+  FINAL_TIER_LEGEND,
+  resolveKeycapFinalLines,
+  type FinalColorFamily,
+} from '../core/doublePinyinColors'
 import type { KeyboardKeyCap, KeyboardProfile, KeyStrokeHint } from '../core/types'
 import { cn } from '../lib/utils'
 
@@ -21,6 +27,7 @@ const DEFAULT_ACCENT_KEYS = ['á', 'é', 'í', 'ó', 'ú', 'ü', 'ñ'] as const
 function DualKeyCap({
   letter,
   cap,
+  finalColorFamily,
   isActive,
   isNext,
   compact,
@@ -28,6 +35,7 @@ function DualKeyCap({
 }: {
   letter: string
   cap?: KeyboardKeyCap
+  finalColorFamily?: FinalColorFamily
   isActive: boolean
   isNext: boolean
   compact: boolean
@@ -35,6 +43,15 @@ function DualKeyCap({
 }) {
   const initial = cap?.top && cap.top !== '—' ? cap.top : ''
   const finalFamily = cap?.bottom ?? ''
+  const rawLines = cap?.bottomLines ?? (finalFamily ? [finalFamily] : [])
+  const coloredLines =
+    finalColorFamily && rawLines.length > 0
+      ? resolveKeycapFinalLines(rawLines, finalColorFamily)
+      : null
+  const isMultiLine = Boolean(coloredLines && coloredLines.length > 1)
+  const longestLineLen = coloredLines
+    ? Math.max(...coloredLines.map((line) => line.map((t) => t.text).join(' ').length))
+    : finalFamily.length
 
   return (
     <button
@@ -45,7 +62,7 @@ function DualKeyCap({
       aria-label={`鍵位 ${letter.toUpperCase()}${initial ? ` 聲母 ${initial}` : ''}${finalFamily ? ` 韻母 ${finalFamily}` : ''}`}
       className={cn(
         'flex flex-1 flex-col items-center justify-between rounded-[7px] border text-center transition-[transform,background-color,border-color,color,box-shadow] select-none',
-        compact ? 'min-h-[42px] px-0.5 py-0.5' : 'min-h-[52px] px-1 py-1',
+        compact ? 'min-h-[44px] px-0.5 py-0.5' : 'min-h-[54px] px-1 py-1',
         isActive
           ? '-translate-y-0.5 border-brand bg-brand text-white shadow-sm'
           : isNext
@@ -68,15 +85,51 @@ function DualKeyCap({
           </span>
         )}
       </div>
-      <div
-        className={cn(
-          'w-full truncate font-medium leading-tight',
-          compact ? 'text-[9px]' : 'text-[10px] sm:text-[11px]',
-          isActive ? 'text-white' : 'text-muted-foreground',
-        )}
-      >
-        {finalFamily || '\u00a0'}
-      </div>
+      {coloredLines && coloredLines.length > 0 ? (
+        <div
+          className={cn(
+            'flex w-full flex-col items-center justify-end font-mono font-extrabold',
+            isMultiLine
+              ? compact
+                ? 'gap-0 text-[8.5px] leading-[1.08]'
+                : longestLineLen >= 8
+                  ? 'gap-0 text-[9.5px] leading-[1.12] tracking-tight'
+                  : 'gap-0 text-[10px] leading-[1.14]'
+              : compact
+                ? 'text-[9.5px] leading-tight'
+                : longestLineLen >= 8
+                  ? 'text-[10px] leading-tight tracking-tight'
+                  : 'text-[11px] sm:text-[11.5px] leading-tight',
+          )}
+        >
+          {coloredLines.map((line, li) => (
+            <div
+              key={li}
+              className="flex max-w-full flex-nowrap items-center justify-center gap-1 whitespace-nowrap"
+            >
+              {line.map((tok, ti) => (
+                <span
+                  key={`${tok.text}-${ti}`}
+                  style={isActive ? undefined : { color: FINAL_TIER_CSS_VARS[tok.tier] }}
+                  className={isActive ? 'text-white' : undefined}
+                >
+                  {tok.text}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div
+          className={cn(
+            'w-full truncate font-medium leading-tight',
+            compact ? 'text-[9px]' : 'text-[10px] sm:text-[11px]',
+            isActive ? 'text-white' : 'text-muted-foreground',
+          )}
+        >
+          {finalFamily || '\u00a0'}
+        </div>
+      )}
     </button>
   )
 }
@@ -174,9 +227,10 @@ export function InteractiveKeyboard({
 
   // 1. Accent / Diacritic Bar (e.g. Spanish á é í ó ú ü ñ)
   if (profile.kind === 'accent-bar') {
-    const keys = profile.accentKeys && profile.accentKeys.length > 0
-      ? profile.accentKeys
-      : DEFAULT_ACCENT_KEYS
+    const keys =
+      profile.accentKeys && profile.accentKeys.length > 0
+        ? profile.accentKeys
+        : DEFAULT_ACCENT_KEYS
 
     return (
       <div className={cn('flex flex-col items-center gap-1.5', className)}>
@@ -219,16 +273,12 @@ export function InteractiveKeyboard({
     )
   }
 
-  // 2. QWERTY Dual-Role (SGPB / Mandarin Shuangpin) & QWERTY Jamo (KS X 5002 2-Bulsik)
+  // 2. QWERTY Dual-Role (Cantonese / Mandarin Shuangpin) & QWERTY Jamo (KS X 5002 2-Bulsik)
   const isJamo = profile.kind === 'qwerty-jamo'
   const showShiftBanner = isJamo && primaryHint?.shift === true
   const hasSemicolonKey = !isJamo && Boolean(profile.caps?.[';'])
   const rows: readonly (readonly string[])[] = hasSemicolonKey
-    ? [
-        QWERTY_ROWS[0],
-        [...QWERTY_ROWS[1], ';'],
-        QWERTY_ROWS[2],
-      ]
+    ? [QWERTY_ROWS[0], [...QWERTY_ROWS[1], ';'], QWERTY_ROWS[2]]
     : QWERTY_ROWS
 
   return (
@@ -280,6 +330,7 @@ export function InteractiveKeyboard({
                   key={letter}
                   letter={letter}
                   cap={cap}
+                  finalColorFamily={profile.finalColorFamily}
                   isActive={isActive}
                   isNext={isNext}
                   compact={compact}
@@ -291,10 +342,33 @@ export function InteractiveKeyboard({
         ))}
       </div>
 
-      {profile.legend && (
-        <p className="mt-2 text-center text-[11px] leading-relaxed text-muted-foreground">
-          {profile.legend}
-        </p>
+      {(profile.legend || profile.finalColorFamily) && (
+        <div className="mt-2 flex flex-col items-center gap-1">
+          {profile.finalColorFamily && (
+            <div
+              className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-[10.5px] font-semibold"
+              aria-label="韻母使用頻率四階色標"
+            >
+              <span className="text-muted-foreground">韻母頻率：</span>
+              {FINAL_TIER_LEGEND.map((item) => (
+                <span key={item.tier} className="inline-flex items-center gap-1">
+                  <span
+                    className="inline-block h-2 w-2 rounded-full"
+                    style={{ backgroundColor: item.cssVar }}
+                    aria-hidden="true"
+                  />
+                  <span style={{ color: item.cssVar }}>{item.label}</span>
+                </span>
+              ))}
+              <span className="text-muted-foreground">（同鍵相鄰自動錯色）</span>
+            </div>
+          )}
+          {profile.legend && (
+            <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
+              {profile.legend}
+            </p>
+          )}
+        </div>
       )}
     </div>
   )

@@ -51,6 +51,12 @@
   --lang-japanese: #6741b8;
   --lang-chinese: #0f6b64;
 
+  /* Double-Pinyin 4-Tier Usage Frequency Colors (WCAG AA+ on #F0EBE0 warm keycaps: 4.93–6.25:1) */
+  --final-t1: #c4220e;
+  --final-t2: #004fc4;
+  --final-t3: #0a6e43;
+  --final-t4: #9e1478;
+
   /* Typography */
   --font-display: "Noto Serif TC", "Songti TC", Georgia, serif;
   --font-body: "Atkinson Hyperlegible", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
@@ -108,6 +114,12 @@
   --danger-soft: rgba(248, 113, 113, 0.15);
   --success: #4ade80;
   --success-soft: rgba(74, 222, 128, 0.14);
+
+  /* Double-Pinyin 4-Tier Usage Frequency Colors (WCAG AA+/AAA on #272420 dark keycaps: 6.56–10.76:1) */
+  --final-t1: #ffd24c;
+  --final-t2: #4ce0ff;
+  --final-t3: #5cf29b;
+  --final-t4: #ff7eb6;
 
   /* Depth — hairlines & subtle inset highlight */
   --shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.05);
