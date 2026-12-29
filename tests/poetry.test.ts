@@ -221,8 +221,15 @@ describe('Classical Poetry plugin (src/languages/poetry/adapter.ts)', () => {
         ).toBe(true)
       }
 
-      // Live per-Hanzi match counter on line 0
+      // Live per-Hanzi match counter on line 0 & Y->J alias tolerance
       const line0Typing = resolvePoetryTyping(line0, { inputScheme: yueScheme, toneMode: 'toneless' })
+      // Line 0 contains 月 (jyut6) and 疑 (ji4); replacing initial j -> y at syllable starts must match
+      const yAliasCanonical = line0Typing.canonical.replace(/(..)/g, (pair) =>
+        pair.startsWith('j') ? `y${pair[1]!}` : pair,
+      )
+      expect(
+        poetryMatches(yAliasCanonical, line0, { inputScheme: yueScheme, toneMode: 'toneless' }),
+      ).toBe(true)
       const partial = countMatchedHanzi(
         line0Typing.canonical.slice(0, 6),
         line0.script.text,

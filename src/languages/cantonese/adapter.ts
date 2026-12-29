@@ -34,6 +34,7 @@ import {
   buildLichenCantoneseKeyboardProfile,
   buildLichenCantoneseKeymapGroups,
   encodeWordLichenCantonese,
+  evaluateLichenCantoneseInput,
   isLichenCantoneseScheme,
   LICHEN_CANTONESE_SCHEMES,
   type CantoneseInputScheme,
@@ -309,14 +310,62 @@ function commonPrefixLength(a: string, b: string): number {
   return i
 }
 
+const HAS_CJK_RE = /[\u3400-\u9fff]/
+
+function evaluateDirectHanziCommit(input: string, wordText: string): EvaluationResult {
+  const inputChars = [...input.trim().replace(/\s+/g, '')]
+  const targetChars = [...wordText.trim()]
+  const targetLength = targetChars.length
+  let matched = 0
+  while (
+    matched < inputChars.length &&
+    matched < targetLength &&
+    inputChars[matched] === targetChars[matched]
+  ) {
+    matched++
+  }
+
+  if (matched === inputChars.length) {
+    if (matched === targetLength) {
+      return { status: 'match', matchedLength: targetLength, targetLength }
+    }
+    return { status: 'prefix', matchedLength: matched, targetLength }
+  }
+  return { status: 'mismatch', matchedLength: matched, targetLength }
+}
+
 export function cantoneseEvaluate(
   input: string,
   word: Lexeme,
   options?: Record<string, string>,
 ): EvaluationResult {
+  const scheme = activeCantoneseSchemeOf(options)
   const toneMode = options?.toneMode ?? 'toneless'
+  const rawTrimmed = input.trim()
+
+  // Allow mobile OS Cantonese IME (e.g. LichenIME 粵雙3 in Chinese mode) to commit target Hanzi directly in toneless mode
+  if (toneMode !== 'toned' && rawTrimmed.length > 0 && HAS_CJK_RE.test(rawTrimmed)) {
+    return evaluateDirectHanziCommit(rawTrimmed, word.script.text)
+  }
+
+  // LichenIME v1/v2 Cantonese Double Jyutping: accept canonical + all Rime derive aliases (y->j, mm, vv/ii, vowel double-tap)
+  if (isLichenCantoneseScheme(scheme) && word.phonetics.primary) {
+    const res = evaluateLichenCantoneseInput(
+      rawTrimmed,
+      word.phonetics.primary,
+      scheme,
+      toneMode === 'toned',
+    )
+    return {
+      status: res.status,
+      matchedLength: res.matchedLength,
+      targetLength: res.targetLength,
+      expectedKeys: res.expectedKey ? [{ key: res.expectedKey }] : undefined,
+    }
+  }
+
   const activeTyping = resolveCantoneseTyping(word, options)
-  const v = input.trim().toLowerCase().replace(/\s+/g, '')
+  const v = rawTrimmed.toLowerCase().replace(/\s+/g, '')
   const canonical = activeTyping.canonical
   const strict = activeTyping.strictAnswer ?? canonical
 

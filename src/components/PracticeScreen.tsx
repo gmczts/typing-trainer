@@ -17,6 +17,7 @@ import {
   Shuffle,
   SkipForward,
   Sparkles,
+  SlidersHorizontal,
   Star,
   Timer,
   Volume2,
@@ -69,10 +70,13 @@ export interface PracticeScreenProps {
   onGoLevel?: (level: number) => void
 }
 
-function neutralPlaceholder(kind: LanguagePlugin['keyboardProfile']['kind']): string {
+function neutralPlaceholder(
+  kind: LanguagePlugin['keyboardProfile']['kind'],
+  pluginId?: LanguagePlugin['id'],
+): string {
   switch (kind) {
     case 'qwerty-dual':
-      return '輸入雙拼碼…'
+      return pluginId === 'cantonese' ? '輸入雙拼碼或漢字…' : '輸入雙拼碼…'
     case 'qwerty-jamo':
       return '輸入韓文…'
     case 'accent-bar':
@@ -235,6 +239,8 @@ export function PracticeScreen({
   const [composing, setComposing] = useState(false)
   const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0)
   const [noteExpanded, setNoteExpanded] = useState(() => preferences.autoExpandNotes)
+  const [noteDialogOpen, setNoteDialogOpen] = useState(false)
+  const [optionsOpen, setOptionsOpen] = useState(false)
   const [keymapOpen, setKeymapOpen] = useState(false)
 
   const inputRef = useRef<HTMLInputElement>(null)
@@ -286,6 +292,7 @@ export function PracticeScreen({
     setComposing(false)
     setHintLevel(0)
     setNoteExpanded(preferences.autoExpandNotes)
+    setNoteDialogOpen(false)
     automatonRef.current = HangulAutomaton.create()
     inputRef.current?.focus()
   }, [session.index, sessionId, preferences.autoExpandNotes])
@@ -447,7 +454,7 @@ export function PracticeScreen({
   // Keyboard shortcuts during practice & summary (Alt+key works while typing; Summary supports Enter/R/W/Esc)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (keymapOpen) return
+      if (keymapOpen || optionsOpen || noteDialogOpen) return
 
       if (session.phase === 'summary') {
         const target = e.target as HTMLElement | null
@@ -526,6 +533,8 @@ export function PracticeScreen({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [
     keymapOpen,
+    optionsOpen,
+    noteDialogOpen,
     session.phase,
     session.wrongEntries,
     activeCustomWords,
@@ -708,6 +717,13 @@ export function PracticeScreen({
 
   const headwordFont = scriptFontClass(word.script.lang)
 
+  const primaryOption = plugin.options?.[0]
+  const primaryOptionLabel = primaryOption
+    ? (primaryOption.choices.find(
+        (c) => c.value === (typingOptions[primaryOption.id] ?? primaryOption.defaultValue),
+      )?.label ?? primaryOption.label)
+    : null
+
   return (
     <div
       className={cn(
@@ -791,6 +807,86 @@ export function PracticeScreen({
 
         {/* Mode & Language Options Controls */}
         <div className={cn('flex items-center gap-1', !compact && 'flex-wrap gap-1.5')}>
+          {/* Compact Mobile Per-Language Options Picker (e.g. Cantonese v1/v2 schemes & tone mode) */}
+          {compact && plugin.options && plugin.options.length > 0 && (
+            <Dialog.Root
+              open={optionsOpen}
+              onOpenChange={(next) => {
+                setOptionsOpen(next)
+                if (!next) {
+                  window.requestAnimationFrame(() => inputRef.current?.focus())
+                }
+              }}
+            >
+              <Dialog.Trigger asChild>
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  className="inline-flex max-w-[92px] items-center gap-1 rounded-md border border-brand/35 bg-brand-soft px-2 py-1 text-[11px] font-semibold text-brand"
+                  aria-label="切換語言與輸入方案"
+                  title="點擊切換輸入方案與聲調模式"
+                >
+                  <SlidersHorizontal className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{primaryOptionLabel ?? '方案'}</span>
+                </button>
+              </Dialog.Trigger>
+              <Dialog.Portal>
+                <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px]" />
+                <Dialog.Content className="fixed inset-x-3 top-10 z-50 mx-auto max-h-[75dvh] max-w-md overflow-y-auto rounded-2xl border border-border bg-surface p-4 text-foreground shadow-2xl focus:outline-none">
+                  <div className="mb-3 flex items-center justify-between gap-2 border-b border-border pb-2.5">
+                    <Dialog.Title className="text-sm font-bold text-foreground">
+                      {plugin.name} · 方案與模式設定
+                    </Dialog.Title>
+                    <Dialog.Close asChild>
+                      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="關閉方案設定">
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </Dialog.Close>
+                  </div>
+                  <div className="space-y-3.5">
+                    {plugin.options.map((opt) => {
+                      const currentVal = typingOptions[opt.id] ?? opt.defaultValue
+                      return (
+                        <div key={opt.id} className="space-y-1.5">
+                          <div className="text-xs font-semibold text-muted-foreground">{opt.label}</div>
+                          <div className="flex flex-wrap gap-1.5" role="group" aria-label={opt.label}>
+                            {opt.choices.map((choice) => {
+                              const active = currentVal === choice.value
+                              return (
+                                <button
+                                  key={choice.value}
+                                  type="button"
+                                  aria-pressed={active}
+                                  onClick={() => {
+                                    setLanguageOption(plugin.id, opt.id, choice.value)
+                                    setValue('')
+                                  }}
+                                  className={cn(
+                                    'rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                                    active
+                                      ? 'border-brand bg-brand text-white shadow-xs'
+                                      : 'border-border bg-surface-raised text-foreground hover:border-border-strong',
+                                  )}
+                                >
+                                  {choice.label}
+                                </button>
+                              )
+                            })}
+                          </div>
+                          {opt.choices.find((c) => c.value === currentVal)?.description && (
+                            <p className="text-[11px] leading-relaxed text-muted-foreground">
+                              {opt.choices.find((c) => c.value === currentVal)?.description}
+                            </p>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </Dialog.Content>
+              </Dialog.Portal>
+            </Dialog.Root>
+          )}
+
           {/* Scaffolding Mode Switcher — compact single cycling button vs full 3-pill switcher */}
           {compact ? (
             <button
@@ -961,7 +1057,10 @@ export function PracticeScreen({
       >
         <div
           key={session.shakeKey}
-          className={cn(session.shakeKey > 0 && 'animate-shake', 'my-auto')}
+          className={cn(
+            session.shakeKey > 0 && 'animate-shake',
+            'flex min-h-full flex-col justify-center py-0.5',
+          )}
         >
           <section
             className={cn(
@@ -1125,31 +1224,61 @@ export function PracticeScreen({
               </div>
             )}
 
-            {/* Linguistic Note Panel (collapsible in compact mode) */}
+            {/* Linguistic Note Panel — opens cleanly as an overlay dialog in compact mobile mode so card is never clipped */}
             {word.linguisticNote && !hideHeadword && (
-              <div className={cn(compact ? 'mt-2' : 'mt-3.5')}>
+              <div className={cn(compact ? 'mt-1.5' : 'mt-3.5')}>
                 {compact ? (
-                  <div>
-                    <button
-                      type="button"
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => setNoteExpanded((v) => !v)}
-                      className="inline-flex items-center gap-1 rounded-md bg-surface-raised px-2.5 py-1 text-xs font-medium text-muted-foreground"
-                    >
-                      <BookMarked className="h-3 w-3" />
-                      <span>{word.linguisticNote.badge}</span>
-                      <ChevronDown
-                        className={cn('h-3 w-3 transition-transform', noteExpanded && 'rotate-180')}
-                      />
-                    </button>
-                    {noteExpanded && (
-                      <div className="mt-1.5">
-                        <LinguisticNoteCard note={word.linguisticNote} />
-                      </div>
-                    )}
-                  </div>
+                  <Dialog.Root
+                    open={noteDialogOpen}
+                    onOpenChange={(next) => {
+                      setNoteDialogOpen(next)
+                      if (!next) {
+                        window.requestAnimationFrame(() => inputRef.current?.focus())
+                      }
+                    }}
+                  >
+                    <Dialog.Trigger asChild>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        className="inline-flex items-center gap-1 rounded-md bg-surface-raised px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        <BookMarked className="h-3 w-3" />
+                        <span>{word.linguisticNote.badge}</span>
+                        <ChevronDown className="h-3 w-3" />
+                      </button>
+                    </Dialog.Trigger>
+                    <Dialog.Portal>
+                      <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px]" />
+                      <Dialog.Content className="fixed inset-x-3 top-12 z-50 mx-auto max-w-md rounded-2xl border border-border bg-surface p-4 text-foreground shadow-2xl focus:outline-none">
+                        <div className="mb-2.5 flex items-center justify-between gap-2">
+                          <Dialog.Title className="text-sm font-bold text-foreground">
+                            {word.linguisticNote.badge}
+                          </Dialog.Title>
+                          <Dialog.Close asChild>
+                            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="關閉筆記">
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </Dialog.Close>
+                        </div>
+                        <LinguisticNoteCard
+                          note={
+                            hidePhonetics
+                              ? { ...word.linguisticNote, title: undefined }
+                              : word.linguisticNote
+                          }
+                        />
+                      </Dialog.Content>
+                    </Dialog.Portal>
+                  </Dialog.Root>
                 ) : (
-                  <LinguisticNoteCard note={word.linguisticNote} />
+                  <LinguisticNoteCard
+                    note={
+                      hidePhonetics && !noteExpanded
+                        ? { ...word.linguisticNote, title: undefined }
+                        : word.linguisticNote
+                    }
+                  />
                 )}
               </div>
             )}
@@ -1237,7 +1366,8 @@ export function PracticeScreen({
               setComposing(false)
               handleInputChange(e.currentTarget.value)
             }}
-            placeholder={neutralPlaceholder(activeKeyboardProfile.kind)}
+            placeholder={neutralPlaceholder(activeKeyboardProfile.kind, plugin.id)}
+            enterKeyHint="done"
             autoFocus
             onFocus={() => setInputFocused(true)}
             onBlur={() => setInputFocused(false)}

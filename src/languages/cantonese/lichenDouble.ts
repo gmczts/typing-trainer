@@ -66,8 +66,14 @@ export interface LichenCantoneseSchemeSpec {
   ngInitialKey: 'v' | 'i'
   /** Canonical 2-key code for standalone syllabic `m` (e.g. 唔). */
   syllabicM: string
+  /** Alias 2-key code for standalone syllabic `m` (Rime derive, e.g. 'mm'). */
+  syllabicMAlias: string
   /** Canonical 2-key code for standalone syllabic `ng` (e.g. 五). */
   syllabicNg: string
+  /** Alias 2-key code for standalone syllabic `ng` (Rime derive, e.g. 'vv' or 'ii'). */
+  syllabicNgAlias: string
+  /** Zero-initial leading vowels that allow double-tap / vowel-prefix alias in Rime. */
+  zeroInitialAliasVowels: readonly string[]
   /** Final body (toneless lowercase Jyutping) -> single physical key. */
   finals: Record<string, string>
   /** Compact bottom-cap labels for the interactive 26-key QWERTY keyboard. */
@@ -102,7 +108,10 @@ export const LICHEN_CANTONESE_SCHEMES: Record<LichenCantoneseSchemeId, LichenCan
     description: '經典 v1 佈局（A/E/I/O/U · gw→Q · kw→R · ng→V · 零→O）',
     ngInitialKey: 'v',
     syllabicM: 'om',
+    syllabicMAlias: 'mm',
     syllabicNg: 'ov',
+    syllabicNgAlias: 'vv',
+    zeroInitialAliasVowels: ['a', 'e', 'i'],
     finals: {
       oeng: 'l', oek: 'l',
       eoi: 'k', eon: 'k', eot: 'k',
@@ -218,7 +227,10 @@ export const LICHEN_CANTONESE_SCHEMES: Record<LichenCantoneseSchemeId, LichenCan
     description: 'v2 方案 1（保留 A/E/I/O/U · 交替 59.0% · SFB 7.88% · 弱指 9.5%）',
     ngInitialKey: 'v',
     syllabicM: 'of',
+    syllabicMAlias: 'mm',
     syllabicNg: 'ob',
+    syllabicNgAlias: 'vv',
+    zeroInitialAliasVowels: ['a', 'e', 'i'],
     finals: {
       oeng: 'r', oek: 'r', oe: 'r',
       eoi: 'f', eon: 'f', eot: 'f',
@@ -344,7 +356,10 @@ export const LICHEN_CANTONESE_SCHEMES: Record<LichenCantoneseSchemeId, LichenCan
     description: 'v2 方案 2（保留 A/E/I/O · 三組互補配對 · 總重碼腰斬至 8.44%）',
     ngInitialKey: 'v',
     syllabicM: 'og',
+    syllabicMAlias: 'mm',
     syllabicNg: 'oc',
+    syllabicNgAlias: 'vv',
+    zeroInitialAliasVowels: ['a', 'e', 'i'],
     finals: {
       oeng: 'v', oek: 'v', oe: 'v',
       eoi: 'g', ui: 'g',
@@ -469,7 +484,10 @@ export const LICHEN_CANTONESE_SCHEMES: Record<LichenCantoneseSchemeId, LichenCan
     description: 'v2 方案 3（ng 右移至 I · 中排 53.4% · SFB 7.57% · 左右 54/46 · 重碼 8.44%）',
     ngInitialKey: 'i',
     syllabicM: 'of',
+    syllabicMAlias: 'mm',
     syllabicNg: 'oc',
+    syllabicNgAlias: 'ii',
+    zeroInitialAliasVowels: ['a', 'e'],
     finals: {
       oeng: 'r', oek: 'r', oe: 'r',
       eoi: 'f', ui: 'f',
@@ -645,6 +663,186 @@ export function encodeLichenCantoneseSyllable(
     return { code: `${initKey}${fin[0] ?? ''}`, tone }
   }
   return { code: `${initKey}${finKey}`, tone }
+}
+
+/**
+ * Return all Rime-accepted 2-key codes for a single Jyutping syllable in a LichenIME scheme.
+ * Index 0 is always the canonical code; subsequent entries mirror Rime `derive` aliases:
+ * - `y` as zero-conflict alias for initial `j` (`derive/^j([a-z][1-6]?)$/y$1/`)
+ * - `mm` for syllabic `m`, `vv`/`ii` for syllabic `ng`
+ * - vowel-prefix aliases (`aa`/`ee`/`ii` for zero-initial syllables where supported)
+ */
+export function getLichenCantoneseSyllableVariants(
+  raw: string,
+  scheme: LichenCantoneseSchemeId = 'lichen',
+): { codes: string[]; tone: string } {
+  const spec = LICHEN_CANTONESE_SCHEMES[scheme]
+  const { code, tone } = encodeLichenCantoneseSyllable(raw, scheme)
+  const codes: string[] = [code]
+
+  const s = raw.trim().toLowerCase()
+  const m = s.match(/^([a-z]+)([1-6]?)$/)
+  if (!m) return { codes, tone }
+  const body = m[1]!
+
+  if (body === 'm') {
+    if (!codes.includes(spec.syllabicMAlias)) codes.push(spec.syllabicMAlias)
+  } else if (body === 'ng') {
+    if (!codes.includes(spec.syllabicNgAlias)) codes.push(spec.syllabicNgAlias)
+  } else if (/^[aeiouy]/.test(body)) {
+    const lead = body[0]!
+    if (spec.zeroInitialAliasVowels.includes(lead) && code.length === 2) {
+      const alias = `${lead}${code[1]!}`
+      if (!codes.includes(alias)) codes.push(alias)
+    }
+  } else if (body.startsWith('j') && code.startsWith('j') && code.length === 2) {
+    const alias = `y${code[1]!}`
+    if (!codes.includes(alias)) codes.push(alias)
+  }
+
+  return { codes, tone }
+}
+
+/**
+ * Linear-time syllable-by-syllable evaluator that accepts both canonical codes
+ * and all LichenIME Rime `derive` aliases (`y` for `j`, `mm`, `vv`/`ii`, vowel double-tap).
+ */
+export function evaluateLichenCantoneseInput(
+  rawInput: string,
+  jyutping: string,
+  scheme: LichenCantoneseSchemeId,
+  requireTone: boolean,
+): {
+  status: 'match' | 'prefix' | 'mismatch'
+  matchedLength: number
+  targetLength: number
+  expectedKey?: string
+} {
+  const v = rawInput.trim().toLowerCase().replace(/\s+/g, '')
+  const syllables = jyutping
+    .trim()
+    .toLowerCase()
+    .split(/[\s,，、;；?!？！·]+/)
+    .filter(Boolean)
+
+  const variantsPerSyl = syllables.map((syl) => {
+    const { codes, tone } = getLichenCantoneseSyllableVariants(syl, scheme)
+    return {
+      toneless: codes,
+      toned: codes.map((c) => `${c}${tone}`),
+    }
+  })
+
+  const evalAgainstMode = (useToned: boolean) => {
+    const lists = variantsPerSyl.map((item) => (useToned ? item.toned : item.toneless))
+    const targetLength = lists.reduce((sum, list) => sum + (list[0]?.length ?? 0), 0)
+
+    if (v.length === 0) {
+      return {
+        status: 'prefix' as const,
+        matchedLength: 0,
+        targetLength,
+        expectedKey: lists[0]?.[0]?.[0],
+      }
+    }
+
+    let cursor = 0
+    for (let i = 0; i < lists.length; i++) {
+      const cands = lists[i]!
+      const sylLen = cands[0]?.length ?? 0
+      const remaining = v.slice(cursor)
+
+      if (remaining.length === 0) {
+        return {
+          status: 'prefix' as const,
+          matchedLength: cursor,
+          targetLength,
+          expectedKey: cands[0]?.[0],
+        }
+      }
+
+      if (remaining.length >= sylLen) {
+        const chunk = remaining.slice(0, sylLen)
+        if (cands.includes(chunk)) {
+          cursor += sylLen
+          continue
+        }
+        // Compute best LCP within this syllable
+        let bestLcp = 0
+        let expected: string | undefined = cands[0]?.[0]
+        for (const cand of cands) {
+          let k = 0
+          while (k < sylLen && chunk[k] === cand[k]) k++
+          if (k > bestLcp) {
+            bestLcp = k
+            expected = cand[k]
+          }
+        }
+        return {
+          status: 'mismatch' as const,
+          matchedLength: cursor + bestLcp,
+          targetLength,
+          expectedKey: expected,
+        }
+      }
+
+      // Partial syllable at the tail of user input
+      const matchingCand = cands.find((c) => c.startsWith(remaining))
+      if (matchingCand) {
+        return {
+          status: 'prefix' as const,
+          matchedLength: cursor + remaining.length,
+          targetLength,
+          expectedKey: matchingCand[remaining.length],
+        }
+      }
+
+      let bestLcp = 0
+      let expected: string | undefined = cands[0]?.[0]
+      for (const cand of cands) {
+        let k = 0
+        while (k < remaining.length && k < cand.length && remaining[k] === cand[k]) k++
+        if (k > bestLcp) {
+          bestLcp = k
+          expected = cand[k]
+        }
+      }
+      return {
+        status: 'mismatch' as const,
+        matchedLength: cursor + bestLcp,
+        targetLength,
+        expectedKey: expected,
+      }
+    }
+
+    if (cursor === v.length) {
+      return {
+        status: 'match' as const,
+        matchedLength: targetLength,
+        targetLength,
+      }
+    }
+    return {
+      status: 'mismatch' as const,
+      matchedLength: targetLength,
+      targetLength,
+      expectedKey: undefined,
+    }
+  }
+
+  if (requireTone) {
+    return evalAgainstMode(true)
+  }
+
+  const tonelessRes = evalAgainstMode(false)
+  if (tonelessRes.status !== 'mismatch') return tonelessRes
+
+  // In toneless mode, also accept toned input (1-6) if user types tones
+  if (/[1-6]/.test(v)) {
+    const tonedRes = evalAgainstMode(true)
+    if (tonedRes.status !== 'mismatch') return tonedRes
+  }
+  return tonelessRes
 }
 
 /** Encode a full Cantonese word + Jyutping reading into Lexeme['typing'] for a LichenIME scheme. */

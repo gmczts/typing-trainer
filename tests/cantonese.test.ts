@@ -107,6 +107,57 @@ describe('Cantonese plugin (LichenIME 粵雙 v1/v2, Jyutping & SGPB)', () => {
     expect(cantoneseAdapter.matches('of4', mWord, { inputScheme: 'lichen-v2-erg', toneMode: 'toned' })).toBe(true)
   })
 
+  it('accepts LichenIME Rime derive aliases (y->j, mm, vv/ii, vowel double-tap) and direct Hanzi commits in toneless mode', () => {
+    // 一次 (jat1 ci3): gloss fixed & supports both jwcl and ywcl (Y=j alias) + direct Hanzi commit in v2-erg
+    const once = cantoneseAdapter.words.find((w) => w.script.text === '一次')!
+    expect(once.glosses.primary).toBe('once; one time')
+    const ergOpts = { inputScheme: 'lichen-v2-erg', toneMode: 'toneless' }
+    const ergToned = { inputScheme: 'lichen-v2-erg', toneMode: 'toned' }
+
+    expect(cantoneseAdapter.matches('jwcl', once, ergOpts)).toBe(true)
+    expect(cantoneseAdapter.matches('ywcl', once, ergOpts)).toBe(true)
+    expect(cantoneseAdapter.matches('yw1cl3', once, ergToned)).toBe(true)
+    expect(cantoneseAdapter.matches('yw1cl2', once, ergToned)).toBe(false)
+
+    // Typing 'y' guides the next key 'w' smoothly
+    const yPrefix = cantoneseAdapter.evaluate('y', once, ergOpts)
+    expect(yPrefix.status).toBe('prefix')
+    expect(yPrefix.matchedLength).toBe(1)
+    expect(yPrefix.expectedKeys?.[0]?.key).toBe('w')
+
+    // Mobile OS IME (e.g. LichenIME 粵雙3 in Chinese mode) committing Hanzi directly
+    const hanziPrefix = cantoneseAdapter.evaluate('一', once, ergOpts)
+    expect(hanziPrefix.status).toBe('prefix')
+    expect(hanziPrefix.matchedLength).toBe(1)
+    expect(hanziPrefix.targetLength).toBe(2)
+    expect(cantoneseAdapter.matches('一次', once, ergOpts)).toBe(true)
+    expect(cantoneseAdapter.matches('一次', once, ergToned)).toBe(false)
+
+    // Syllabic nasal double-tap aliases: 唔 -> mm, 五 -> vv (v1/v2-int/v2-low) or ii (v2-erg)
+    const mWord = cantoneseAdapter.words.find((w) => w.script.text === '唔')!
+    for (const scheme of LICHEN_CANTONESE_SCHEME_IDS) {
+      expect(cantoneseAdapter.matches('mm', mWord, { inputScheme: scheme, toneMode: 'toneless' })).toBe(true)
+      expect(cantoneseAdapter.matches('mm4', mWord, { inputScheme: scheme, toneMode: 'toned' })).toBe(true)
+    }
+
+    const five = cantoneseAdapter.words.find((w) => w.script.text === '五')!
+    expect(cantoneseAdapter.matches('vv', five, { inputScheme: 'lichen', toneMode: 'toneless' })).toBe(true)
+    expect(cantoneseAdapter.matches('vv', five, { inputScheme: 'lichen-v2-int', toneMode: 'toneless' })).toBe(true)
+    expect(cantoneseAdapter.matches('vv', five, { inputScheme: 'lichen-v2-low', toneMode: 'toneless' })).toBe(true)
+    expect(cantoneseAdapter.matches('ii', five, { inputScheme: 'lichen-v2-erg', toneMode: 'toneless' })).toBe(true)
+    expect(cantoneseAdapter.matches('ii5', five, { inputScheme: 'lichen-v2-erg', toneMode: 'toned' })).toBe(true)
+    expect(cantoneseAdapter.matches('vv', five, { inputScheme: 'lichen-v2-erg', toneMode: 'toneless' })).toBe(false)
+
+    // Zero-initial vowel double-tap (aa=oa)
+    const aaWord = cantoneseAdapter.words.find((w) => w.phonetics.primary === 'aa3')
+    if (aaWord) {
+      for (const scheme of LICHEN_CANTONESE_SCHEME_IDS) {
+        expect(cantoneseAdapter.matches('oa', aaWord, { inputScheme: scheme, toneMode: 'toneless' })).toBe(true)
+        expect(cantoneseAdapter.matches('aa', aaWord, { inputScheme: scheme, toneMode: 'toneless' })).toBe(true)
+      }
+    }
+  })
+
   it('supports full LSHK Jyutping scheme (toneless and 1-6 tones) with reference tables', () => {
     const jyToneless = { inputScheme: 'jyutping', toneMode: 'toneless' }
     const jyToned = { inputScheme: 'jyutping', toneMode: 'toned' }

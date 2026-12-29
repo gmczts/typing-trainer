@@ -32,6 +32,7 @@ import {
   buildLichenCantoneseKeyboardProfile,
   buildLichenCantoneseKeymapGroups,
   encodeWordLichenCantonese,
+  evaluateLichenCantoneseInput,
   LICHEN_CANTONESE_SCHEMES,
   type LichenCantoneseExampleSource,
   type LichenCantoneseSchemeId,
@@ -609,14 +610,22 @@ export function evaluatePoetryText(
   const toneMode = options?.toneMode ?? 'toneless'
   const trimmed = input.trim()
 
-  if (resolvePoetryLichenCantoneseScheme(scheme)) {
-    const typing = resolvePoetryTypingForText(targetText, targetPinyin, options, targetJyutping)
+  const lichenYueScheme = resolvePoetryLichenCantoneseScheme(scheme)
+  if (lichenYueScheme) {
     const normalized = normalizeAsciiAlphaNum(trimmed)
-    const target =
-      toneMode === 'numbered' || /[1-6]/.test(normalized)
-        ? (typing.strictAnswer ?? typing.canonical)
-        : typing.canonical
-    return evaluateAsciiTarget(normalized, target)
+    const requireTone = toneMode === 'numbered'
+    const res = evaluateLichenCantoneseInput(
+      normalized,
+      targetJyutping ?? '',
+      lichenYueScheme,
+      requireTone,
+    )
+    return {
+      status: res.status,
+      matchedLength: res.matchedLength,
+      targetLength: res.targetLength,
+      expectedKeys: res.expectedKey ? [{ key: res.expectedKey }] : undefined,
+    }
   }
 
   if (scheme === 'jyutping') {
