@@ -37,7 +37,7 @@ export const LANGUAGE_META: LanguageMeta[] = [
     name: '粵語',
     nativeEmblem: '粵',
     englishName: 'Cantonese · LichenIME 粵語雙拼',
-    tagline: '10,500 個常用詞 · LichenIME 粵語雙拼／SGPB · 粵拼聲調',
+    tagline: '10,500 個常用詞 · LichenIME 粵雙 v1/v2・粵拼全拼・SGPB · 聲調練習',
     color: '#c9381f',
     speechLang: 'zh-HK',
     isStub: false,

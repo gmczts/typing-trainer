@@ -32,7 +32,9 @@ import {
   buildLichenCantoneseKeyboardProfile,
   buildLichenCantoneseKeymapGroups,
   encodeWordLichenCantonese,
+  LICHEN_CANTONESE_SCHEMES,
   type LichenCantoneseExampleSource,
+  type LichenCantoneseSchemeId,
 } from '../cantonese/lichenDouble'
 import {
   buildShuangpinKeyCards,
@@ -465,7 +467,9 @@ const shuangpinExampleSources = words.map((w, i) => ({
   syllables: parsedSyllablesByIndex[i] ?? [],
 }))
 
-function buildCantoneseSingleCharSources(): LichenCantoneseExampleSource[] {
+function buildCantoneseSingleCharSources(
+  scheme: LichenCantoneseSchemeId,
+): LichenCantoneseExampleSource[] {
   const seen = new Set<string>()
   const out: LichenCantoneseExampleSource[] = []
   for (let i = 0; i < words.length; i++) {
@@ -478,7 +482,7 @@ function buildCantoneseSingleCharSources(): LichenCantoneseExampleSource[] {
       const key = `${ch}:${jy}`
       if (seen.has(key)) continue
       seen.add(key)
-      const enc = encodeWordLichenCantonese(ch, jy)
+      const enc = encodeWordLichenCantonese(ch, jy, scheme)
       out.push({
         w: ch,
         jy,
@@ -494,12 +498,22 @@ const keyboardProfileCache = new Map<ShuangpinSchemeId, KeyboardProfile>()
 const keymapGroupsCache = new Map<ShuangpinSchemeId, KeymapGroup[]>()
 const keyCardsCache = new Map<ShuangpinSchemeId, KeyCard[]>()
 
-let lichenYueKeyboardProfile: KeyboardProfile | null = null
-let lichenYueKeymapGroups: KeymapGroup[] | null = null
-let lichenYueKeyCards: KeyCard[] | null = null
+const lichenYueKeyboardProfileCache = new Map<LichenCantoneseSchemeId, KeyboardProfile>()
+const lichenYueKeymapGroupsCache = new Map<LichenCantoneseSchemeId, KeymapGroup[]>()
+const lichenYueKeyCardsCache = new Map<LichenCantoneseSchemeId, KeyCard[]>()
+
+export function resolvePoetryLichenCantoneseScheme(
+  scheme: string | undefined,
+): LichenCantoneseSchemeId | null {
+  if (scheme === 'lichen-yue') return 'lichen'
+  if (scheme === 'lichen-yue-v2-int') return 'lichen-v2-int'
+  if (scheme === 'lichen-yue-v2-low') return 'lichen-v2-low'
+  if (scheme === 'lichen-yue-v2-erg') return 'lichen-v2-erg'
+  return null
+}
 
 export function isCantonesePoetryScheme(scheme: string | undefined): boolean {
-  return scheme === 'jyutping' || scheme === 'lichen-yue'
+  return scheme === 'jyutping' || resolvePoetryLichenCantoneseScheme(scheme) !== null
 }
 
 export function resolvePoetryTypingForText(
@@ -512,10 +526,11 @@ export function resolvePoetryTypingForText(
   const numbered = options?.toneMode === 'numbered'
   const hanzi = extractHanzi(text)
 
-  if (scheme === 'lichen-yue') {
+  const lichenYueScheme = resolvePoetryLichenCantoneseScheme(scheme)
+  if (lichenYueScheme) {
     const jyList = parsePoetryJyutping(jyutping ?? '')
     const spacedJy = jyList.map((s) => s.full).join(' ')
-    const enc = encodeWordLichenCantonese(hanzi, spacedJy)
+    const enc = encodeWordLichenCantonese(hanzi, spacedJy, lichenYueScheme)
     if (numbered && enc.strictAnswer) {
       return {
         ...enc,
@@ -594,7 +609,7 @@ export function evaluatePoetryText(
   const toneMode = options?.toneMode ?? 'toneless'
   const trimmed = input.trim()
 
-  if (scheme === 'lichen-yue') {
+  if (resolvePoetryLichenCantoneseScheme(scheme)) {
     const typing = resolvePoetryTypingForText(targetText, targetPinyin, options, targetJyutping)
     const normalized = normalizeAsciiAlphaNum(trimmed)
     const target =
@@ -797,7 +812,10 @@ const options: LanguageOptionDef[] = [
     choices: [
       { value: 'hanzi', label: '漢字直打', description: '使用系統中文輸入法直接打詩句（免標點、相容繁簡）' },
       { value: 'jyutping', label: '粵拼全拼', description: '逐字輸入粵拼 Jyutping（支援無調或 1–6 聲）' },
-      { value: 'lichen-yue', label: 'LichenIME 粵雙', description: '以唐詩宋詞實戰練習 LichenIME 粵語雙拼' },
+      { value: 'lichen-yue', label: '粵雙經典', description: LICHEN_CANTONESE_SCHEMES.lichen.description },
+      { value: 'lichen-yue-v2-int', label: '粵雙1・穩健', description: LICHEN_CANTONESE_SCHEMES['lichen-v2-int'].description },
+      { value: 'lichen-yue-v2-low', label: '粵雙2・低重碼', description: LICHEN_CANTONESE_SCHEMES['lichen-v2-low'].description },
+      { value: 'lichen-yue-v2-erg', label: '粵雙3・工學', description: LICHEN_CANTONESE_SCHEMES['lichen-v2-erg'].description },
       { value: 'quanpin', label: '國語全拼', description: '逐字輸入漢語拼音' },
       { value: 'flypy', label: '小鶴雙拼', description: '以唐詩宋詞實戰練習小鶴雙拼' },
       { value: 'zrm', label: '自然碼', description: '以經典詩詞練習自然碼雙拼' },
@@ -822,11 +840,14 @@ const defaultKeyboardProfile: KeyboardProfile = {
 
 function resolvePoetryKeyboardProfile(opts?: Record<string, string>): KeyboardProfile {
   const scheme = opts?.inputScheme
-  if (scheme === 'lichen-yue') {
-    if (!lichenYueKeyboardProfile) {
-      lichenYueKeyboardProfile = buildLichenCantoneseKeyboardProfile()
+  const lichenYueScheme = resolvePoetryLichenCantoneseScheme(scheme)
+  if (lichenYueScheme) {
+    let cached = lichenYueKeyboardProfileCache.get(lichenYueScheme)
+    if (!cached) {
+      cached = buildLichenCantoneseKeyboardProfile(lichenYueScheme)
+      lichenYueKeyboardProfileCache.set(lichenYueScheme, cached)
     }
-    return lichenYueKeyboardProfile
+    return cached
   }
   if (!isShuangpinScheme(scheme)) return defaultKeyboardProfile
   let cached = keyboardProfileCache.get(scheme)
@@ -839,11 +860,14 @@ function resolvePoetryKeyboardProfile(opts?: Record<string, string>): KeyboardPr
 
 function resolvePoetryKeymapGroups(opts?: Record<string, string>): KeymapGroup[] {
   const scheme = opts?.inputScheme
-  if (scheme === 'lichen-yue') {
-    if (!lichenYueKeymapGroups) {
-      lichenYueKeymapGroups = buildLichenCantoneseKeymapGroups()
+  const lichenYueScheme = resolvePoetryLichenCantoneseScheme(scheme)
+  if (lichenYueScheme) {
+    let cached = lichenYueKeymapGroupsCache.get(lichenYueScheme)
+    if (!cached) {
+      cached = buildLichenCantoneseKeymapGroups(lichenYueScheme)
+      lichenYueKeymapGroupsCache.set(lichenYueScheme, cached)
     }
-    return lichenYueKeymapGroups
+    return cached
   }
   if (!isShuangpinScheme(scheme)) return poetryKeymapGroups
   let cached = keymapGroupsCache.get(scheme)
@@ -856,11 +880,17 @@ function resolvePoetryKeymapGroups(opts?: Record<string, string>): KeymapGroup[]
 
 function resolvePoetryKeyCards(opts?: Record<string, string>): KeyCard[] {
   const scheme = opts?.inputScheme
-  if (scheme === 'lichen-yue') {
-    if (!lichenYueKeyCards) {
-      lichenYueKeyCards = buildLichenCantoneseKeyCards(buildCantoneseSingleCharSources())
+  const lichenYueScheme = resolvePoetryLichenCantoneseScheme(scheme)
+  if (lichenYueScheme) {
+    let cached = lichenYueKeyCardsCache.get(lichenYueScheme)
+    if (!cached) {
+      cached = buildLichenCantoneseKeyCards(
+        buildCantoneseSingleCharSources(lichenYueScheme),
+        lichenYueScheme,
+      )
+      lichenYueKeyCardsCache.set(lichenYueScheme, cached)
     }
-    return lichenYueKeyCards
+    return cached
   }
   if (!isShuangpinScheme(scheme)) return poetryKeyCards
   let cached = keyCardsCache.get(scheme)

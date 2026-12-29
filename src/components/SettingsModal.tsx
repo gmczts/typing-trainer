@@ -93,10 +93,14 @@ const LANGUAGE_DEFAULT_SPECS: LangDefaultOptionSpec[] = [
   {
     lang: 'cantonese',
     optionId: 'inputScheme',
-    label: '粵語雙拼方案',
+    label: '粵語粵拼／雙拼方案',
     defaultValue: 'lichen',
     choices: [
-      { value: 'lichen', label: 'LichenIME 粵語雙拼' },
+      { value: 'lichen', label: '粵雙經典' },
+      { value: 'lichen-v2-int', label: '粵雙1・穩健' },
+      { value: 'lichen-v2-low', label: '粵雙2・低重碼' },
+      { value: 'lichen-v2-erg', label: '粵雙3・工學' },
+      { value: 'jyutping', label: '粵拼全拼' },
       { value: 'sgpb', label: 'SGPB 雙拼' },
     ],
   },
@@ -199,7 +203,10 @@ const LANGUAGE_DEFAULT_SPECS: LangDefaultOptionSpec[] = [
     choices: [
       { value: 'hanzi', label: '漢字直打' },
       { value: 'jyutping', label: '粵拼全拼' },
-      { value: 'lichen-yue', label: 'LichenIME 粵雙' },
+      { value: 'lichen-yue', label: '粵雙經典' },
+      { value: 'lichen-yue-v2-int', label: '粵雙1・穩健' },
+      { value: 'lichen-yue-v2-low', label: '粵雙2・低重碼' },
+      { value: 'lichen-yue-v2-erg', label: '粵雙3・工學' },
       { value: 'quanpin', label: '國語全拼' },
       { value: 'flypy', label: '小鶴雙拼' },
       { value: 'zrm', label: '自然碼' },

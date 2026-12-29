@@ -838,7 +838,7 @@ export function PracticeScreen({
               return (
                 <div
                   key={opt.id}
-                  className="inline-flex rounded-[10px] border border-border bg-surface-raised p-0.5"
+                  className="inline-flex flex-wrap rounded-[10px] border border-border bg-surface-raised p-0.5"
                   role="group"
                   aria-label={opt.label}
                 >

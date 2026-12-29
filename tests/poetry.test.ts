@@ -193,25 +193,44 @@ describe('Classical Poetry plugin (src/languages/poetry/adapter.ts)', () => {
     expect(jiangxueCells.find((c) => c.char === '絕')?.isEnteringTone).toBe(true)
     expect(jiangxueCells.find((c) => c.char === '滅')?.isEnteringTone).toBe(true)
 
-    // LichenIME Cantonese Double Jyutping (2 keys/char) across all 206 lines + interactive keyboard
-    const yueProfile = poetryAdapter.resolveKeyboardProfile?.({ inputScheme: 'lichen-yue' })
-    expect(yueProfile?.kind).toBe('qwerty-dual')
-    expect(poetryAdapter.resolveKeymapGroups?.({ inputScheme: 'lichen-yue' }).length).toBeGreaterThan(2)
-    expect(poetryAdapter.resolveKeyCards?.({ inputScheme: 'lichen-yue' }).length).toBe(26)
+    // All 4 LichenIME Cantonese Double Jyutping schemes (v1 + v2 int/low/erg, 2 keys/char) across all 358 lines
+    for (const yueScheme of [
+      'lichen-yue',
+      'lichen-yue-v2-int',
+      'lichen-yue-v2-low',
+      'lichen-yue-v2-erg',
+    ] as const) {
+      const yueProfile = poetryAdapter.resolveKeyboardProfile?.({ inputScheme: yueScheme })
+      expect(yueProfile?.kind).toBe('qwerty-dual')
+      expect(poetryAdapter.resolveSpeechLang?.({ inputScheme: yueScheme })).toBe('zh-HK')
+      expect(poetryAdapter.resolveKeymapGroups?.({ inputScheme: yueScheme }).length).toBeGreaterThan(2)
+      expect(poetryAdapter.resolveKeyCards?.({ inputScheme: yueScheme }).length).toBe(26)
 
-    for (const word of poetryAdapter.words) {
-      const typing = resolvePoetryTyping(word, { inputScheme: 'lichen-yue', toneMode: 'toneless' })
-      const hanziLen = extractHanzi(word.script.text).length
-      expect(typing.canonical.length).toBe(hanziLen * 2)
-      expect(
-        poetryMatches(typing.canonical, word, { inputScheme: 'lichen-yue', toneMode: 'toneless' }),
-      ).toBe(true)
-      expect(
-        poetryMatches(typing.strictAnswer ?? '', word, {
-          inputScheme: 'lichen-yue',
-          toneMode: 'numbered',
-        }),
-      ).toBe(true)
+      for (const word of poetryAdapter.words) {
+        const typing = resolvePoetryTyping(word, { inputScheme: yueScheme, toneMode: 'toneless' })
+        const hanziLen = extractHanzi(word.script.text).length
+        expect(typing.canonical.length).toBe(hanziLen * 2)
+        expect(
+          poetryMatches(typing.canonical, word, { inputScheme: yueScheme, toneMode: 'toneless' }),
+        ).toBe(true)
+        expect(
+          poetryMatches(typing.strictAnswer ?? '', word, {
+            inputScheme: yueScheme,
+            toneMode: 'numbered',
+          }),
+        ).toBe(true)
+      }
+
+      // Live per-Hanzi match counter on line 0
+      const line0Typing = resolvePoetryTyping(line0, { inputScheme: yueScheme, toneMode: 'toneless' })
+      const partial = countMatchedHanzi(
+        line0Typing.canonical.slice(0, 6),
+        line0.script.text,
+        line0.phonetics.primary ?? '',
+        { inputScheme: yueScheme, toneMode: 'toneless' },
+        line0.phonetics.secondary,
+      )
+      expect(partial).toEqual({ matchedHanzi: 3, hasMismatch: false })
     }
   })
 })

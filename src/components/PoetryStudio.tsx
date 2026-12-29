@@ -75,6 +75,7 @@ import {
   POETRY_UNITS_RAW,
   evaluatePoetryText,
   isCantonesePoetryScheme,
+  resolvePoetryLichenCantoneseScheme,
   resolvePoetryTypingForText,
   type EnrichedPoem,
   type PoetryPronunciation,
@@ -118,7 +119,10 @@ const FADE_LEVELS: readonly { id: FadeLevel; label: string; shortLabel: string; 
 const SCHEME_OPTIONS = [
   { value: 'hanzi', label: '漢字直打' },
   { value: 'jyutping', label: '粵拼全拼' },
-  { value: 'lichen-yue', label: 'LichenIME 粵雙' },
+  { value: 'lichen-yue', label: '粵雙經典' },
+  { value: 'lichen-yue-v2-int', label: '粵雙1・穩健' },
+  { value: 'lichen-yue-v2-low', label: '粵雙2・低重碼' },
+  { value: 'lichen-yue-v2-erg', label: '粵雙3・工學' },
   { value: 'quanpin', label: '國語全拼' },
   { value: 'flypy', label: '小鶴雙拼' },
   { value: 'zrm', label: '自然碼' },
@@ -129,7 +133,7 @@ const SCHEME_OPTIONS = [
 const RECITE_RATES = [0.75, 0.9, 1.0] as const
 
 function inputPlaceholderFor(scheme: string): string {
-  if (scheme === 'lichen-yue') return '依 LichenIME 粵雙鍵位輸入…'
+  if (resolvePoetryLichenCantoneseScheme(scheme)) return '依 LichenIME 粵雙鍵位輸入…'
   if (scheme === 'jyutping') return '輸入粵拼（免空白，可帶 1–6 聲）…'
   if (isShuangpinScheme(scheme)) return '依雙拼鍵位輸入本句…'
   if (scheme === 'quanpin') return '輸入漢語拼音（免空白）…'
@@ -373,7 +377,7 @@ function PoemStage({
   const scheme = options.inputScheme ?? 'hanzi'
   const pronunciation = getPronunciation(options)
   const activeSpeechLang = speechLangForPronunciation(pronunciation)
-  const showDualKeyboard = isShuangpinScheme(scheme) || scheme === 'lichen-yue'
+  const showDualKeyboard = isShuangpinScheme(scheme) || resolvePoetryLichenCantoneseScheme(scheme) !== null
   const keyboardProfile = useMemo(
     () => (plugin.resolveKeyboardProfile ? plugin.resolveKeyboardProfile(options) : plugin.keyboardProfile),
     [plugin, options],

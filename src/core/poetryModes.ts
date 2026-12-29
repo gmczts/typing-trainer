@@ -13,6 +13,7 @@ import {
   normalizePoetryHanzi,
   parsePoetryJyutping,
   parsePoetryPinyin,
+  resolvePoetryLichenCantoneseScheme,
   type EnrichedPoem,
   type PoetryLine,
 } from '../languages/poetry/adapter'
@@ -174,7 +175,7 @@ export function countMatchedHanzi(
     return { matchedHanzi, hasMismatch: cursor < normInput.length }
   }
 
-  if (scheme === 'lichen-yue') {
+  if (resolvePoetryLichenCantoneseScheme(scheme)) {
     const jyList = parsePoetryJyutping(targetJyutping ?? '')
     const numbered = toneMode === 'numbered' || /[1-6]/.test(trimmed)
     const normInput = trimmed.toLowerCase().replace(/[^a-z0-9]/g, '')

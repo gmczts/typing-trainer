@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { extractDrillTargets } from '../src/components/KeymapDrill'
 import { levelCountFor } from '../src/core/types'
 import { cantoneseAdapter, resolveCantoneseTyping } from '../src/languages/cantonese/adapter'
-import { encodeLichenCantoneseSyllable } from '../src/languages/cantonese/lichenDouble'
+import {
+  encodeLichenCantoneseSyllable,
+  LICHEN_CANTONESE_SCHEME_IDS,
+} from '../src/languages/cantonese/lichenDouble'
 import { META_BY_ID } from '../src/languages/meta'
 
-describe('Cantonese plugin (LichenIME 粵語雙拼 & SGPB 雙拼)', () => {
+describe('Cantonese plugin (LichenIME 粵雙 v1/v2, Jyutping & SGPB)', () => {
   it('loads all 10,500 unique words across 1,050 levels and matches meta.ts', () => {
     expect(cantoneseAdapter.isStub).toBe(false)
     expect(cantoneseAdapter.words).toHaveLength(10500)
@@ -47,16 +50,79 @@ describe('Cantonese plugin (LichenIME 粵語雙拼 & SGPB 雙拼)', () => {
     expect(cantoneseAdapter.units[cantoneseAdapter.units.length - 1].levelEnd).toBe(1050)
   })
 
-  it('encodes all 10,500 Cantonese words cleanly in LichenIME Double Jyutping (2 keys/char)', () => {
-    for (const word of cantoneseAdapter.words) {
-      const typing = resolveCantoneseTyping(word, { inputScheme: 'lichen' })
-      expect(typing.canonical.length).toBeGreaterThanOrEqual(2)
-      expect(typing.canonical.length % 2).toBe(0)
-      expect(/^[a-z]+$/.test(typing.canonical)).toBe(true)
-      expect(typing.strictAnswer).toMatch(/^[a-z1-6]+$/)
-      expect(typing.segments?.length).toBe(typing.canonical.length / 2)
-      expect(typing.breakdown).toBeTruthy()
+  it('encodes all 10,500 Cantonese words cleanly in all 4 LichenIME Double Jyutping schemes (2 keys/char)', () => {
+    for (const scheme of LICHEN_CANTONESE_SCHEME_IDS) {
+      for (const word of cantoneseAdapter.words) {
+        const typing = resolveCantoneseTyping(word, { inputScheme: scheme })
+        expect(typing.canonical.length).toBeGreaterThanOrEqual(2)
+        expect(typing.canonical.length % 2).toBe(0)
+        expect(/^[a-z]+$/.test(typing.canonical)).toBe(true)
+        expect(typing.strictAnswer).toMatch(/^[a-z1-6]+$/)
+        expect(typing.segments?.length).toBe(typing.canonical.length / 2)
+        expect(typing.breakdown).toBeTruthy()
+      }
     }
+  })
+
+  it('matches all 3 LichenIME v2 ergonomic Cantonese Double Jyutping Rime schemas exactly', () => {
+    // v2-int (yue_double_v2_int): A/E/I/O/U anchored, gw=Q kw=R ng=V 零=O, m=OF, ng=OB
+    expect(encodeLichenCantoneseSyllable('ngo5', 'lichen-v2-int')).toEqual({ code: 'vo', tone: '5' })
+    expect(encodeLichenCantoneseSyllable('m4', 'lichen-v2-int')).toEqual({ code: 'of', tone: '4' })
+    expect(encodeLichenCantoneseSyllable('ng5', 'lichen-v2-int')).toEqual({ code: 'ob', tone: '5' })
+    expect(encodeLichenCantoneseSyllable('hoeng1', 'lichen-v2-int')).toEqual({ code: 'hr', tone: '1' })
+    expect(encodeLichenCantoneseSyllable('gong2', 'lichen-v2-int')).toEqual({ code: 'gy', tone: '2' })
+    expect(encodeLichenCantoneseSyllable('sik6', 'lichen-v2-int')).toEqual({ code: 'sv', tone: '6' })
+    expect(encodeLichenCantoneseSyllable('ge3', 'lichen-v2-int')).toEqual({ code: 'gp', tone: '3' })
+    expect(encodeLichenCantoneseSyllable('nei5', 'lichen-v2-int')).toEqual({ code: 'ne', tone: '5' })
+
+    // v2-low (yue_double_v2_low): A/E/I/O anchored, complementary pairs, m=OG, ng=OC
+    expect(encodeLichenCantoneseSyllable('ngo5', 'lichen-v2-low')).toEqual({ code: 'vo', tone: '5' })
+    expect(encodeLichenCantoneseSyllable('m4', 'lichen-v2-low')).toEqual({ code: 'og', tone: '4' })
+    expect(encodeLichenCantoneseSyllable('ng5', 'lichen-v2-low')).toEqual({ code: 'oc', tone: '5' })
+    expect(encodeLichenCantoneseSyllable('hoeng1', 'lichen-v2-low')).toEqual({ code: 'hv', tone: '1' })
+    expect(encodeLichenCantoneseSyllable('gong2', 'lichen-v2-low')).toEqual({ code: 'gm', tone: '2' })
+    expect(encodeLichenCantoneseSyllable('hai6', 'lichen-v2-low')).toEqual({ code: 'hf', tone: '6' })
+    expect(encodeLichenCantoneseSyllable('daai6', 'lichen-v2-low')).toEqual({ code: 'dz', tone: '6' })
+    expect(encodeLichenCantoneseSyllable('sik6', 'lichen-v2-low')).toEqual({ code: 'sb', tone: '6' })
+
+    // v2-erg (yue_double_v2_erg): ng moved to I, home-row vowels (o->J, ou->K, i->L, ei->S), m=OF, ng=OC
+    expect(encodeLichenCantoneseSyllable('ngo5', 'lichen-v2-erg')).toEqual({ code: 'ij', tone: '5' })
+    expect(encodeLichenCantoneseSyllable('m4', 'lichen-v2-erg')).toEqual({ code: 'of', tone: '4' })
+    expect(encodeLichenCantoneseSyllable('ng5', 'lichen-v2-erg')).toEqual({ code: 'oc', tone: '5' })
+    expect(encodeLichenCantoneseSyllable('hoeng1', 'lichen-v2-erg')).toEqual({ code: 'hr', tone: '1' })
+    expect(encodeLichenCantoneseSyllable('gong2', 'lichen-v2-erg')).toEqual({ code: 'gm', tone: '2' })
+    expect(encodeLichenCantoneseSyllable('nei5', 'lichen-v2-erg')).toEqual({ code: 'ns', tone: '5' })
+    expect(encodeLichenCantoneseSyllable('hai6', 'lichen-v2-erg')).toEqual({ code: 'hi', tone: '6' })
+    expect(encodeLichenCantoneseSyllable('sik6', 'lichen-v2-erg')).toEqual({ code: 'sb', tone: '6' })
+
+    // End-to-end word matching for 我 (ngo5) and 唔 (m4) across v2 schemes
+    const wo = cantoneseAdapter.words.find((w) => w.script.text === '我')!
+    expect(cantoneseAdapter.matches('ij', wo, { inputScheme: 'lichen-v2-erg', toneMode: 'toneless' })).toBe(true)
+    expect(cantoneseAdapter.matches('ij5', wo, { inputScheme: 'lichen-v2-erg', toneMode: 'toned' })).toBe(true)
+    expect(cantoneseAdapter.matches('vo', wo, { inputScheme: 'lichen-v2-erg', toneMode: 'toneless' })).toBe(false)
+
+    const mWord = cantoneseAdapter.words.find((w) => w.script.text === '唔')!
+    expect(cantoneseAdapter.matches('of', mWord, { inputScheme: 'lichen-v2-int', toneMode: 'toneless' })).toBe(true)
+    expect(cantoneseAdapter.matches('og', mWord, { inputScheme: 'lichen-v2-low', toneMode: 'toneless' })).toBe(true)
+    expect(cantoneseAdapter.matches('of4', mWord, { inputScheme: 'lichen-v2-erg', toneMode: 'toned' })).toBe(true)
+  })
+
+  it('supports full LSHK Jyutping scheme (toneless and 1-6 tones) with reference tables', () => {
+    const jyToneless = { inputScheme: 'jyutping', toneMode: 'toneless' }
+    const jyToned = { inputScheme: 'jyutping', toneMode: 'toned' }
+    const gazb = cantoneseAdapter.words.find((w) => w.script.text === '家政')!
+
+    const typing = resolveCantoneseTyping(gazb, jyToneless)
+    expect(typing.canonical).toBe('gaazing')
+    expect(typing.strictAnswer).toBe('gaa1zing3')
+    expect(cantoneseAdapter.matches('gaazing', gazb, jyToneless)).toBe(true)
+    expect(cantoneseAdapter.matches('gaa1zing3', gazb, jyToneless)).toBe(true)
+    expect(cantoneseAdapter.matches('gaa1zing3', gazb, jyToned)).toBe(true)
+    expect(cantoneseAdapter.matches('gaazing', gazb, jyToned)).toBe(false)
+
+    expect(cantoneseAdapter.resolveKeyboardProfile!(jyToneless).kind).toBe('none')
+    expect(cantoneseAdapter.resolveKeymapGroups!(jyToneless).length).toBeGreaterThanOrEqual(3)
+    expect(cantoneseAdapter.resolveKeyCards!(jyToneless).length).toBeGreaterThanOrEqual(4)
   })
 
   it('matches LichenIME yue_double_jyutping.schema.yaml canonical examples and 1-6 tones', () => {
@@ -155,8 +221,8 @@ describe('Cantonese plugin (LichenIME 粵語雙拼 & SGPB 雙拼)', () => {
     expect(sgpbStep3.expectedKeys?.[0]?.key).toBe('b')
   })
 
-  it('dynamically resolves keyboardProfile, keymapGroups, 26 keyCards, and drill targets per scheme', () => {
-    for (const scheme of ['lichen', 'sgpb'] as const) {
+  it('dynamically resolves keyboardProfile, keymapGroups, 26 keyCards, and drill targets per double scheme', () => {
+    for (const scheme of ['lichen', 'lichen-v2-int', 'lichen-v2-low', 'lichen-v2-erg', 'sgpb'] as const) {
       const opts = { inputScheme: scheme }
       const profile = cantoneseAdapter.resolveKeyboardProfile!(opts)
       const groups = cantoneseAdapter.resolveKeymapGroups!(opts)
@@ -164,7 +230,7 @@ describe('Cantonese plugin (LichenIME 粵語雙拼 & SGPB 雙拼)', () => {
 
       expect(profile.kind).toBe('qwerty-dual')
       expect(Object.keys(profile.caps ?? {})).toHaveLength(26)
-      expect(groups).toHaveLength(6)
+      expect(groups.length).toBeGreaterThanOrEqual(5)
       expect(cards).toHaveLength(26)
 
       const drillTargets = extractDrillTargets(profile, groups)
@@ -177,6 +243,19 @@ describe('Cantonese plugin (LichenIME 粵語雙拼 & SGPB 雙拼)', () => {
         expect(profile.caps?.o?.top).toBe('零')
         expect(profile.caps?.y?.top).toBeUndefined()
         expect(profile.caps?.z?.bottom).toBe('ek')
+      } else if (scheme === 'lichen-v2-int') {
+        expect(profile.caps?.v?.top).toBe('ng')
+        expect(profile.caps?.f?.bottom).toContain('m')
+        expect(profile.caps?.b?.bottom).toContain('ng')
+      } else if (scheme === 'lichen-v2-low') {
+        expect(profile.caps?.v?.top).toBe('ng')
+        expect(profile.caps?.g?.bottom).toContain('eoi')
+        expect(profile.caps?.c?.bottom).toContain('ng')
+      } else if (scheme === 'lichen-v2-erg') {
+        expect(profile.caps?.i?.top).toBe('ng')
+        expect(profile.caps?.v?.top).toBeUndefined()
+        expect(profile.caps?.j?.bottom).toBe('o')
+        expect(profile.caps?.k?.bottom).toBe('ou')
       } else {
         expect(profile.caps?.r?.top).toBe('gw')
         expect(profile.caps?.u?.top).toBe('kw')
