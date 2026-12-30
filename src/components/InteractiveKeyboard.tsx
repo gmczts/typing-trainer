@@ -1,6 +1,7 @@
 import {
+  FINAL_SECONDARY_CSS_VARS,
   FINAL_TIER_CSS_VARS,
-  FINAL_TIER_LEGEND,
+  getFinalLegend,
   resolveKeycapFinalLines,
   type FinalColorFamily,
 } from '../core/doublePinyinColors'
@@ -110,8 +111,22 @@ function DualKeyCap({
               {line.map((tok, ti) => (
                 <span
                   key={`${tok.text}-${ti}`}
-                  style={isActive ? undefined : { color: FINAL_TIER_CSS_VARS[tok.tier] }}
-                  className={isActive ? 'text-white' : undefined}
+                  style={
+                    isActive
+                      ? undefined
+                      : {
+                          color: tok.isSecondary
+                            ? FINAL_SECONDARY_CSS_VARS[tok.tier]
+                            : FINAL_TIER_CSS_VARS[tok.tier],
+                        }
+                  }
+                  className={
+                    isActive
+                      ? 'text-white font-extrabold'
+                      : tok.isSecondary
+                        ? 'font-medium'
+                        : 'font-extrabold'
+                  }
                 >
                   {tok.text}
                 </span>
@@ -347,10 +362,10 @@ export function InteractiveKeyboard({
           {profile.finalColorFamily && (
             <div
               className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-[10.5px] font-semibold"
-              aria-label="韻母使用頻率四階色標"
+              aria-label="韻母主元音家族色標"
             >
-              <span className="text-muted-foreground">韻母頻率：</span>
-              {FINAL_TIER_LEGEND.map((item) => (
+              <span className="text-muted-foreground">韻母元音：</span>
+              {getFinalLegend(profile.finalColorFamily).map((item) => (
                 <span key={item.tier} className="inline-flex items-center gap-1">
                   <span
                     className="inline-block h-2 w-2 rounded-full"
@@ -360,7 +375,7 @@ export function InteractiveKeyboard({
                   <span style={{ color: item.cssVar }}>{item.label}</span>
                 </span>
               ))}
-              <span className="text-muted-foreground">（同鍵相鄰自動錯色）</span>
+              <span className="text-muted-foreground">（主韻/跨族實色粗體 · 同族次韻柔色細體）</span>
             </div>
           )}
           {profile.legend && (
