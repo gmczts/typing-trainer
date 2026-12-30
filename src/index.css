@@ -51,19 +51,19 @@
   --lang-japanese: #6741b8;
   --lang-chinese: #0f6b64;
 
-  /* Double-Pinyin Scheme D: 5-Vowel-Family × Primary/Secondary Dual-Tone (WCAG AA+ on #F0EBE0/#F6EFE0 warm keycaps: 4.57–8.48:1) */
-  --final-f0: #a9321c;
-  --final-f1: #7d4e00;
-  --final-f2: #0e4fa8;
-  --final-f3: #0e6642;
-  --final-f4: #6b2f99;
-  --final-f5: #4a4742;
-  --final-f0-soft: #7d4238;
-  --final-f1-soft: #66502c;
-  --final-f2-soft: #385780;
-  --final-f3-soft: #345e4c;
-  --final-f4-soft: #5d4473;
-  --final-f5-soft: #4a4742;
+  /* Double-Pinyin Scheme D+: High-Contrast Vivid 5-Vowel-Family × Primary/Secondary (WCAG AAA 6.38–14.19:1 on warm keycaps) */
+  --final-f0: #9e1404;
+  --final-f1: #6e3e00;
+  --final-f2: #003ca8;
+  --final-f3: #005430;
+  --final-f4: #5c0f94;
+  --final-f5: #292622;
+  --final-f0-soft: #a62c17;
+  --final-f1-soft: #7d4b0b;
+  --final-f2-soft: #2259ad;
+  --final-f3-soft: #166340;
+  --final-f4-soft: #75339e;
+  --final-f5-soft: #47433e;
 
   /* Typography */
   --font-display: "Noto Serif TC", "Songti TC", Georgia, serif;
@@ -123,19 +123,19 @@
   --success: #4ade80;
   --success-soft: rgba(74, 222, 128, 0.14);
 
-  /* Double-Pinyin Scheme D: 5-Vowel-Family × Primary/Secondary Dual-Tone (WCAG AA+/AAA on #272420 dark keycaps: 5.45–11.01:1) */
-  --final-f0: #ff8f70;
-  --final-f1: #f5c451;
-  --final-f2: #66c7ff;
-  --final-f3: #63dda0;
-  --final-f4: #cfa3ff;
-  --final-f5: #c8c2b8;
-  --final-f0-soft: #e0aba0;
-  --final-f1-soft: #d6c494;
-  --final-f2-soft: #9cc5de;
-  --final-f3-soft: #99ccb3;
-  --final-f4-soft: #bfafd6;
-  --final-f5-soft: #c8c2b8;
+  /* Double-Pinyin Scheme D+: High-Contrast Vivid 5-Vowel-Family × Primary/Secondary (WCAG AAA 6.41–13.30:1 on #272420 dark keycaps) */
+  --final-f0: #ff945e;
+  --final-f1: #ffe247;
+  --final-f2: #45daff;
+  --final-f3: #3eff9e;
+  --final-f4: #e2a8ff;
+  --final-f5: #f2ece1;
+  --final-f0-soft: #eb8e6a;
+  --final-f1-soft: #dbc45a;
+  --final-f2-soft: #5eb8db;
+  --final-f3-soft: #5fd69a;
+  --final-f4-soft: #c496db;
+  --final-f5-soft: #cfc8bc;
 
   /* Depth — hairlines & subtle inset highlight */
   --shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.05);

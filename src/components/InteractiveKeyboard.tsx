@@ -124,7 +124,7 @@ function DualKeyCap({
                     isActive
                       ? 'text-white font-extrabold'
                       : tok.isSecondary
-                        ? 'font-medium'
+                        ? 'font-semibold'
                         : 'font-extrabold'
                   }
                 >
