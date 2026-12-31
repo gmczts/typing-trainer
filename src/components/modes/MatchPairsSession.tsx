@@ -226,7 +226,7 @@ export function MatchPairsSession({ plugin, initialWords, onRate }: MatchPairsSe
             <h3 className="font-display text-2xl font-bold text-foreground">
               耗時 {formatElapsed(elapsedSec)} · 最高連擊 {bestCombo}
             </h3>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               失誤 {mistakes} 次 · 結果已同步寫入 FSRS 複習排程（按 Enter 立即開始下一輪）
             </p>
           </div>
@@ -237,10 +237,10 @@ export function MatchPairsSession({ plugin, initialWords, onRate }: MatchPairsSe
         </div>
       ) : (
         <>
-          <p className="text-center text-xs text-muted-foreground">
+          <div className="text-center text-xs text-muted-foreground">
             點擊或用鍵盤配對：左欄按 <kbd className="rounded border border-border px-1 font-mono">1–6</kbd>、右欄按{' '}
             <kbd className="rounded border border-border px-1 font-mono">A–F</kbd>
-          </p>
+          </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {/* Left Column: Target Headwords */}
@@ -269,7 +269,7 @@ export function MatchPairsSession({ plugin, initialWords, onRate }: MatchPairsSe
                         {item.word.script.text}
                       </div>
                       {showPhonetics && item.word.phonetics.primary && (
-                        <div className="truncate font-mono text-[11px] text-muted-foreground">
+                        <div className="truncate font-mono text-xs text-muted-foreground">
                           {item.word.phonetics.primary}
                         </div>
                       )}

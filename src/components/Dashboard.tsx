@@ -60,9 +60,9 @@ export function Dashboard({ onQuickReview }: DashboardProps) {
 
   return (
     <section aria-label="學習節奏與間隔重複">
-      <p className="mb-3 text-xs font-semibold tracking-wider text-muted-foreground">
+      <div className="mb-3 text-xs font-semibold tracking-wider text-muted-foreground">
         學習節奏與間隔重複
-      </p>
+      </div>
       <Card className="p-5 sm:p-6">
         {/* Goal Ring + Streak */}
         <div className="flex items-center gap-5">
@@ -102,13 +102,13 @@ export function Dashboard({ onQuickReview }: DashboardProps) {
                   /{dailyGoal}
                 </span>
               </div>
-              <div className="mt-1 text-[11px] text-muted-foreground">今日詞數</div>
+              <div className="mt-1 text-xs text-muted-foreground">今日詞數</div>
             </div>
           </div>
 
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-xl font-bold leading-tight">今日目標</h2>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               {remaining === 0 ? '已達成今日目標，表現出色' : `距離今日目標尚餘 ${remaining} 詞`}
             </p>
             <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -122,23 +122,23 @@ export function Dashboard({ onQuickReview }: DashboardProps) {
 
         {/* 3 Compact KPI Stats */}
         <div className="mt-5 grid grid-cols-3 gap-2 border-t border-border pt-4">
-          <div className="rounded-[10px] bg-surface-raised px-3 py-2.5">
+          <div className="rounded-xl bg-surface-raised px-3 py-2.5">
             <div className="font-mono text-lg font-bold leading-tight">
               {totalAnswered.toLocaleString()}
             </div>
-            <div className="mt-0.5 text-[11px] text-muted-foreground">累計練習詞</div>
+            <div className="mt-0.5 text-xs text-muted-foreground">累計練習詞</div>
           </div>
-          <div className="rounded-[10px] bg-surface-raised px-3 py-2.5">
+          <div className="rounded-xl bg-surface-raised px-3 py-2.5">
             <div className="font-mono text-lg font-bold leading-tight">
               {totalMastered.toLocaleString()}
             </div>
-            <div className="mt-0.5 text-[11px] text-muted-foreground">已掌握詞條</div>
+            <div className="mt-0.5 text-xs text-muted-foreground">已掌握詞條</div>
           </div>
-          <div className="rounded-[10px] bg-surface-raised px-3 py-2.5">
+          <div className="rounded-xl bg-surface-raised px-3 py-2.5">
             <div className="font-mono text-lg font-bold leading-tight">
               {accuracyPct !== null ? `${accuracyPct}%` : '—'}
             </div>
-            <div className="mt-0.5 text-[11px] text-muted-foreground">首次正確率</div>
+            <div className="mt-0.5 text-xs text-muted-foreground">首次正確率</div>
           </div>
         </div>
 
@@ -159,7 +159,7 @@ export function Dashboard({ onQuickReview }: DashboardProps) {
                   key={bar.date}
                   className="flex h-full flex-1 flex-col items-center justify-end gap-1"
                 >
-                  <span className="font-mono text-[10px] text-muted-foreground">
+                  <span className="font-mono text-xs text-muted-foreground">
                     {bar.words > 0 ? bar.words : ''}
                   </span>
                   <div
@@ -176,7 +176,7 @@ export function Dashboard({ onQuickReview }: DashboardProps) {
                   />
                   <span
                     className={cn(
-                      'text-[11px]',
+                      'text-xs',
                       bar.isToday ? 'font-bold text-foreground' : 'text-muted-foreground',
                     )}
                   >

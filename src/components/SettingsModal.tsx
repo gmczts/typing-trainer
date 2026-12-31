@@ -243,7 +243,7 @@ function ToggleRow({
     <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-raised/50 px-3.5 py-2.5">
       <div className="min-w-0">
         <div className="text-sm font-medium text-foreground">{title}</div>
-        <p className="text-xs text-muted-foreground">{description}</p>
+        <p className="text-sm text-muted-foreground">{description}</p>
       </div>
       <button
         type="button"
@@ -258,7 +258,7 @@ function ToggleRow({
       >
         <span
           className={cn(
-            'inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform',
+            'inline-block h-4 w-4 rounded-full bg-knob shadow-xs transition-transform',
             checked ? 'translate-x-5.5' : 'translate-x-1',
           )}
         />
@@ -420,8 +420,8 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] animate-pop" />
-        <Dialog.Content className="fixed left-1/2 top-[calc(var(--vv)/2)] z-50 flex max-h-[calc(var(--vv)-1.5rem)] w-[min(95vw,600px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-surface text-foreground shadow-xl focus:outline-none">
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/45 backdrop-blur-[2px] animate-pop" />
+        <Dialog.Content className="fixed left-1/2 top-[calc(var(--vv)/2)] z-50 flex max-h-[calc(var(--vv)-1.5rem)] w-[min(95vw,600px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-surface text-foreground shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {/* Header */}
           <div className="flex items-start justify-between gap-4 border-b border-border px-6 pb-4 pt-5">
             <div>
@@ -601,7 +601,7 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
                         )}
                       >
                         <div className="text-sm font-semibold text-foreground">{m.label}</div>
-                        <div className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
+                        <div className="mt-0.5 text-xs leading-snug text-muted-foreground">
                           {m.desc}
                         </div>
                       </button>
@@ -706,7 +706,7 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <div className="text-sm font-medium">語音朗讀（TTS · Alt+R）</div>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-sm text-muted-foreground">
                         {speechAvailable
                           ? '切換新題目時自動朗讀目標詞條'
                           : '此瀏覽器不支援 Web Speech 語音合成'}
@@ -763,7 +763,7 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
             {/* Tab 3: Per-Language Input Defaults */}
             {activeTab === 'languages' && (
               <div className="space-y-3">
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   在此統一調整各語言的預設輸入方案與判定規則，所有變更會即時同步至練習舞台與鍵盤檢視。
                 </p>
                 {LANGUAGE_DEFAULT_SPECS.map((spec) => {
@@ -822,7 +822,7 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
                 <section className="space-y-3 rounded-xl border border-border bg-surface-raised/50 p-4">
                   <div>
                     <h3 className="text-sm font-semibold">Lingua 學習飛輪雙向同步</h3>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                       填入 Lingua 伺服器網址與 Sync Token（僅存於本機瀏覽器，匯出 JSON 時會自動剝離），即可直接拉取到期生詞並將打字／拆詞 SRS 評級寫回 Lingua。
                     </p>
                   </div>
@@ -878,7 +878,7 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
                 <section className="space-y-3">
                   <div>
                     <h3 className="text-sm font-semibold">資料備份與還原（JSON）</h3>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                       匯出所有語言的進度、間隔重複（SRS）紀錄、收藏與偏好設定，跨裝置或重裝瀏覽器皆可還原。
                     </p>
                   </div>
@@ -911,7 +911,7 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
                       <div className="text-xs font-medium text-foreground">
                         已載入備份檔：<span className="font-mono">{pendingJson.name}</span>
                       </div>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-sm text-muted-foreground">
                         「合併」保留雙方已完成課程與最新複習紀錄；「覆蓋」將以備份檔完全取代現有資料。
                       </p>
                       <div className="flex flex-wrap gap-2">
@@ -943,7 +943,7 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <h3 className="text-sm font-semibold">恢復預設偏好設定</h3>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-sm text-muted-foreground">
                         僅重設外觀、音效、語速與各語言輸入選項，保留所有學習進度。
                       </p>
                     </div>
@@ -965,7 +965,7 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
                 <section className="space-y-3 border-t border-border pt-4">
                   <div>
                     <h3 className="text-sm font-semibold">重設單一語言進度</h3>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                       僅清除該語言的課程完成紀錄、收藏、錯詞與間隔重複排程，不影響其他語言。
                     </p>
                   </div>
@@ -994,7 +994,7 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
                             </span>
                             <div className="min-w-0">
                               <div className="text-sm font-medium">{meta.name}</div>
-                              <div className="text-[11px] text-muted-foreground font-mono">
+                              <div className="text-xs text-muted-foreground font-mono">
                                 已完成 {prog.completedLevels.length} 課 · 累計 {prog.totalAnswered} 詞
                               </div>
                             </div>

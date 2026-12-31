@@ -233,7 +233,7 @@ function BookshelfList({
           type="button"
           onClick={() => onUnitChange('all')}
           className={cn(
-            'shrink-0 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer touch-manipulation',
+            'shrink-0 rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer touch-manipulation',
             selectedUnitId === 'all'
               ? 'bg-primary text-primary-foreground'
               : 'bg-surface-raised text-muted-foreground hover:text-foreground',
@@ -247,7 +247,7 @@ function BookshelfList({
             type="button"
             onClick={() => onUnitChange(u.id)}
             className={cn(
-              'shrink-0 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer touch-manipulation',
+              'shrink-0 rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer touch-manipulation',
               selectedUnitId === u.id
                 ? 'bg-primary text-primary-foreground'
                 : 'bg-surface-raised text-muted-foreground hover:text-foreground',
@@ -281,23 +281,23 @@ function BookshelfList({
                   <span className={cn('truncate font-display text-sm font-bold', active && 'text-brand')}>
                     {p.title}
                   </span>
-                  <span className="shrink-0 text-[11px] text-muted-foreground">
+                  <span className="shrink-0 text-xs text-muted-foreground">
                     {p.dynasty}・{p.author}
                   </span>
                 </div>
-                <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                <div className="mt-0.5 truncate text-xs text-muted-foreground">
                   {p.lines[0]?.text}
-                </p>
+                </div>
               </div>
               <div className="shrink-0 flex items-center gap-1">
                 {allDone ? (
                   <Check className="h-3.5 w-3.5 text-teal" />
                 ) : practicedCount > 0 ? (
-                  <span className="font-mono text-[10px] text-amber">
+                  <span className="font-mono text-xs text-amber">
                     {practicedCount}/{p.lines.length}
                   </span>
                 ) : (
-                  <span className="font-mono text-[10px] text-muted-foreground/70">
+                  <span className="font-mono text-xs text-muted-foreground">
                     {p.lines.length}聯
                   </span>
                 )}
@@ -306,13 +306,13 @@ function BookshelfList({
           )
         })}
         {filteredPoems.length === 0 && (
-          <p className="py-6 text-center text-xs text-muted-foreground">
+          <p className="py-6 text-center text-sm text-muted-foreground">
             找不到符合的詩詞篇目
           </p>
         )}
       </div>
 
-      <div className="border-t border-border pt-2.5 flex items-center justify-between text-[11px] text-muted-foreground">
+      <div className="border-t border-border pt-2.5 flex items-center justify-between text-xs text-muted-foreground">
         <span>也可依標準課次逐聯練習</span>
         <button
           type="button"
@@ -628,7 +628,7 @@ function PoemStage({
               <span className="inline-flex items-center rounded border border-brand/45 bg-brand-soft px-1.5 py-0.5 font-display text-xs font-bold text-brand">
                 {poem.dynasty}
               </span>
-              <h2 className="font-display text-xl font-bold tracking-wide text-foreground sm:text-[26px]">
+              <h2 className="font-display text-xl font-bold tracking-wide text-foreground sm:text-2xl">
                 {poem.title}
               </h2>
               {poem.subtitle && (
@@ -706,7 +706,7 @@ function PoemStage({
                 type="button"
                 onClick={onCycleReciteRate}
                 title="切換詩詞朗讀語速（0.75× 慢讀跟誦 / 0.9× 吟誦 / 1.0× 標準）"
-                className="h-8 rounded-lg border border-border bg-surface px-2 font-mono text-[11px] font-semibold text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground cursor-pointer touch-manipulation"
+                className="h-8 rounded-lg border border-border bg-surface px-2 font-mono text-xs font-semibold text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground cursor-pointer touch-manipulation"
               >
                 {reciteRate.toFixed(2).replace(/0$/, '')}×
               </button>
@@ -795,7 +795,7 @@ function PoemStage({
 
       {/* Background Context Note (hidden when mobile soft keyboard is open to preserve space) */}
       {(mode === 'copy' || finished) && showNotes && !isKeyboardTight && (
-        <p className="rounded-xl border border-border bg-surface-raised/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground sm:px-3.5 sm:py-2.5">
+        <p className="rounded-xl border border-border bg-surface-raised/60 px-3 py-2 text-sm leading-relaxed text-muted-foreground sm:px-3.5 sm:py-2.5">
           <span className="font-semibold text-foreground">題解：</span>
           {poem.background}
         </p>
@@ -880,14 +880,14 @@ function PoemStage({
                             className="inline-flex flex-col items-center px-[1px] sm:px-0.5"
                           >
                             {showRuby && (pronunciation === 'mandarin' || pronunciation === 'both') && (
-                              <span className="mb-0.5 font-mono text-[9px] leading-none text-muted-foreground sm:text-[10px]">
+                              <span className="mb-0.5 font-mono text-xs leading-none text-muted-foreground">
                                 {cell.pinyin ?? ''}
                               </span>
                             )}
                             {showRuby && (pronunciation === 'cantonese' || pronunciation === 'both') && (
                               <span
                                 className={cn(
-                                  'mb-0.5 font-mono text-[9px] leading-none sm:text-[10px]',
+                                  'mb-0.5 font-mono text-xs leading-none',
                                   cell.isEnteringTone
                                     ? 'font-semibold text-teal'
                                     : 'text-brand/85',
@@ -939,7 +939,7 @@ function PoemStage({
                         }}
                         aria-label={`粵語朗讀第 ${lIdx + 1} 聯`}
                         title="粵語朗讀本聯"
-                        className="inline-flex h-7 items-center justify-center rounded-md px-1.5 text-[11px] font-bold text-brand/85 transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer touch-manipulation"
+                        className="inline-flex h-7 items-center justify-center rounded-md px-1.5 text-xs font-bold text-brand/85 transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer touch-manipulation"
                       >
                         粵
                       </button>
@@ -968,9 +968,9 @@ function PoemStage({
                     {line.translation}
                   </p>
                   {line.note && (mode === 'copy' || isDone || finished) && (
-                    <p className="text-[11px] leading-relaxed text-indigo">
+                    <div className="text-xs leading-relaxed text-indigo">
                       註：{line.note}
-                    </p>
+                    </div>
                   )}
                 </div>
               )}
@@ -986,7 +986,7 @@ function PoemStage({
             <span className="min-w-0 truncate">
               第 <strong className="font-mono text-foreground">{activeLineIdx + 1}</strong>/{poem.lines.length} 聯
               {scheme !== 'hanzi' && activeTyping.breakdown ? (
-                <span className="ml-2 font-mono text-[11px] text-teal">
+                <span className="ml-2 font-mono text-xs text-teal">
                   {activeTyping.breakdown}
                 </span>
               ) : null}
@@ -1066,9 +1066,9 @@ function PoemStage({
             </div>
           )}
           {(pronunciation === 'cantonese' || pronunciation === 'both') && showPinyin && !isKeyboardTight && (
-            <p className="hidden text-[11px] text-muted-foreground sm:block">
+            <div className="hidden text-xs text-muted-foreground sm:block">
               粵拼說明：<span className="font-semibold text-teal">青黛色音節</span>為保留中古漢語塞音韻尾的入聲字（-p / -t / -k），粵讀更貼近唐宋原韻。
-            </p>
+            </div>
           )}
         </div>
       ) : (
@@ -1082,7 +1082,7 @@ function PoemStage({
                 <h3 className="font-display text-base font-bold text-foreground">
                   《{poem.title}》全篇完成
                 </h3>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   已寫入 FSRS 記憶曲線與今日練習紀錄
                 </p>
               </div>
@@ -1371,15 +1371,15 @@ function CoupletSession({
         )}
 
         {showGloss && (
-          <p className="mx-auto max-w-xl text-xs leading-relaxed text-muted-foreground pt-1">
+          <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted-foreground pt-1">
             白話譯意：{current.translation}
           </p>
         )}
         {revealed && (pronunciation === 'cantonese' || pronunciation === 'both') && (
-          <p className="font-mono text-xs text-brand/90">粵拼：{current.answerJyutping}</p>
+          <div className="font-mono text-xs text-brand/90">粵拼：{current.answerJyutping}</div>
         )}
         {revealed && scheme !== 'hanzi' && typingHint.breakdown && (
-          <p className="font-mono text-xs text-teal">{typingHint.breakdown}</p>
+          <div className="font-mono text-xs text-teal">{typingHint.breakdown}</div>
         )}
       </div>
 
@@ -1495,7 +1495,7 @@ function FeihualingArena({ options, reciteRate }: { options: Record<string, stri
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-display text-sm sm:text-base font-bold">選擇飛花令字</h3>
-            <p className="hidden text-xs text-muted-foreground sm:block">
+            <p className="hidden text-sm text-muted-foreground sm:block">
               以單一意象貫穿 120 首歷代名篇，強化橫向聯想記憶
             </p>
           </div>
@@ -1527,7 +1527,7 @@ function FeihualingArena({ options, reciteRate }: { options: Record<string, stri
                 <span className="font-display text-base sm:text-lg font-bold leading-none">{k.keyword}</span>
                 <span
                   className={cn(
-                    'mt-1 font-mono text-[10px]',
+                    'mt-1 font-mono text-xs',
                     active ? 'text-white/85' : 'text-muted-foreground',
                   )}
                 >
@@ -1693,7 +1693,7 @@ function FeihualingSession({
           </p>
         )}
 
-        <p className="mx-auto max-w-xl text-xs text-muted-foreground">{current.translation}</p>
+        <p className="mx-auto max-w-xl text-sm text-muted-foreground">{current.translation}</p>
       </div>
 
       <div key={shakeKey} className={cn('space-y-2.5 sm:space-y-0 sm:flex sm:gap-2', shakeKey > 0 && hadMistake && 'animate-shake')}>
@@ -1764,10 +1764,10 @@ function FeihualingSession({
       </div>
 
       {revealed && (pronunciation === 'cantonese' || pronunciation === 'both') && (
-        <p className="font-mono text-xs text-brand/90 text-center">粵拼：{current.clauseJyutping}</p>
+        <p className="font-mono text-sm text-brand/90 text-center">粵拼：{current.clauseJyutping}</p>
       )}
       {scheme !== 'hanzi' && revealed && (
-        <p className="font-mono text-xs text-teal text-center">
+        <p className="font-mono text-sm text-teal text-center">
           {
             resolvePoetryTypingForText(
               current.clauseText,
@@ -1984,7 +1984,7 @@ function TilePuzzleSession({
       </div>
 
       {/* Translation Cue */}
-      <p className="rounded-xl border border-border bg-surface-raised/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground sm:px-3.5 sm:py-2.5">
+      <p className="rounded-xl border border-border bg-surface-raised/60 px-3 py-2 text-sm leading-relaxed text-muted-foreground sm:px-3.5 sm:py-2.5">
         <span className="font-semibold text-foreground">白話線索：</span>
         {puzzle.line.translation}
       </p>
@@ -2037,7 +2037,7 @@ function TilePuzzleSession({
                   disabled={used}
                   onClick={() => handlePickTile(tile.id)}
                   className={cn(
-                    'grid h-11 w-11 place-items-center rounded-xl border font-display text-lg font-bold shadow-xs transition-all cursor-pointer touch-manipulation sm:h-12 sm:w-12 sm:text-xl',
+                    'grid h-11 w-11 place-items-center rounded-xl border font-display text-lg font-bold shadow-xs transition-[transform,background-color,border-color,color,box-shadow] cursor-pointer touch-manipulation sm:h-12 sm:w-12 sm:text-xl',
                     used
                       ? 'border-border/40 bg-surface-raised/40 text-muted-foreground/25 cursor-default shadow-none'
                       : flashing
@@ -2076,10 +2076,10 @@ function TilePuzzleSession({
               拼句成功！{speechLang === 'zh-HK' ? puzzle.line.jyutping : puzzle.line.pinyin}
             </div>
             {speechLang !== 'zh-HK' && (
-              <p className="font-mono text-[11px] text-brand/85">粵拼：{puzzle.line.jyutping}</p>
+              <div className="font-mono text-xs text-brand/85">粵拼：{puzzle.line.jyutping}</div>
             )}
             {puzzle.line.note && (
-              <p className="text-xs text-muted-foreground">{puzzle.line.note}</p>
+              <p className="text-sm text-muted-foreground">{puzzle.line.note}</p>
             )}
           </div>
           <Button type="button" onClick={onNext} className="lichen-solid-cta h-10 touch-manipulation">
@@ -2189,12 +2189,12 @@ export function PoetryStudio({
                 )}
                 aria-pressed={active}
               >
-                <div className="flex items-center gap-1 text-[11px] font-bold sm:gap-1.5 sm:text-xs">
+                <div className="flex items-center gap-1 text-xs font-bold sm:gap-1.5">
                   <Icon className={cn('h-3.5 w-3.5 shrink-0', active ? 'text-brand' : 'text-muted-foreground')} />
                   <span className={cn('hidden sm:inline', active && 'text-brand')}>{m.label}</span>
                   <span className={cn('sm:hidden', active && 'text-brand')}>{m.shortLabel}</span>
                 </div>
-                <span className="hidden text-[11px] text-muted-foreground line-clamp-1 sm:block">{m.desc}</span>
+                <span className="hidden text-xs text-muted-foreground line-clamp-1 sm:block">{m.desc}</span>
               </button>
             )
           })}
@@ -2230,7 +2230,7 @@ export function PoetryStudio({
           <button
             type="button"
             onClick={() => setMobileSettingsOpen((v) => !v)}
-            className="inline-flex h-7 items-center gap-1 rounded-full border border-border bg-surface-raised px-2.5 text-[11px] font-medium text-foreground cursor-pointer touch-manipulation"
+            className="inline-flex h-7 items-center gap-1 rounded-full border border-border bg-surface-raised px-2.5 text-xs font-medium text-foreground cursor-pointer touch-manipulation"
             aria-expanded={mobileSettingsOpen}
           >
             <SlidersHorizontal className="h-3 w-3 text-muted-foreground" />
@@ -2365,7 +2365,7 @@ export function PoetryStudio({
                   {selectedPoem.author}
                 </span>
               </span>
-              <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+              <span className="shrink-0 font-mono text-xs text-muted-foreground">
                 {selectedPoem.poemIndex + 1}/{POETRY_ANTHOLOGY.length} ▾
               </span>
             </button>
@@ -2385,8 +2385,8 @@ export function PoetryStudio({
           {/* Mobile Bookshelf Sheet Drawer (Radix Dialog) */}
           <Dialog.Root open={mobileBookshelfOpen} onOpenChange={setMobileBookshelfOpen}>
             <Dialog.Portal>
-              <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs" />
-              <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-hidden rounded-t-2xl border-t border-border bg-surface p-4 shadow-xl focus:outline-none">
+              <Dialog.Overlay className="fixed inset-0 z-40 bg-scrim/50 backdrop-blur-xs" />
+              <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-hidden rounded-t-2xl border-t border-border bg-surface p-4 shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <div className="mb-3 flex items-center justify-between">
                   <Dialog.Title className="font-display text-base font-bold text-foreground">
                     挑選古典詩詞（{POETRY_ANTHOLOGY.length} 首）

@@ -264,7 +264,7 @@ export function DictionaryView({ plugin, onPracticeWord, onOpenCard }: Dictionar
         {/* Optional Unit / Tier filter pills */}
         {plugin.units.length > 1 && (
           <div className="flex flex-wrap items-center gap-1.5 border-t border-border pt-2.5">
-            <span className="mr-1 text-[11px] font-medium text-muted-foreground">分級：</span>
+            <span className="mr-1 text-xs font-medium text-muted-foreground">分級：</span>
             <button
               type="button"
               onClick={() => {
@@ -309,7 +309,7 @@ export function DictionaryView({ plugin, onPracticeWord, onOpenCard }: Dictionar
       {visibleWords.length === 0 ? (
         <Card className="p-10 text-center">
           <p className="text-sm font-medium text-foreground">找不到符合條件的詞條</p>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             請嘗試更換搜尋關鍵字，或切換上方篩選條件。
           </p>
         </Card>
@@ -342,7 +342,7 @@ export function DictionaryView({ plugin, onPracticeWord, onOpenCard }: Dictionar
                         {word.script.text}
                       </span>
                       {word.script.senseTag && (
-                        <Badge variant="secondary" className="text-[11px]">
+                        <Badge variant="secondary" className="text-xs">
                           {word.script.senseTag}
                         </Badge>
                       )}
@@ -361,7 +361,7 @@ export function DictionaryView({ plugin, onPracticeWord, onOpenCard }: Dictionar
                     {/* Glosses + POS + Lesson */}
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-foreground/90">
                       {word.glosses.pos && (
-                        <Badge variant="outline" className="text-[11px] font-normal">
+                        <Badge variant="outline" className="text-xs font-normal">
                           {word.glosses.pos.label}
                         </Badge>
                       )}
@@ -396,7 +396,7 @@ export function DictionaryView({ plugin, onPracticeWord, onOpenCard }: Dictionar
                           {word.example.text}
                         </div>
                         {word.example.reading && (
-                          <div className="font-mono text-[11px] text-muted-foreground">
+                          <div className="font-mono text-xs text-muted-foreground">
                             {word.example.reading}
                           </div>
                         )}

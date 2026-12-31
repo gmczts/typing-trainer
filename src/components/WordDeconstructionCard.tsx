@@ -246,7 +246,7 @@ export function WordDeconstructionCard({
             {sourceLabel}
           </Badge>
           {mastery > 0 && (
-            <Badge variant="outline" className="font-mono text-[11px]">
+            <Badge variant="outline" className="font-mono text-xs">
               熟練度 Lv.{mastery}
             </Badge>
           )}
@@ -350,11 +350,11 @@ export function WordDeconstructionCard({
 
       {/* The Archival 7-Layer Paper Sheet */}
       <article
-        className="lichen-paper-card rounded-[18px] px-6 py-7 sm:px-10 sm:py-9"
+        className="lichen-paper-card rounded-2xl px-6 py-7 sm:px-10 sm:py-9"
         aria-label={`${word.script.text} 拆詞記憶卡`}
       >
         {/* Layer 1: One-line Core Image Tagline */}
-        <p className="text-center text-[15px] font-semibold tracking-[0.02em] text-foreground">
+        <p className="text-center text-base font-semibold tracking-[0.02em] text-foreground">
           {card.tagline}
         </p>
 
@@ -367,9 +367,9 @@ export function WordDeconstructionCard({
             dangerouslySetInnerHTML={{ __html: diagramSvg }}
           />
           {card.diagram.caption && (
-            <p className="mt-1.5 text-center text-xs text-muted-foreground">
+            <div className="mt-1.5 text-center text-xs text-muted-foreground">
               {card.diagram.caption}
-            </p>
+            </div>
           )}
         </div>
 
@@ -378,7 +378,7 @@ export function WordDeconstructionCard({
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2
               lang={word.script.lang}
-              className="font-display text-[40px] font-bold leading-[1.08] tracking-tight text-foreground sm:text-[46px]"
+              className="font-display text-[40px] font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl"
             >
               {headwordDisplay}
             </h2>
@@ -386,7 +386,7 @@ export function WordDeconstructionCard({
               <button
                 type="button"
                 onClick={onPracticeWord}
-                className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-raised/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-raised/70 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground cursor-pointer"
               >
                 <Play className="h-3 w-3" />
                 進課程打字
@@ -394,12 +394,12 @@ export function WordDeconstructionCard({
             )}
           </div>
 
-          <p className="mt-2.5 font-display text-[17px] font-medium leading-relaxed text-foreground">
+          <p className="mt-2.5 font-display text-lg font-medium leading-relaxed text-foreground">
             {card.formula.parts.join(' + ')} <span className="text-muted-foreground">=</span>{' '}
             {card.formula.result}
           </p>
 
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
             {word.phonetics.primary && (
               <span className="font-mono">{word.phonetics.primary}</span>
             )}
@@ -412,10 +412,10 @@ export function WordDeconstructionCard({
 
         {/* Layer 4: Primitive Scene */}
         <section className="mt-6">
-          <h3 className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground">
+          <h3 className="text-xs font-semibold tracking-[0.08em] text-muted-foreground">
             原始畫面
           </h3>
-          <p className="mt-2 font-display text-[15.5px] leading-[1.9] text-foreground">
+          <p className="mt-2 font-display text-base leading-[1.9] text-foreground">
             {card.primitiveScene}
           </p>
         </section>
@@ -423,18 +423,18 @@ export function WordDeconstructionCard({
         {/* Layer 5: Explanation (Etymology + Contrastive Anchor + Reminder) */}
         {(card.explanation.etymology || card.explanation.contrast || card.explanation.reminder) && (
           <section className="mt-6 space-y-3.5">
-            <h3 className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground">
+            <h3 className="text-xs font-semibold tracking-[0.08em] text-muted-foreground">
               解釋
             </h3>
 
             {card.explanation.etymology && (
-              <p className="font-display text-[15px] leading-[1.9] text-foreground">
+              <p className="font-display text-base leading-[1.9] text-foreground">
                 {card.explanation.etymology}
               </p>
             )}
 
             {card.explanation.contrast && (
-              <p className="font-display text-[15px] leading-[1.9] text-foreground">
+              <p className="font-display text-base leading-[1.9] text-foreground">
                 最好的參照是{' '}
                 <span className="font-medium italic">{card.explanation.contrast.refWord}</span>：
                 <span className="proofread-underline font-medium">
@@ -445,7 +445,7 @@ export function WordDeconstructionCard({
             )}
 
             {card.explanation.reminder && (
-              <p className="font-display text-[15px] leading-[1.9] text-foreground">
+              <p className="font-display text-base leading-[1.9] text-foreground">
                 <span className="proofread-underline font-medium">
                   {card.explanation.reminder.lead}
                 </span>
@@ -460,11 +460,11 @@ export function WordDeconstructionCard({
           <section className="mt-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <h3 className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground">
+                <h3 className="text-xs font-semibold tracking-[0.08em] text-muted-foreground">
                   生活填空
                 </h3>
                 {mode === 'interactive' && (
-                  <span className="font-mono text-[11px] text-muted-foreground">
+                  <span className="font-mono text-xs text-muted-foreground">
                     {solved.filter(Boolean).length} / {card.clozeItems.length}
                   </span>
                 )}
@@ -475,7 +475,7 @@ export function WordDeconstructionCard({
                   <button
                     type="button"
                     onClick={() => setShowTypingHint((v) => !v)}
-                    className="inline-flex items-center gap-1 text-[11px] text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
                   >
                     {showTypingHint ? (
                       <EyeOff className="h-3 w-3" />
@@ -487,7 +487,7 @@ export function WordDeconstructionCard({
                   <button
                     type="button"
                     onClick={handleResetCloze}
-                    className="inline-flex items-center gap-1 text-[11px] text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
                   >
                     <RotateCcw className="h-3 w-3" />
                     重填
@@ -521,7 +521,7 @@ export function WordDeconstructionCard({
 
                 return (
                   <li key={`${card.wordId}-cloze-${idx}`} className="space-y-0.5">
-                    <div className="flex flex-wrap items-baseline gap-x-1 font-display text-[15.5px] leading-[1.85] text-foreground">
+                    <div className="flex flex-wrap items-baseline gap-x-1 font-display text-base leading-[1.85] text-foreground">
                       <span className="mr-0.5 text-muted-foreground">{item.scene}：</span>
                       <span lang={word.script.lang}>{item.before}</span>
 
@@ -558,7 +558,7 @@ export function WordDeconstructionCard({
                           placeholder={showTypingHint ? resolvedTyping.displayAnswer : '…'}
                           style={{ width: `${widthCh}ch` }}
                           className={cn(
-                            'mx-1 inline-block rounded-md border-b-2 bg-surface-raised/60 px-2 py-0.5 text-center font-mono text-[14px] text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                            'mx-1 inline-block rounded-md border-b-2 bg-surface-raised/60 px-2 py-0.5 text-center font-mono text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                             evalStatus === 'mismatch'
                               ? 'border-danger bg-danger-soft/60 text-danger'
                               : 'border-border-strong focus:border-brand focus:bg-surface',
@@ -571,10 +571,10 @@ export function WordDeconstructionCard({
                     </div>
 
                     {(item.translation || (showTypingHint && item.reading)) && (
-                      <p className="text-xs text-muted-foreground">
+                      <div className="text-xs text-muted-foreground">
                         {item.translation}
                         {showTypingHint && item.reading ? ` · ${item.reading}` : ''}
-                      </p>
+                      </div>
                     )}
                   </li>
                 )
@@ -582,30 +582,30 @@ export function WordDeconstructionCard({
             </ol>
 
             {mode === 'reading' && uniqueBlanks.length > 0 && (
-              <p className="mt-2.5 text-xs text-muted-foreground">
+              <div className="mt-2.5 text-xs text-muted-foreground">
                 {uniqueBlanks.length === 1
                   ? `（都填 ${uniqueBlanks[0]}）`
                   : `（依序填 ${uniqueBlanks.join(' / ')}）`}
-              </p>
+              </div>
             )}
           </section>
         )}
 
         {/* Layer 7: Bilingual Punchline */}
         <section className="mt-7">
-          <h3 className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground">
+          <h3 className="text-xs font-semibold tracking-[0.08em] text-muted-foreground">
             一語道破
           </h3>
           {card.punchline.target && (
             <p
               lang={word.script.lang}
-              className="mt-2 font-mono text-[15px] font-medium leading-[1.7] text-foreground"
+              className="mt-2 font-mono text-base font-medium leading-[1.7] text-foreground"
             >
               {card.punchline.target}
             </p>
           )}
           {card.punchline.native && (
-            <p className="mt-1.5 font-display text-[15.5px] font-semibold leading-[1.8] text-foreground">
+            <p className="mt-1.5 font-display text-base font-semibold leading-[1.8] text-foreground">
               {card.punchline.native}
             </p>
           )}
@@ -631,7 +631,7 @@ export function WordDeconstructionCard({
         )}
 
         {/* Archival Footer */}
-        <footer className="mt-7 flex items-center justify-between border-t border-border pt-3.5 text-[11px] text-muted-foreground">
+        <footer className="mt-7 flex items-center justify-between border-t border-border pt-3.5 text-xs text-muted-foreground">
           <span className="font-medium tracking-wide">Lexicon Press · 拆詞記憶卡</span>
           <span className="font-mono">
             {plugin.name} · #{word.index + 1}
@@ -676,9 +676,9 @@ export function WordDeconstructionCard({
                     : '完成填空或閱讀後，記錄本詞記憶狀態（連動 SRS）：'}
                 </p>
                 {hadMistake && (
-                  <p className="mt-0.5 text-[11px] text-amber">
+                  <div className="mt-0.5 text-xs text-amber">
                     剛剛填空曾有試錯，建議選「再練一次」縮短複習間隔。
-                  </p>
+                  </div>
                 )}
               </div>
 

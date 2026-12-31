@@ -237,7 +237,7 @@ export function LanguageHome({
               type="button"
               onClick={() => onTabChange(tab.id)}
               className={cn(
-                'flex h-10 items-center justify-center gap-1.5 rounded-[9px] px-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer',
+                'flex h-10 items-center justify-center gap-1.5 rounded-lg px-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer',
                 active
                   ? 'bg-surface text-foreground font-bold shadow-xs'
                   : 'text-muted-foreground hover:text-foreground',
@@ -248,7 +248,7 @@ export function LanguageHome({
               <span className="hidden sm:inline">{tab.label}</span>
               <span className="sm:hidden">{tab.shortLabel}</span>
               {tab.badge !== undefined && tab.badge > 0 && (
-                <Badge variant="brand" className="h-5 px-1.5 text-[10px]">
+                <Badge variant="brand" className="h-5 px-1.5 text-xs">
                   {tab.badge}
                 </Badge>
               )}
@@ -353,13 +353,13 @@ export function LanguageHome({
 
             {/* Compact Stats */}
             <div className="grid grid-cols-2 gap-2.5 border-t border-border pt-4">
-              <div className="rounded-[10px] bg-surface-raised px-3 py-2.5">
+              <div className="rounded-xl bg-surface-raised px-3 py-2.5">
                 <div className="font-mono text-xl font-bold leading-tight">
                   {accuracyPct !== null ? `${accuracyPct}%` : '—'}
                 </div>
                 <div className="mt-0.5 text-xs text-muted-foreground">首次正確率</div>
               </div>
-              <div className="rounded-[10px] bg-surface-raised px-3 py-2.5">
+              <div className="rounded-xl bg-surface-raised px-3 py-2.5">
                 <div className="font-mono text-xl font-bold leading-tight">
                   {masteredCount.toLocaleString()}
                 </div>
@@ -368,7 +368,7 @@ export function LanguageHome({
             </div>
 
             {latestResult && (
-              <div className="flex items-center justify-between rounded-[10px] bg-surface-raised px-3 py-2 text-xs">
+              <div className="flex items-center justify-between rounded-xl bg-surface-raised px-3 py-2 text-xs">
                 <span className="text-muted-foreground">最近完成</span>
                 <span className="font-mono font-medium">
                   第 {latestResult.level} 課 · {Math.round(latestResult.accuracy * 100)}%
@@ -382,7 +382,7 @@ export function LanguageHome({
                 最常出錯詞條（點擊直練）
               </div>
               {weakestWords.length === 0 ? (
-                <p className="text-xs text-muted-foreground/80">
+                <p className="text-sm text-muted-foreground">
                   尚無答錯紀錄，完成練習後將自動追蹤弱點詞條。
                 </p>
               ) : (
@@ -397,7 +397,7 @@ export function LanguageHome({
                       <span lang={word.script.lang} className="truncate font-semibold text-foreground">
                         {word.script.text}
                       </span>
-                      <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+                      <span className="shrink-0 font-mono text-xs text-muted-foreground">
                         {word.phonetics.primary ? `${word.phonetics.primary} · ` : ''}錯 {count} 次
                       </span>
                     </button>
@@ -412,7 +412,7 @@ export function LanguageHome({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-lg font-bold">分級課程</h2>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   每課 10 條詞目 · 顯示本課首三詞預覽，點擊即可開始練習
                 </p>
               </div>
@@ -521,7 +521,7 @@ export function LanguageHome({
                       ) : isCurrent ? (
                         <Play className="h-3.5 w-3.5 text-brand shrink-0" />
                       ) : (
-                        <span className="text-[11px] font-normal text-muted-foreground">未開始</span>
+                        <span className="text-xs font-normal text-muted-foreground">未開始</span>
                       )}
                     </div>
 
@@ -533,7 +533,7 @@ export function LanguageHome({
                       {previewText || '—'}
                     </div>
 
-                    <div className="font-mono text-[11px] text-muted-foreground">
+                    <div className="font-mono text-xs text-muted-foreground">
                       {result
                         ? `正確率 ${Math.round(result.accuracy * 100)}% · ${formatDuration(result.seconds)}`
                         : `本課 ${lvlWords.length} 條`}

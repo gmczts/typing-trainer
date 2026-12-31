@@ -183,7 +183,7 @@ export function ClozeDrillSession({
     return (
       <Card className="p-8 text-center space-y-3">
         <p className="text-sm font-medium text-foreground">此詞庫目前尚無可挖空的例句</p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           建議切換為「雙語配對」或「三向測驗」模式進行複習。
         </p>
       </Card>
@@ -199,7 +199,7 @@ export function ClozeDrillSession({
           <h3 className="font-display text-2xl font-bold">
             首次答對 {correctFirstTry} / {deck.length}（{pct}%）
           </h3>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             所有作答紀錄已自動同步至 FSRS 間隔重複排程。
           </p>
         </div>

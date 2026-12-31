@@ -149,9 +149,9 @@ export function HomeScreen({ onSelect, onQuickReview }: HomeScreenProps) {
       {/* Right: 10 Language Lexicons with Category Filter & Smart Sort */}
       <section aria-label="選擇語言詞庫">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-xs font-semibold tracking-wider text-muted-foreground">
+          <div className="text-xs font-semibold tracking-wider text-muted-foreground">
             選擇語言詞庫（{LANGUAGE_META.length} 模組 · 共 {totalCorpusCount.toLocaleString()} 條）
-          </p>
+          </div>
           <span className="text-xs text-muted-foreground">
             純本地儲存 · 支援離線練習與 JSON 備份
           </span>
@@ -203,7 +203,7 @@ export function HomeScreen({ onSelect, onQuickReview }: HomeScreenProps) {
         {cards.length === 0 ? (
           <Card className="p-6 text-center space-y-2">
             <p className="text-sm font-medium text-foreground">尚無進行中的語言詞庫</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               切換回「全部」挑選任一語言開始第一課，系統將自動追蹤進度與複習排程。
             </p>
             <div className="pt-1">
@@ -244,7 +244,7 @@ export function HomeScreen({ onSelect, onQuickReview }: HomeScreenProps) {
                     >
                       {getEmblem(meta)}
                       {shortcutKey && (
-                        <span className="absolute -bottom-1 -right-1 hidden h-4 min-w-4 items-center justify-center rounded border border-border-strong bg-surface px-1 font-mono text-[9px] font-semibold text-muted-foreground sm:inline-flex">
+                        <span className="absolute -bottom-1 -right-1 hidden h-5 min-w-5 items-center justify-center rounded border border-border-strong bg-surface px-1 font-mono text-xs font-semibold text-muted-foreground sm:inline-flex">
                           {shortcutKey}
                         </span>
                       )}
@@ -258,7 +258,7 @@ export function HomeScreen({ onSelect, onQuickReview }: HomeScreenProps) {
                             <h2 className="font-display text-base font-bold leading-snug">
                               {meta.name}
                             </h2>
-                            <span className="truncate text-[11px] text-muted-foreground">
+                            <span className="truncate text-xs text-muted-foreground">
                               {meta.englishName}
                             </span>
                           </div>
@@ -274,9 +274,9 @@ export function HomeScreen({ onSelect, onQuickReview }: HomeScreenProps) {
                         ) : null}
                       </div>
 
-                      <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">
+                      <div className="mt-1 line-clamp-1 text-xs text-muted-foreground">
                         {meta.tagline}
-                      </p>
+                      </div>
 
                       <div className="mt-2.5 flex items-center gap-2.5">
                         <Progress
@@ -284,7 +284,7 @@ export function HomeScreen({ onSelect, onQuickReview }: HomeScreenProps) {
                           className="h-1.5 flex-1"
                           indicatorStyle={{ backgroundColor: meta.color }}
                         />
-                        <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+                        <span className="shrink-0 font-mono text-xs text-muted-foreground">
                           {started
                             ? `掌握 ${masteredCount} · 第 ${nextLevel} 課`
                             : `${totalLevels} 課`}

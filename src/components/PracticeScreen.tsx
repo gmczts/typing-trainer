@@ -150,7 +150,7 @@ function LinguisticNoteCard({ note }: { note: LinguisticNote }) {
           {note.badge}
           {note.title ? ` · ${note.title}` : ''}
         </div>
-        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
+        <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
           {note.body}
         </p>
       </div>
@@ -772,7 +772,7 @@ export function PracticeScreen({
               {remainingSeconds !== null ? (
                 <span
                   className={cn(
-                    'inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums',
+                    'inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 font-mono text-xs font-bold tabular-nums',
                     remainingSeconds <= 10
                       ? 'bg-danger-soft text-danger animate-pulse'
                       : 'bg-brand-soft text-brand',
@@ -781,7 +781,7 @@ export function PracticeScreen({
                   {formatCountdown(remainingSeconds)}
                 </span>
               ) : (
-                <span className="shrink-0 font-mono text-[11px] font-medium text-muted-foreground">
+                <span className="shrink-0 font-mono text-xs font-medium text-muted-foreground">
                   {session.index + 1}/{session.order.length}
                 </span>
               )}
@@ -834,7 +834,7 @@ export function PracticeScreen({
                 inputRef.current?.blur()
                 setOptionsOpen(true)
               }}
-              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-brand/35 bg-brand-soft px-2 py-1 text-[11px] font-semibold text-brand"
+              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-brand/35 bg-brand-soft px-2 py-1 text-xs font-semibold text-brand"
               aria-label="切換語言與輸入方案"
               title="點擊切換輸入方案與聲調模式"
             >
@@ -852,7 +852,7 @@ export function PracticeScreen({
                 const order: ScaffoldMode[] = ['guided', 'recall', 'meaning', 'dictation']
                 setScaffoldMode(order[(order.indexOf(scaffoldMode) + 1) % order.length])
               }}
-              className="shrink-0 whitespace-nowrap rounded-md border border-border bg-surface-raised px-2 py-1 text-[11px] font-semibold text-foreground"
+              className="shrink-0 whitespace-nowrap rounded-md border border-border bg-surface-raised px-2 py-1 text-xs font-semibold text-foreground"
               aria-label="切換練習模式"
               title="點擊切換 學習 / 記憶 / 默寫 / 聽寫"
             >
@@ -860,7 +860,7 @@ export function PracticeScreen({
             </button>
           ) : (
             <div
-              className="inline-flex rounded-[10px] border border-border bg-surface-raised p-0.5"
+              className="inline-flex rounded-xl border border-border bg-surface-raised p-0.5"
               role="group"
               aria-label="練習模式"
             >
@@ -871,7 +871,7 @@ export function PracticeScreen({
                   onMouseDown={isCoarsePointer ? undefined : (e) => e.preventDefault()}
                   onClick={() => setScaffoldMode(m.id)}
                   className={cn(
-                    'rounded-[7px] px-2 py-1 text-xs font-medium transition-colors sm:px-2.5',
+                    'rounded-lg px-2 py-1 text-xs font-medium transition-colors sm:px-2.5',
                     scaffoldMode === m.id
                       ? 'bg-surface font-semibold text-foreground shadow-xs'
                       : 'text-muted-foreground hover:text-foreground',
@@ -890,7 +890,7 @@ export function PracticeScreen({
               return (
                 <div
                   key={opt.id}
-                  className="inline-flex flex-wrap rounded-[10px] border border-border bg-surface-raised p-0.5"
+                  className="inline-flex flex-wrap rounded-xl border border-border bg-surface-raised p-0.5"
                   role="group"
                   aria-label={opt.label}
                 >
@@ -902,7 +902,7 @@ export function PracticeScreen({
                       onMouseDown={isCoarsePointer ? undefined : (e) => e.preventDefault()}
                       onClick={() => setLanguageOption(plugin.id, opt.id, choice.value)}
                       className={cn(
-                        'rounded-[7px] px-2 py-1 text-xs font-medium transition-colors',
+                        'rounded-lg px-2 py-1 text-xs font-medium transition-colors',
                         currentVal === choice.value
                           ? 'bg-surface font-semibold text-foreground shadow-xs'
                           : 'text-muted-foreground hover:text-foreground',
@@ -943,8 +943,8 @@ export function PracticeScreen({
                 </Button>
               </Dialog.Trigger>
               <Dialog.Portal>
-                <Dialog.Overlay className="fixed inset-0 z-50 bg-black/80 backdrop-blur-[2px]" />
-                <Dialog.Content className="fixed inset-4 z-50 m-auto flex max-h-[92dvh] max-w-5xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl focus:outline-none">
+                <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/80 backdrop-blur-[2px]" />
+                <Dialog.Content className="fixed inset-4 z-50 m-auto flex max-h-[92dvh] max-w-5xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <div className="flex items-center justify-between border-b border-border px-4 py-3">
                     <Dialog.Title className="text-sm font-bold text-foreground">
                       {activeKeyboardProfile.referenceImageAlt ?? `${plugin.name} 參考鍵位圖`}
@@ -1252,7 +1252,7 @@ export function PracticeScreen({
 
         {/* Wu TTS notice in dictation mode: OS Web Speech lacks native Shanghainese voice */}
         {plugin.id === 'wu' && scaffoldMode === 'dictation' && (
-          <div className="mx-auto flex max-w-md items-center justify-center gap-1.5 rounded-lg border border-amber/25 bg-amber-soft px-3 py-1.5 text-[11px] font-medium text-amber">
+          <div className="mx-auto flex max-w-md items-center justify-center gap-1.5 rounded-lg border border-amber/25 bg-amber-soft px-3 py-1.5 text-xs font-medium text-amber">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
             <span>系統語音暫無原生吳語聲庫，朗讀將以普通話輔助提示；建議優先使用學習或記憶模式練習吳語拼音。</span>
           </div>
@@ -1419,8 +1419,8 @@ export function PracticeScreen({
           }}
         >
           <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px]" />
-            <Dialog.Content className="fixed inset-x-3 top-3 z-50 mx-auto flex max-h-[calc(var(--vv)-1.5rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-border bg-surface text-foreground shadow-2xl focus:outline-none">
+            <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/50 backdrop-blur-[1px]" />
+            <Dialog.Content className="fixed inset-x-3 top-3 z-50 mx-auto flex max-h-[calc(var(--vv)-1.5rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-border bg-surface text-foreground shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-3">
                 <Dialog.Title className="text-sm font-bold text-foreground">
                   {plugin.name} · 方案與模式設定
@@ -1463,7 +1463,7 @@ export function PracticeScreen({
                         })}
                       </div>
                       {activeChoice?.description && (
-                        <p className="text-[11px] leading-relaxed text-muted-foreground">
+                        <p className="text-sm leading-relaxed text-muted-foreground">
                           {activeChoice.description}
                         </p>
                       )}
@@ -1501,8 +1501,8 @@ export function PracticeScreen({
           }}
         >
           <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px]" />
-            <Dialog.Content className="fixed inset-x-3 top-3 z-50 mx-auto flex max-h-[calc(var(--vv)-1.5rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-border bg-surface text-foreground shadow-2xl focus:outline-none">
+            <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/45 backdrop-blur-[1px]" />
+            <Dialog.Content className="fixed inset-x-3 top-3 z-50 mx-auto flex max-h-[calc(var(--vv)-1.5rem)] max-w-md flex-col overflow-hidden rounded-2xl border border-border bg-surface text-foreground shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-3">
                 <Dialog.Title className="text-sm font-bold text-foreground">
                   {word.linguisticNote.badge}

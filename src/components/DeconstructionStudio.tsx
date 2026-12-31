@@ -291,14 +291,14 @@ export function DeconstructionStudio({
                   setListLimit(120)
                 }}
                 className={cn(
-                  'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer',
+                  'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer',
                   active
                     ? 'border-foreground bg-foreground text-background'
                     : 'border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground',
                 )}
               >
                 <span>{chip.label}</span>
-                <span className="font-mono text-[10px] opacity-75">{chip.count}</span>
+                <span className="font-mono text-xs opacity-75">{chip.count}</span>
               </button>
             )
           })}
@@ -343,25 +343,25 @@ export function DeconstructionStudio({
                     />
                     <span
                       lang={w.script.lang}
-                      className="truncate font-display text-[15px] font-bold text-foreground"
+                      className="truncate font-display text-base font-bold text-foreground"
                     >
                       {w.script.text}
                     </span>
                     {isDue && (
-                      <span className="rounded bg-brand-soft px-1.5 py-0.5 text-[10px] font-semibold text-brand">
+                      <span className="rounded bg-brand-soft px-1.5 py-0.5 text-xs font-semibold text-brand">
                         到期
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 truncate text-[11.5px] text-muted-foreground">
+                  <div className="mt-0.5 truncate text-xs text-muted-foreground">
                     {cardPreview ? cardPreview.tagline : w.glosses.primary || w.phonetics.primary}
-                  </p>
+                  </div>
                 </div>
 
                 {(isCustom || isBuiltin) && (
                   <Badge
                     variant={isCustom ? 'brand' : 'secondary'}
-                    className="shrink-0 px-1.5 py-0 text-[10px]"
+                    className="shrink-0 px-1.5 py-0 text-xs"
                   >
                     {isCustom ? '匯入' : '精選'}
                   </Badge>
@@ -409,7 +409,7 @@ export function DeconstructionStudio({
         <Card className="sticky top-20 p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display text-sm font-bold text-foreground">拆詞卡清單</h2>
-            <span className="font-mono text-[11px] text-muted-foreground">
+            <span className="font-mono text-xs text-muted-foreground">
               精選 {curatedIds.length} 張
             </span>
           </div>

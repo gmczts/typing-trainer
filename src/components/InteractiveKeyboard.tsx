@@ -62,7 +62,7 @@ function DualKeyCap({
       onClick={() => onClick?.(letter)}
       aria-label={`鍵位 ${letter.toUpperCase()}${initial ? ` 聲母 ${initial}` : ''}${finalFamily ? ` 韻母 ${finalFamily}` : ''}`}
       className={cn(
-        'flex flex-1 flex-col items-center justify-between rounded-[7px] border text-center transition-[transform,background-color,border-color,color,box-shadow] select-none',
+        'flex flex-1 flex-col items-center justify-between rounded-lg border text-center transition-[transform,background-color,border-color,color,box-shadow] select-none',
         compact ? 'min-h-[44px] px-0.5 py-0.5' : 'min-h-[54px] px-1 py-1',
         isActive
           ? '-translate-y-0.5 border-brand bg-brand text-white shadow-sm'
@@ -74,8 +74,7 @@ function DualKeyCap({
     >
       <div
         className={cn(
-          'flex w-full items-center justify-between px-0.5 font-mono leading-none',
-          compact ? 'text-[9px]' : 'text-[10px]',
+          'flex w-full items-center justify-between px-0.5 font-mono text-xs leading-none',
           isActive ? 'text-white/95' : 'text-muted-foreground',
         )}
       >
@@ -89,18 +88,18 @@ function DualKeyCap({
       {coloredLines && coloredLines.length > 0 ? (
         <div
           className={cn(
-            'flex w-full flex-col items-center justify-end font-mono font-extrabold',
+            'flex w-full flex-col items-center justify-end font-mono text-xs font-extrabold',
             isMultiLine
               ? compact
-                ? 'gap-0 text-[8.5px] leading-[1.08]'
+                ? 'gap-0 leading-[1.08] tracking-tighter'
                 : longestLineLen >= 8
-                  ? 'gap-0 text-[9.5px] leading-[1.12] tracking-tight'
-                  : 'gap-0 text-[10px] leading-[1.14]'
+                  ? 'gap-0 leading-[1.12] tracking-tighter'
+                  : 'gap-0 leading-[1.14] tracking-tight'
               : compact
-                ? 'text-[9.5px] leading-tight'
+                ? 'leading-tight tracking-tighter'
                 : longestLineLen >= 8
-                  ? 'text-[10px] leading-tight tracking-tight'
-                  : 'text-[11px] sm:text-[11.5px] leading-tight',
+                  ? 'leading-tight tracking-tight'
+                  : 'leading-tight',
           )}
         >
           {coloredLines.map((line, li) => (
@@ -137,8 +136,7 @@ function DualKeyCap({
       ) : (
         <div
           className={cn(
-            'w-full truncate font-medium leading-tight',
-            compact ? 'text-[9px]' : 'text-[10px] sm:text-[11px]',
+            'w-full truncate text-xs font-medium leading-tight',
             isActive ? 'text-white' : 'text-muted-foreground',
           )}
         >
@@ -177,7 +175,7 @@ function JamoKeyCap({
       onClick={() => onClick?.(isActiveShift && shiftJamo ? letter.toUpperCase() : letter)}
       aria-label={`鍵位 ${letter.toUpperCase()} ${baseJamo}${shiftJamo ? ` Shift ${shiftJamo}` : ''}`}
       className={cn(
-        'flex flex-1 flex-col items-center justify-between rounded-[7px] border text-center transition-[transform,background-color,border-color,color,box-shadow] select-none',
+        'flex flex-1 flex-col items-center justify-between rounded-lg border text-center transition-[transform,background-color,border-color,color,box-shadow] select-none',
         compact ? 'min-h-[44px] px-0.5 py-0.5' : 'min-h-[54px] px-1 py-1',
         isActive
           ? '-translate-y-0.5 border-brand bg-brand text-white shadow-sm'
@@ -189,8 +187,7 @@ function JamoKeyCap({
     >
       <div
         className={cn(
-          'flex w-full items-center justify-between px-0.5 font-mono leading-none',
-          compact ? 'text-[9px]' : 'text-[10px]',
+          'flex w-full items-center justify-between px-0.5 font-mono text-xs leading-none',
           isActive ? 'text-white/95' : 'text-muted-foreground',
         )}
       >
@@ -200,7 +197,7 @@ function JamoKeyCap({
             className={cn(
               'font-ko font-semibold',
               isActive && isActiveShift
-                ? 'rounded bg-white/25 px-0.5 text-white'
+                ? 'rounded bg-knob/25 px-0.5 text-knob'
                 : isActive
                   ? 'text-white/80'
                   : 'text-brand',
@@ -282,7 +279,7 @@ export function InteractiveKeyboard({
           })}
         </div>
         {profile.legend && !compact && (
-          <p className="text-center text-xs text-muted-foreground">{profile.legend}</p>
+          <div className="text-center text-xs text-muted-foreground">{profile.legend}</div>
         )}
       </div>
     )
@@ -299,7 +296,7 @@ export function InteractiveKeyboard({
   return (
     <div
       className={cn(
-        'rounded-[14px] border border-border bg-surface shadow-xs',
+        'rounded-2xl border border-border bg-surface shadow-xs',
         compact ? 'p-1.5' : 'p-2.5 sm:p-3',
         className,
       )}
@@ -361,7 +358,7 @@ export function InteractiveKeyboard({
         <div className="mt-2 flex flex-col items-center gap-1">
           {profile.finalColorFamily && (
             <div
-              className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-[10.5px] font-semibold"
+              className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-xs font-semibold"
               aria-label="韻母主元音家族色標"
             >
               <span className="text-muted-foreground">韻母元音：</span>
@@ -379,9 +376,9 @@ export function InteractiveKeyboard({
             </div>
           )}
           {profile.legend && (
-            <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
+            <div className="text-center text-xs leading-relaxed text-muted-foreground">
               {profile.legend}
-            </p>
+            </div>
           )}
         </div>
       )}

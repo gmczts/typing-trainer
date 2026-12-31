@@ -122,8 +122,8 @@ function DeconstructionImportModalBody({
 
   return (
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px]" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[88dvh] w-[calc(100vw-24px)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl outline-none">
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/45 backdrop-blur-[2px]" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[88dvh] w-[calc(100vw-24px)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-border px-5 py-4">
             <div>
@@ -188,7 +188,7 @@ function DeconstructionImportModalBody({
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="h-7 px-2.5 text-[11px]"
+                        className="h-7 px-2.5 text-xs"
                         onClick={() =>
                           setWordInput(
                             linguaInbox
@@ -234,7 +234,7 @@ function DeconstructionImportModalBody({
                       )}
                     </Button>
                   </div>
-                  <pre className="thin-scroll max-h-[300px] overflow-auto rounded-xl border border-border bg-surface-raised/70 p-3.5 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap text-foreground">
+                  <pre className="thin-scroll max-h-[300px] overflow-auto rounded-xl border border-border bg-surface-raised/70 p-3.5 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground">
                     {promptText}
                   </pre>
                 </div>
@@ -302,7 +302,7 @@ function DeconstructionImportModalBody({
                     </div>
 
                     {previewParse.warnings.length > 0 && (
-                      <ul className="space-y-1 rounded-xl border border-amber/35 bg-amber-soft px-3.5 py-2 text-[11.5px] text-amber">
+                      <ul className="space-y-1 rounded-xl border border-amber/35 bg-amber-soft px-3.5 py-2 text-xs text-amber">
                         {previewParse.warnings.map((w, i) => (
                           <li key={i}>• {w}</li>
                         ))}
@@ -326,13 +326,13 @@ function DeconstructionImportModalBody({
                               <span className="font-display text-sm font-bold text-foreground">
                                 {c.word ?? c.wordId}
                               </span>
-                              <Badge variant="outline" className="font-mono text-[10px]">
+                              <Badge variant="outline" className="font-mono text-xs">
                                 {c.clozeItems.length} 題填空
                               </Badge>
                             </div>
-                            <p className="mt-1 truncate text-[11.5px] text-muted-foreground">
+                            <div className="mt-1 truncate text-xs text-muted-foreground">
                               {c.tagline}
-                            </p>
+                            </div>
                             <div
                               className="decon-svg-frame mt-2 text-foreground"
                               dangerouslySetInnerHTML={{ __html: svg }}

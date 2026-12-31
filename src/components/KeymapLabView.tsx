@@ -119,7 +119,7 @@ export function KeymapLabView({ plugin }: KeymapLabViewProps) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="text-sm font-bold text-foreground">{schemeOption.label}</div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 切換方案將同步套用至練習舞台、鍵位圖與認鍵記憶卡
               </p>
             </div>
@@ -214,7 +214,7 @@ export function KeymapLabView({ plugin }: KeymapLabViewProps) {
                 互動鍵盤與鍵位總覽
               </h2>
               {activeKeyboardProfile.legend && (
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="mt-1 text-sm text-muted-foreground">
                   {activeKeyboardProfile.legend}
                 </p>
               )}
@@ -277,8 +277,8 @@ export function KeymapLabView({ plugin }: KeymapLabViewProps) {
       {hasReferenceImage && (
         <Dialog.Root open={lightboxOpen} onOpenChange={setLightboxOpen}>
           <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px]" />
-            <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(95vw,980px)] max-h-[90vh] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-2xl focus:outline-none">
+            <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/70 backdrop-blur-[2px]" />
+            <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(95vw,980px)] max-h-[90vh] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <Dialog.Title className="font-display text-base font-bold">
                   {activeKeyboardProfile.referenceImageAlt ?? `${plugin.name} 完整鍵位原圖`}
@@ -310,7 +310,7 @@ export function KeymapLabView({ plugin }: KeymapLabViewProps) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-lg font-bold">音系與鍵位記憶卡</h2>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 點擊卡片翻面檢視記憶說明與代表詞例（共 {cards.length} 張）
               </p>
             </div>
@@ -351,7 +351,7 @@ export function KeymapLabView({ plugin }: KeymapLabViewProps) {
                   >
                     {currentCard.title}
                   </div>
-                  <p className="mt-3 text-xs text-muted-foreground">點擊卡片翻面查看規則與例詞</p>
+                  <div className="mt-3 text-xs text-muted-foreground">點擊卡片翻面查看規則與例詞</div>
                 </div>
 
                 {/* Back Face */}
@@ -433,7 +433,7 @@ export function KeymapLabView({ plugin }: KeymapLabViewProps) {
         <Card className="p-5 space-y-3">
           <div>
             <h2 className="font-display text-lg font-bold">重音與附加符號指南</h2>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               辨析重音符號與正字法規則，練習時可切換寬鬆或嚴格重音模式
             </p>
           </div>
@@ -459,7 +459,7 @@ export function KeymapLabView({ plugin }: KeymapLabViewProps) {
                     ))}
                   </div>
                 </div>
-                <p className="text-xs leading-relaxed text-muted-foreground">{entry.note}</p>
+                <p className="text-sm leading-relaxed text-muted-foreground">{entry.note}</p>
               </div>
             ))}
           </div>
@@ -474,7 +474,7 @@ export function KeymapLabView({ plugin }: KeymapLabViewProps) {
               <div>
                 <h3 className="font-display text-base font-bold">{group.title}</h3>
                 {group.subtitle && (
-                  <p className="mt-0.5 text-xs text-muted-foreground">{group.subtitle}</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{group.subtitle}</p>
                 )}
               </div>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
@@ -498,12 +498,12 @@ export function KeymapLabView({ plugin }: KeymapLabViewProps) {
                       </span>
                     </div>
                     {item.sounds.length > 0 && (
-                      <div className="mt-1.5 font-mono text-[11px] text-muted-foreground">
+                      <div className="mt-1.5 font-mono text-xs text-muted-foreground">
                         {item.sounds.join(' · ')}
                       </div>
                     )}
                     {item.note && (
-                      <div className="mt-1 text-[11px] text-muted-foreground/90">{item.note}</div>
+                      <div className="mt-1 text-xs text-muted-foreground">{item.note}</div>
                     )}
                   </div>
                 ))}

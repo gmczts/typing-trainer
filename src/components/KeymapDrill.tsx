@@ -563,7 +563,7 @@ export function KeymapDrill({
               <h2 className="font-display text-base font-bold text-foreground">
                 {plugin.name} · 鍵位反應盲打
               </h2>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 {active
                   ? '直接敲擊實體鍵盤作答，無須點擊輸入框'
                   : '訓練已暫停，按「繼續訓練」恢復鍵盤偵測'}
@@ -669,20 +669,20 @@ export function KeymapDrill({
       {/* Live Metrics Strip */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <Card className="px-3.5 py-3">
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <Flame className="h-3.5 w-3.5 text-brand" />
             目前連擊
           </div>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="font-mono text-xl font-bold text-foreground">{streak}</span>
-            <span className="font-mono text-[11px] text-muted-foreground">
+            <span className="font-mono text-xs text-muted-foreground">
               最佳 {bestStreak}
             </span>
           </div>
         </Card>
 
         <Card className="px-3.5 py-3">
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <CheckCircle2 className="h-3.5 w-3.5 text-teal" />
             正確率
           </div>
@@ -690,14 +690,14 @@ export function KeymapDrill({
             <span className="font-mono text-xl font-bold text-foreground">
               {accuracy !== null ? `${accuracy}%` : '—'}
             </span>
-            <span className="font-mono text-[11px] text-muted-foreground">
+            <span className="font-mono text-xs text-muted-foreground">
               {totalCorrect}/{totalAttempts}
             </span>
           </div>
         </Card>
 
         <Card className="px-3.5 py-3">
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <Gauge className="h-3.5 w-3.5 text-indigo" />
             平均反應
           </div>
@@ -706,13 +706,13 @@ export function KeymapDrill({
               {avgReactionMs !== null ? avgReactionMs : '—'}
             </span>
             {avgReactionMs !== null && (
-              <span className="font-mono text-[11px] text-muted-foreground">ms</span>
+              <span className="font-mono text-xs text-muted-foreground">ms</span>
             )}
           </div>
         </Card>
 
         <Card className="px-3.5 py-3">
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <Zap className="h-3.5 w-3.5 text-amber" />
             訓練題池
           </div>
@@ -720,7 +720,7 @@ export function KeymapDrill({
             <span className="font-mono text-xl font-bold text-foreground">
               {activePool.length}
             </span>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {weakOnly ? '弱鍵專攻' : '組鍵位'}
             </span>
           </div>
@@ -802,11 +802,11 @@ export function KeymapDrill({
               )}
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">
+            <div className="text-xs text-muted-foreground">
               {currentTarget.shift
                 ? '提示：此音位需配合 Shift 組合鍵輸入'
                 : '按下實體鍵盤對應按鍵，答錯時會自動亮起正確鍵位'}
-            </p>
+            </div>
           )}
         </div>
       </Card>
@@ -856,7 +856,7 @@ export function KeymapDrill({
                 <Target className="h-4 w-4 text-brand" />
                 弱鍵統計
               </h3>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 依錯誤率排序最常按錯的鍵位，可一鍵切換為專攻訓練
               </p>
             </div>
@@ -880,7 +880,7 @@ export function KeymapDrill({
                   key={target.id}
                   className="inline-flex items-center gap-2 rounded-xl border border-danger/25 bg-danger-soft/50 px-2.5 py-1.5 text-xs"
                 >
-                  <span className="inline-flex min-w-6 items-center justify-center rounded-md bg-surface px-1.5 py-0.5 font-mono text-[11px] font-bold text-brand border border-border">
+                  <span className="inline-flex min-w-6 items-center justify-center rounded-md bg-surface px-1.5 py-0.5 font-mono text-xs font-bold text-brand border border-border">
                     {formatShortKey(target.key, target.shift)}
                   </span>
                   <span
@@ -891,7 +891,7 @@ export function KeymapDrill({
                   >
                     {target.prompt}
                   </span>
-                  <span className="font-mono text-[11px] text-danger">
+                  <span className="font-mono text-xs text-danger">
                     {pct}%（{errors}/{attempts}）
                   </span>
                 </div>

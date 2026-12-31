@@ -66,7 +66,7 @@ function KeyCap({ label }: { label: string }) {
     return <span className="px-0.5 text-xs text-muted-foreground">–</span>
   }
   return (
-    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-border-strong bg-surface-raised px-1.5 font-mono text-[11px] font-semibold text-foreground shadow-[0_1px_0_var(--border)]">
+    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-border-strong bg-surface-raised px-1.5 font-mono text-xs font-semibold text-foreground shadow-[0_1px_0_var(--border)]">
       {label}
     </kbd>
   )
@@ -76,8 +76,8 @@ export function ShortcutsModal({ open, onOpenChange }: ShortcutsModalProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] animate-pop" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[86vh] w-[min(94vw,600px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto thin-scroll rounded-2xl border border-border bg-surface p-6 text-foreground shadow-xl focus:outline-none">
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/45 backdrop-blur-[2px] animate-pop" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[86vh] w-[min(94vw,600px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto thin-scroll rounded-2xl border border-border bg-surface p-6 text-foreground shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <div className="flex items-start justify-between gap-4">
             <div>
               <Dialog.Title className="flex items-center gap-2 font-display text-xl font-bold">
@@ -102,7 +102,7 @@ export function ShortcutsModal({ open, onOpenChange }: ShortcutsModalProps) {
                 <div>
                   <h3 className="text-sm font-semibold text-foreground">{group.title}</h3>
                   {group.subtitle && (
-                    <p className="text-xs text-muted-foreground">{group.subtitle}</p>
+                    <p className="text-sm text-muted-foreground">{group.subtitle}</p>
                   )}
                 </div>
                 <ul className="divide-y divide-border/60 rounded-xl border border-border bg-surface-raised/40">

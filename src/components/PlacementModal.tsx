@@ -109,7 +109,7 @@ function PlacementSessionBody({
                 / {result.totalCorpusWords.toLocaleString()}
               </span>
             </div>
-            <div className="mt-0.5 text-[11px] text-muted-foreground">
+            <div className="mt-0.5 text-xs text-muted-foreground">
               整體估計掌握率 {overallPct}%
             </div>
           </div>
@@ -119,13 +119,13 @@ function PlacementSessionBody({
             <div className="mt-1 font-display text-lg font-bold leading-snug text-brand">
               {result.recommendedUnitTitle}
             </div>
-            <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+            <div className="mt-0.5 font-mono text-xs text-muted-foreground">
               建議由第 {result.recommendedLevel} 課切入
             </div>
           </div>
         </div>
 
-        <p className="rounded-xl border border-border bg-surface-raised/45 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+        <p className="rounded-xl border border-border bg-surface-raised/45 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
           {result.summary}
         </p>
 
@@ -146,7 +146,7 @@ function PlacementSessionBody({
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="truncate font-semibold text-foreground">{b.title}</span>
                     {isRec && (
-                      <Badge variant="brand" className="h-4 px-1.5 text-[10px]">
+                      <Badge variant="brand" className="h-5 px-1.5 text-xs">
                         推薦起點
                       </Badge>
                     )}
@@ -236,9 +236,9 @@ function PlacementSessionBody({
         {current.word.phonetics.primary && (
           <div className="mt-2 font-mono text-sm text-brand">{current.word.phonetics.primary}</div>
         )}
-        <p className="mt-4 text-xs text-muted-foreground">
+        <div className="mt-4 text-xs text-muted-foreground">
           憑直覺判斷即可，不需刻意猜測（快捷鍵 1 / 2 / 3{speechAvailable ? ' · 空白鍵發音' : ''}）
-        </p>
+        </div>
       </div>
 
       <div className="grid grid-cols-3 gap-2.5">
@@ -283,8 +283,8 @@ export function PlacementModal({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] animate-pop" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[88vh] w-[min(95vw,560px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-surface text-foreground shadow-xl focus:outline-none">
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/45 backdrop-blur-[2px] animate-pop" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[88vh] w-[min(95vw,560px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-surface text-foreground shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <div className="flex items-center justify-between border-b border-border px-5 py-4">
             <div className="flex items-center gap-2">
               <Compass className="h-4 w-4 text-brand" />

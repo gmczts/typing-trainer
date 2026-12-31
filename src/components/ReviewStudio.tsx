@@ -215,7 +215,7 @@ function FlashcardSession({
     return (
       <Card className="p-10 text-center">
         <p className="text-sm font-medium">此詞組目前沒有詞條</p>
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-1 text-sm text-muted-foreground">
           請選擇其他複習來源，或切換至「指定課程」練習。
         </p>
       </Card>
@@ -305,13 +305,13 @@ function FlashcardSession({
                     {getChoiceGloss(current)}
                   </div>
                   {current.glosses.secondary && (
-                    <p className="mt-2 max-w-md text-xs text-muted-foreground line-clamp-2">
+                    <p className="mt-2 max-w-md text-sm text-muted-foreground line-clamp-2">
                       {current.glosses.secondary}
                     </p>
                   )}
-                  <p className="mt-6 text-xs text-muted-foreground">
+                  <div className="mt-6 text-xs text-muted-foreground">
                     先在心中說出目標詞與讀音，再按空白鍵翻面核對
-                  </p>
+                  </div>
                 </>
               ) : (
                 <>
@@ -329,9 +329,9 @@ function FlashcardSession({
                       {current.script.senseTag}
                     </Badge>
                   )}
-                  <p className="mt-6 text-xs text-muted-foreground">
+                  <div className="mt-6 text-xs text-muted-foreground">
                     點擊卡片或按空白鍵翻看讀音與釋義
-                  </p>
+                  </div>
                 </>
               )}
             </div>
@@ -352,7 +352,7 @@ function FlashcardSession({
                   <p className="text-base font-medium text-foreground">{current.glosses.primary}</p>
                 )}
                 {current.glosses.secondary && (
-                  <p className="text-xs text-muted-foreground">{current.glosses.secondary}</p>
+                  <p className="text-sm text-muted-foreground">{current.glosses.secondary}</p>
                 )}
                 {(() => {
                   const activeTyping = plugin.resolveTyping?.(current, typingOptions) ?? current.typing
@@ -429,7 +429,7 @@ function FlashcardSession({
                 {btn.label} <span className="font-mono opacity-70">({btn.keyHint})</span>
               </span>
               {nextIntervals && (
-                <span className="mt-0.5 font-mono text-[10px] opacity-80">
+                <span className="mt-0.5 font-mono text-xs opacity-80">
                   {formatSrsInterval(nextIntervals[btn.q])}
                 </span>
               )}
@@ -442,7 +442,7 @@ function FlashcardSession({
             <ChevronLeft className="h-4 w-4" />
             上一張
           </Button>
-          <span className="font-mono text-[11px] text-muted-foreground">
+          <span className="font-mono text-xs text-muted-foreground">
             排程：{srsAlgorithm === 'fsrs' ? 'FSRS-6' : 'SM-2'}
           </span>
           <Button type="button" variant="outline" size="sm" onClick={next}>
@@ -579,7 +579,7 @@ function QuizSession({
     return (
       <Card className="p-10 text-center">
         <p className="text-sm font-medium">此詞組目前沒有可測驗的詞條</p>
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-1 text-sm text-muted-foreground">
           請選擇其他來源或指定課程開始測驗。
         </p>
       </Card>
@@ -599,7 +599,7 @@ function QuizSession({
         <h3 className="font-display text-2xl font-bold">
           答對 {correctCount} / {deck.length} 題（{Math.round((correctCount / deck.length) * 100)}%）
         </h3>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           所有作答結果已同步更新至間隔重複（SRS）排程。
         </p>
         <div className="flex flex-wrap justify-center gap-2 pt-2">
@@ -710,7 +710,7 @@ function QuizSession({
               {getChoiceGloss(current)}
             </div>
             {current.glosses.secondary && (
-              <p className="mt-1.5 text-xs text-muted-foreground">{current.glosses.secondary}</p>
+              <p className="mt-1.5 text-sm text-muted-foreground">{current.glosses.secondary}</p>
             )}
             {current.glosses.pos && (
               <Badge variant="secondary" className="mt-2.5">
@@ -749,7 +749,7 @@ function QuizSession({
                 )}
               </div>
             ) : (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 聆聽發音並選出對應的中文釋義，作答後揭曉詞頭與音標。
               </p>
             )}
@@ -1014,7 +1014,7 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
               <Icon className="h-4 w-4 shrink-0" />
               <span className="truncate">{item.label}</span>
               {item.id === 'srs' && item.badge > 0 && (
-                <Badge variant="brand" className="h-5 px-1.5 text-[10px]">
+                <Badge variant="brand" className="h-5 px-1.5 text-xs">
                   {item.badge}
                 </Badge>
               )}
@@ -1036,7 +1036,7 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
               <h3 className="font-display text-base sm:text-lg font-bold">
                 到期詞＋弱點錯詞＋前線新詞，一次打通記憶迴路
               </h3>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 不知今天該練哪課？系統依 FSRS-6 記憶狀態自動挑選 15 詞，亦可直接切入「語境填空」或「雙語配對」。
               </p>
             </div>
@@ -1064,7 +1064,7 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
                   <span className="font-mono text-2xl font-bold">{dueWords.length}</span>
                 </div>
                 <h3 className="mt-3 font-display text-base font-bold">今日到期複習</h3>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="mt-1 text-sm text-muted-foreground">
                   根據記憶曲線自動排程，優先鞏固即將遺忘的詞條。
                 </p>
               </div>
@@ -1138,7 +1138,7 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
                   <span className="font-mono text-2xl font-bold">{wrongWords.length}</span>
                 </div>
                 <h3 className="mt-3 font-display text-base font-bold">曾答錯詞條</h3>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="mt-1 text-sm text-muted-foreground">
                   集中重練最容易出錯的詞彙，消除鍵位與拼寫盲區。
                 </p>
               </div>
@@ -1176,7 +1176,7 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
                   <span className="font-mono text-2xl font-bold">{favoriteWords.length}</span>
                 </div>
                 <h3 className="mt-3 font-display text-base font-bold">已收藏詞條</h3>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="mt-1 text-sm text-muted-foreground">
                   隨時針對您標記星號的重點詞彙進行打字或閃卡複習。
                 </p>
               </div>
@@ -1460,7 +1460,7 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
           {wordbookList.length === 0 ? (
             <Card className="p-10 text-center">
               <p className="text-sm font-medium">目前此分類尚無詞條</p>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-1 text-sm text-muted-foreground">
                 練習時答錯的詞彙或您點擊星號收藏的詞條會自動收錄於此。
               </p>
             </Card>
@@ -1485,15 +1485,15 @@ export function ReviewStudio({ plugin, onStartDeck, onPracticeWord }: ReviewStud
                           </span>
                         )}
                         {wrongCount > 0 && (
-                          <Badge variant="destructive" className="text-[10px]">
+                          <Badge variant="destructive" className="text-xs">
                             錯 {wrongCount} 次
                           </Badge>
                         )}
                       </div>
                       {word.glosses.primary && (
-                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                        <div className="mt-0.5 truncate text-xs text-muted-foreground">
                           {word.glosses.primary}
-                        </p>
+                        </div>
                       )}
                     </div>
 

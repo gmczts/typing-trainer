@@ -121,7 +121,7 @@ export function PhonemeRibbon({
     return (
       <div
         className={cn(
-          'inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-[10px] border border-border bg-surface-raised',
+          'inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-raised',
           compact ? 'px-2.5 py-1' : 'px-3.5 py-2',
           className,
         )}
@@ -195,7 +195,7 @@ export function PhonemeRibbon({
     return (
       <div
         className={cn(
-          'inline-flex items-center gap-2 rounded-[10px] border border-danger/30 bg-danger-soft px-3 py-1.5 text-xs font-medium text-danger',
+          'inline-flex items-center gap-2 rounded-xl border border-danger/30 bg-danger-soft px-3 py-1.5 text-xs font-medium text-danger',
           className,
         )}
         role="status"
@@ -212,7 +212,7 @@ export function PhonemeRibbon({
     return (
       <div
         className={cn(
-          'inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-[10px] border border-border bg-surface-raised font-mono font-medium text-foreground/90',
+          'inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-xl border border-border bg-surface-raised font-mono font-medium text-foreground/90',
           compact ? 'px-2.5 py-1 text-xs' : 'px-3.5 py-1.5 text-sm',
           className,
         )}
@@ -230,7 +230,7 @@ export function PhonemeRibbon({
     return (
       <div
         className={cn(
-          'inline-flex items-center gap-1.5 rounded-[10px] border border-border bg-surface-raised px-3 py-1 text-xs font-medium text-muted-foreground',
+          'inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface-raised px-3 py-1 text-xs font-medium text-muted-foreground',
           className,
         )}
       >

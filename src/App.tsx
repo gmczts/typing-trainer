@@ -316,7 +316,7 @@ export default function App() {
           <main className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-4 text-center">
             <Card className="w-full p-6 space-y-4">
               <h1 className="font-display text-lg font-bold">詞庫載入失敗</h1>
-              <p className="text-xs text-muted-foreground">{loadError}</p>
+              <p className="text-sm text-muted-foreground">{loadError}</p>
               <Button type="button" onClick={() => navigate({ kind: 'home' })}>
                 <ArrowLeft className="h-4 w-4" />
                 返回首頁
@@ -389,7 +389,7 @@ export default function App() {
               <h1 className="font-display text-lg font-bold">
                 {DECK_TITLES[route.deckKind]}目前為空
               </h1>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 此分類尚無待練習的詞條，您可以返回複習工坊或先完成新課程累積紀錄。
               </p>
               <div className="flex justify-center gap-2">
